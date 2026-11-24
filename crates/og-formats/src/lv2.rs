@@ -2,7 +2,7 @@
 
 use std::ffi::{c_char, c_void};
 
-use openplugin::prelude::Plugin;
+use openplugin::prelude::{ChannelsMut, Plugin};
 
 const URI: &[u8] = b"https://opengrid.studio/plugins/audiogridder\0";
 
@@ -112,7 +112,7 @@ extern "C" fn lv2_run(instance: *mut c_void, sample_count: u32) {
                 inst.scratch[ch][..frames].copy_from_slice(std::slice::from_raw_parts(src, frames));
             }
         }
-        Plugin::process(&mut inst.plugin, &mut inst.scratch, frames);
+        Plugin::process(&mut inst.plugin, &mut ChannelsMut::new(&mut inst.scratch), frames);
         for ch in 0..2 {
             let dst = inst.ports[ch + 2];
             if !dst.is_null() {

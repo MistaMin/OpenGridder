@@ -1053,6 +1053,16 @@ fn parse_catalog(packed: &[u8]) -> Vec<CatalogItem> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_server_cannot_crash_the_client_with_oversized_lengths() {
+        // Picture update whose size field is near usize::MAX: used to overflow `32 + size`.
+        let mut body = vec![0u8; 40];
+        body[0..4].copy_from_slice(&64i32.to_le_bytes());
+        body[4..8].copy_from_slice(&64i32.to_le_bytes());
+        body[24..32].copy_from_slice(&(u64::MAX - 10).to_le_bytes());
+        assert!(parse_screen(&body).is_none());
+    }
+
     use super::*;
 
     use og_protocol::command::PLUGIN_STATUS;
@@ -1061,7 +1071,7 @@ mod tests {
     use std::time::Duration;
 
     use og_server::serve_worker;
-    use openplugin::prelude::Plugin;
+    use openplugin::prelude::{ChannelsMut, Plugin};
 
     #[test]
     fn command_and_screen_wait_45s_and_audio_waits_500ms() {
@@ -1123,7 +1133,7 @@ mod tests {
             plugin.midi(n, [status, (n & 0x7f) as u8, 100]);
         }
         let mut io = vec![vec![1.0f32; 32], vec![1.0; 32]];
-        plugin.process(&mut io, 32);
+        plugin.process(&mut ChannelsMut::new(&mut io), 32);
         let events = plugin.block_midi();
         let (audio, sent) = session.exchange_midi(&[vec![1.0; 32], vec![1.0; 32]], events).unwrap();
         eprintln!("midi wire events {sent} queued {} sample {}", events.len(), audio[0][0]);
@@ -1133,7 +1143,7 @@ mod tests {
         let expected = 10.0f32.powf(6.0 / 20.0);
         assert!((audio[0][0] - expected).abs() < 1.0e-4, "gain {}", audio[0][0]);
         assert!((audio[1][0] - expected).abs() < 1.0e-4, "right {}", audio[1][0]);
-        plugin.process(&mut io, 32);
+        plugin.process(&mut ChannelsMut::new(&mut io), 32);
         assert_eq!(plugin.block_midi().len(), 0);
 
         drop(session);
@@ -1288,7 +1298,7 @@ mod tests {
         plugin.prepare(48_000.0, 256, 1);
         let mut io = vec![vec![1.0f32; 200]];
         let played = vec![vec![remote[0][0]; 200]];
-        plugin.process_with_remote(&mut io, 200, Some(&played));
+        plugin.process_with_remote(&mut ChannelsMut::new(&mut io), 200, Some(&played));
         assert!((io[0][150] - expected).abs() < 1.0e-4, "insert {}", io[0][150]);
 
         drop(session);
@@ -1302,7 +1312,7 @@ mod tests {
         plugin.set_param("input_gain", -12.0);
         plugin.prepare(48_000.0, 256, 1);
         let mut io = vec![vec![1.0f32; 200]];
-        plugin.process(&mut io, 200);
+        plugin.process(&mut ChannelsMut::new(&mut io), 200);
         let expected = 10.0f32.powf(-12.0 / 20.0);
         assert!((io[0][180] - expected).abs() < 1.0e-4, "automated input gain {}", io[0][180]);
     }
@@ -1363,7 +1373,7 @@ mod tests {
             handle.submit(block);
         });
         let mut io = vec![vec![1.0f32; 200], vec![1.0; 200]];
-        plugin.process(&mut io, 200);
+        plugin.process(&mut ChannelsMut::new(&mut io), 200);
         publisher.join().unwrap();
         let expected = 10.0f32.powf(6.0 / 20.0);
         eprintln!("offline {}", io[0][128]);
@@ -1380,7 +1390,7 @@ mod tests {
         plugin.prepare(48_000.0, 256, 2);
         let mut io = vec![vec![0.25f32; 200], vec![0.25; 200]];
         let started = std::time::Instant::now();
-        plugin.process(&mut io, 200);
+        plugin.process(&mut ChannelsMut::new(&mut io), 200);
         assert!(started.elapsed() < Duration::from_millis(50), "process blocked for {:?}", started.elapsed());
         assert!((io[0][180] - 0.25).abs() < 1.0e-4, "callback {}", io[0][180]);
     }

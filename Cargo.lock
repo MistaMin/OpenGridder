@@ -207,17 +207,19 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 [[package]]
 name = "openplugin"
 version = "1.0.0-beta"
+source = "git+https://github.com/MistaMin/OpenPluginSDK?rev=2510303#25103030e93ccd11a35c2c7bd43c8ebb1b1ae3ae"
 dependencies = [
  "openplugin-core",
  "openplugin-dri",
  "openplugin-dsp",
- "openplugin-ffi",
+ "openplugin-host",
  "openplugin-targets",
 ]
 
 [[package]]
 name = "openplugin-core"
 version = "1.0.0-beta"
+source = "git+https://github.com/MistaMin/OpenPluginSDK?rev=2510303#25103030e93ccd11a35c2c7bd43c8ebb1b1ae3ae"
 dependencies = [
  "serde",
 ]
@@ -225,12 +227,12 @@ dependencies = [
 [[package]]
 name = "openplugin-dri"
 version = "1.0.0-beta"
+source = "git+https://github.com/MistaMin/OpenPluginSDK?rev=2510303#25103030e93ccd11a35c2c7bd43c8ebb1b1ae3ae"
 dependencies = [
  "goodlookindri",
  "goodlookindri-shell",
  "log",
  "openplugin-core",
- "raw-window-handle",
  "rustix",
  "x11rb",
 ]
@@ -238,6 +240,7 @@ dependencies = [
 [[package]]
 name = "openplugin-dsp"
 version = "1.0.0-beta"
+source = "git+https://github.com/MistaMin/OpenPluginSDK?rev=2510303#25103030e93ccd11a35c2c7bd43c8ebb1b1ae3ae"
 dependencies = [
  "openplugin-core",
  "rustfft",
@@ -245,8 +248,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "openplugin-ffi"
+name = "openplugin-host"
 version = "1.0.0-beta"
+source = "git+https://github.com/MistaMin/OpenPluginSDK?rev=2510303#25103030e93ccd11a35c2c7bd43c8ebb1b1ae3ae"
 dependencies = [
  "openplugin-core",
 ]
@@ -254,11 +258,11 @@ dependencies = [
 [[package]]
 name = "openplugin-targets"
 version = "1.0.0-beta"
+source = "git+https://github.com/MistaMin/OpenPluginSDK?rev=2510303#25103030e93ccd11a35c2c7bd43c8ebb1b1ae3ae"
 dependencies = [
- "log",
  "openplugin-core",
  "openplugin-dri",
- "openplugin-ffi",
+ "openplugin-host",
 ]
 
 [[package]]
@@ -287,12 +291,6 @@ checksum = "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001"
 dependencies = [
  "proc-macro2",
 ]
-
-[[package]]
-name = "raw-window-handle"
-version = "0.6.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "20675572f6f24e9e76ef639bc5552774ed45f1c30e2951e1e99c59888861c539"
 
 [[package]]
 name = "rustfft"

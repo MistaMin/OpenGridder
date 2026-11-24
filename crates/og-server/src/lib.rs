@@ -56,18 +56,16 @@ const IO_TIMEOUT: Duration = Duration::from_secs(2);
 
 static GAIN_PARAMS: [ParamInfo; 1] = [ParamInfo::new("gain", "Gain", -24.0, 24.0, 0.0, Unit::Db)];
 
-static GAIN_INFO: PluginInfo = PluginInfo {
-    id: "com.opengrid.audiogridder.hostgain",
-    name: "OpenGridder Host Gain",
-    vendor: "OpenGrid",
-    url: "https://opengrid.studio",
-    email: "contact@mistamin.com",
-    version: VERSION,
-    category: Category::Utility,
-    params: &GAIN_PARAMS,
-    is_instrument: false,
-    has_editor: false,
-};
+static GAIN_INFO: PluginInfo = PluginInfo::new(
+    "com.opengrid.audiogridder.hostgain",
+    "OpenGridder Host Gain",
+    "OpenGrid",
+    VERSION,
+    Category::Utility,
+    &GAIN_PARAMS,
+)
+.with_url("https://opengrid.studio")
+.with_email("contact@mistamin.com");
 
 /// Builtin gain the alpha host can run. Not a substitute for a plugin scanner.
 pub struct HostedGain {
@@ -136,7 +134,7 @@ impl Plugin for HostedGain {
         (id == "gain").then_some(self.gain_db)
     }
 
-    fn process(&mut self, io: &mut [Vec<f32>], frames: usize) {
+    fn process(&mut self, io: &mut [&mut [f32]], frames: usize) {
         let linear = self.linear;
         for channel in io.iter_mut() {
             let count = frames.min(channel.len());
@@ -200,18 +198,16 @@ pub fn validate_handshake(req: &HandshakeRequest) -> Result<(), RejectReason> {
 }
 
 pub(crate) fn transport_from(position: &PositionInfo) -> Transport {
-    Transport {
-        playing: position.playing,
-        recording: position.recording,
-        tempo: position.bpm,
-        numerator: position.time_sig_numerator.max(0) as u32,
-        denominator: position.time_sig_denominator.max(0) as u32,
-        sample_pos: position.time_in_samples,
-        seconds: position.time_in_seconds,
-        quarter_notes: position.ppq_position,
-        bar_start: 0.0,
-        bar_number: 0,
-    }
+    let mut transport = Transport::default();
+    transport.playing = position.playing;
+    transport.recording = position.recording;
+    transport.tempo = position.bpm;
+    transport.numerator = position.time_sig_numerator.max(0) as u32;
+    transport.denominator = position.time_sig_denominator.max(0) as u32;
+    transport.sample_pos = position.time_in_samples;
+    transport.seconds = position.time_in_seconds;
+    transport.quarter_notes = position.ppq_position;
+    transport
 }
 
 /// Accept one client on `listener`, answer the handshake with that listen
@@ -269,7 +265,7 @@ pub fn serve_one(listener: TcpListener, plugin: &mut HostedGain) -> std::io::Res
     let transport = transport_from(&position);
     plugin.set_transport(&transport);
     let frames = header.samples as usize;
-    plugin.process(&mut audio, frames);
+    plugin.process(&mut ChannelsMut::new(&mut audio), frames);
     let latency = plugin.latency() as i32;
     let bytes = write_audio_response(&audio, latency).ok_or_else(|| {
         std::io::Error::new(std::io::ErrorKind::InvalidData, "hosted plugin returned a shape this alpha cannot answer")
@@ -301,7 +297,7 @@ mod tests {
         plugin.set_gain_db(-6.0);
         plugin.prepare(48_000.0, 64, 1);
         let mut io = vec![vec![1.0f32; 8]];
-        plugin.process(&mut io, 8);
+        plugin.process(&mut ChannelsMut::new(&mut io), 8);
         let expected = expected_linear(-6.0);
         assert!((io[0][0] - expected).abs() < 1.0e-6, "{} vs {expected}", io[0][0]);
         assert!((plugin.gain_db() + 6.0).abs() < 1.0e-6);

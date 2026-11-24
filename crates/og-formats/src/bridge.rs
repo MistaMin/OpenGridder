@@ -607,7 +607,7 @@ pub unsafe extern "C" fn ag_insert_render(
             f32::from_bits(n.values[i].load(Ordering::Relaxed)),
         );
     }
-    let mut list = openplugin::prelude::DrawList::new();
+    let mut list = openplugin::dri::DrawList::new();
     control.render_editor_with_levels(
         &mut list,
         std::array::from_fn(|i| f32::from_bits(n.meters[i].load(Ordering::Relaxed))),
@@ -616,12 +616,13 @@ pub unsafe extern "C" fn ag_insert_render(
         canvas::DrawCmd,
         goodlookindri::{
             color::Color,
-            scene::{Cmd, Point, Rect},
+            scene::{Cmd, Point, Rect, Scene},
         },
     };
     // Procedural widgets already publish their complete scene, including gradients.
     // Add the plugin's standalone labels and chain rectangles without duplicating widgets.
-    for command in &list.commands {
+    let mut extra = Scene::new();
+    for command in list.commands() {
         match command {
             DrawCmd::Text {
                 text,
@@ -633,12 +634,12 @@ pub unsafe extern "C" fn ag_insert_render(
             } => {
                 let point = Point::new(*x, *y);
                 if !list
-                    .scene
+                    .scene()
                     .cmds
                     .iter()
                     .any(|c| matches!(c,Cmd::Text{at,text:t,..}if *at==point&&t==text))
                 {
-                    list.scene.text(
+                    extra.text(
                         point,
                         text.clone(),
                         Color(
@@ -662,7 +663,7 @@ pub unsafe extern "C" fn ag_insert_render(
             } => {
                 let rect = Rect::new(*x, *y, *w, *h);
                 if !list
-                    .scene
+                    .scene()
                     .cmds
                     .iter()
                     .any(|c| matches!(c,Cmd::FillRoundRect{rect:r,..}if *r==rect))
@@ -673,7 +674,7 @@ pub unsafe extern "C" fn ag_insert_render(
                             | ((color.g * 255.0) as u32) << 8
                             | (color.b * 255.0) as u32,
                     );
-                    list.scene.fill_round(rect, *radius, c, c, true);
+                    extra.fill_round(rect, *radius, c, c, true);
                 }
             }
             _ => {}
@@ -686,7 +687,8 @@ pub unsafe extern "C" fn ag_insert_render(
         *fb = goodlookindri_shell::Framebuffer::new(width as usize, height as usize);
     }
     fb.clear(Color(0xff101010));
-    fb.replay(&list.scene, width as f32 / 720.0);
+    fb.replay(list.scene(), width as f32 / 720.0);
+    fb.replay(&extra, width as f32 / 720.0);
     std::ptr::copy_nonoverlapping(fb.pixels.as_ptr(), pixels, fb.pixels.len());
     true
 }
@@ -1059,6 +1061,7 @@ pub unsafe extern "C" fn ag_insert_endpoint(p: *mut c_void, buf: *mut c_char, ca
 #[cfg(test)]
 mod review_tests {
     use super::*;
+    use openplugin::prelude::ChannelsMut;
     #[test]
     fn midi_and_full_position_reach_the_audio_owned_instance() {
         unsafe {
@@ -1072,7 +1075,7 @@ mod review_tests {
             assert_eq!(a.position.time_in_seconds, 1.5);
             assert!(a.position.recording && a.position.looping);
             let mut samples = vec![vec![0.; 32]; 2];
-            a.plugin.process(&mut samples, 32);
+            a.plugin.process(&mut ChannelsMut::new(&mut samples), 32);
             assert_eq!(
                 a.plugin.block_midi(),
                 &[og_plugin::QueuedMidi {

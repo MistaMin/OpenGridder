@@ -1,6 +1,6 @@
 //! User-visible client contracts missing from the original scope evidence.
 use og_plugin::{profile_samples, AudioGridder};
-use openplugin::prelude::Plugin;
+use openplugin::prelude::{ChannelsMut, Plugin};
 
 fn prepared(profile: f32, output: f32) -> AudioGridder {
     let mut p = AudioGridder::new();
@@ -11,7 +11,7 @@ fn prepared(profile: f32, output: f32) -> AudioGridder {
 }
 fn render(p: &mut AudioGridder, input: f32) -> Vec<f32> {
     let mut io = vec![vec![input; 2048]];
-    p.process(&mut io, 2048);
+    p.process(&mut ChannelsMut::new(&mut io), 2048);
     io.remove(0)
 }
 #[test]
@@ -22,7 +22,7 @@ fn profiles_and_bypass_threshold_have_the_declared_audio_behavior() {
         let mut p = prepared(profile as f32, 6.0);
         let mut io = vec![vec![0.; 2048]];
         io[0][0] = 0.25;
-        p.process(&mut io, 2048);
+        p.process(&mut ChannelsMut::new(&mut io), 2048);
         for (n, sample) in io[0].iter().enumerate() {
             assert!(
                 (sample
@@ -63,7 +63,7 @@ fn intermediate_mix_is_linear_and_output_trim_follows_drive() {
     p.prepare(48000., 4096, 1);
     let mut dry = vec![vec![0.25; 2048]];
     let wet = vec![vec![0.75; 2048]];
-    p.process_with_remote(&mut dry, 2048, Some(&wet));
+    p.process_with_remote(&mut ChannelsMut::new(&mut dry), 2048, Some(&wet));
     assert!((dry[0][200] - 0.5 * 10f32.powf(6. / 20.)).abs() < 1e-6);
     let mut a = prepared(0., 0.);
     let mut b = prepared(0., 6.);
@@ -169,7 +169,7 @@ fn host_latency_acceptance_gate_block_growth_and_manual_latency() {
     // C11: Dynamic block size growth: if callback frames exceed profile, next_pow2(frames) + profile
     p.prepare(48000.0, 1024, 1);
     let mut io = vec![vec![0.0f32; 1024]];
-    p.process(&mut io, 1024); // 1024 frames > 256 profile
+    p.process(&mut ChannelsMut::new(&mut io), 1024); // 1024 frames > 256 profile
     // wanted transport = 1024 + 256 = 1280, plus chain_latency 50 = 1330
     assert_eq!(p.requested_latency(), 1330);
     p.accept_latency(1330);
@@ -227,7 +227,7 @@ fn drive_law_and_bit_transparency_threshold() {
         let _ = output;
 
         let mut io = vec![input.clone()];
-        p.process(&mut io, 256);
+        p.process(&mut ChannelsMut::new(&mut io), 256);
         let out = &io[0];
 
         // Exact match with delayed unity (profile 0 delay is 128 samples)
@@ -243,7 +243,7 @@ fn drive_law_and_bit_transparency_threshold() {
     p_active.set_param("drive_quality", 0.0);
     p_active.prepare(48000.0, 4096, 1);
     let mut io = vec![vec![0.8f32; 256]];
-    p_active.process(&mut io, 256);
+    p_active.process(&mut ChannelsMut::new(&mut io), 256);
     let linear = 0.8 * (1.0 + 5.0 * 0.9);
     assert!(io[0][200] < linear, "active drive saturates under linear amount");
 }
@@ -256,7 +256,7 @@ fn output_vu_settles_on_sine_and_silence() {
 
     // Process silence
     let mut silence = vec![vec![0.0f32; 4800], vec![0.0f32; 4800]];
-    p.process(&mut silence, 4800);
+    p.process(&mut ChannelsMut::new(&mut silence), 4800);
     let silence_l = p.output_vu_db(0);
     let silence_r = p.output_vu_db(1);
     assert!(silence_l <= -60.0, "silence left {silence_l} dB must be <= -60 dB");
@@ -268,7 +268,7 @@ fn output_vu_settles_on_sine_and_silence() {
         .collect();
     for chunk in sine.chunks(4096) {
         let mut io = vec![chunk.to_vec(), chunk.to_vec()];
-        p.process(&mut io, chunk.len());
+        p.process(&mut ChannelsMut::new(&mut io), chunk.len());
     }
     let sine_l = p.output_vu_db(0);
     let sine_r = p.output_vu_db(1);
@@ -326,7 +326,7 @@ fn editor_drawing_elements_knobs_labels_and_vu_meters() {
     p.render_editor(&mut list);
 
     let text_labels: Vec<String> = list
-        .commands
+        .commands()
         .iter()
         .filter_map(|cmd| match cmd {
             openplugin::dri::DrawCmd::Text { text, .. } => Some(text.clone()),
@@ -352,6 +352,6 @@ fn editor_drawing_elements_knobs_labels_and_vu_meters() {
 
     // C75: VU meters are drawn (AnalogVu style produces distinct draw list elements)
     // There are 2 input and 2 output VU meters = 4 meter instances rendered
-    assert!(!list.commands.is_empty());
-    assert!(!list.scene.cmds.is_empty(), "AnalogVu meters render into scene cmds");
+    assert!(!list.commands().is_empty());
+    assert!(!list.scene().cmds.is_empty(), "AnalogVu meters render into scene cmds");
 }

@@ -507,6 +507,15 @@ pub fn read_preset(body: &[u8]) -> Option<(i32, i32, i32)> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn length_prefix_survives_negative_and_huge_sizes() {
+        assert!(read_length_prefixed(&(-1i32).to_le_bytes()).is_none());
+        assert!(read_length_prefixed(&(-4i32).to_le_bytes()).is_none());
+        assert!(read_length_prefixed(&i32::MAX.to_le_bytes()).is_none());
+        let ok = [3i32.to_le_bytes().as_slice(), b"abc"].concat();
+        assert_eq!(read_length_prefixed(&ok), Some(&b"abc"[..]));
+    }
+
     use super::*;
 
     #[test]

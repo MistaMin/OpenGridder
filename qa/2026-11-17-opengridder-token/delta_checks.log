@@ -1,0 +1,22 @@
+PASS  server listens  
+PASS  token file created  
+PASS  token file mode is 0600  0o600
+PASS  token is non-zero 64-bit  4251742a4e679853
+PASS  right token is answered (v13, flags 0, worker port)  len=36 port=63158
+PASS  wrong token is dropped without an answer  got 0 bytes
+PASS  zero token is dropped without an answer  got 0 bytes
+PASS  max token is dropped without an answer  got 0 bytes
+PASS  control: a valid block (0 MIDI events) is answered  528 bytes
+PASS  5000 MIDI events: server stops reading (flood of 64 MB blocks)  accepted 0.7 MB before the send blocked
+PASS  client answered while 20 idle sockets are open  0 ms
+PASS  token unchanged after restart  
+PASS  old token still accepted after restart  
+PASS  OG_TOKEN is the server's token when set  
+PASS  file token refused while OG_TOKEN is set  
+PASS  chain sandbox listens  
+PASS  at most 16 (+ a small race margin) chain children answered  answered 16 of 20, 16 children alive
+PASS  the cap did refuse some handshakes  answered 16 of 20
+PASS  after the children exit, a new client is answered (reaped)  
+PASS  no zombie chain children left  zombies=0
+
+20/20 checks passed

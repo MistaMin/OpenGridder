@@ -1,8 +1,8 @@
 # Historical path: this file used to build Windows and Linux on GitHub-hosted
 # runners and carried the RTAS/TDM job. Only the self-hosted macOS runner can
-# build this workspace: Cargo.toml and crates/og-formats/Cargo.toml link
-# OpenPluginSDK and GoodLookinDri by absolute macOS path
-# ("/Volumes/Developer 2/..."), and the licensed Avid SDK / RTAS/TDM build moved
+# build this workspace (the VST3 SDK is found by absolute macOS path, see
+# the build.rs files; OpenPluginSDK and GoodLookinDri are pinned git
+# dependencies), and the licensed Avid SDK / RTAS/TDM build moved
 # to the private OpenGridder-Legacy-Wrappers repository (see LEGACY.md). The
 # Windows, Linux and legacy jobs were removed rather than left permanently red.
 name: OpenGridder macOS ARM64
@@ -33,19 +33,6 @@ jobs:
           cargo --version
           rustc --version
           sw_vers
-
-      - name: Check local Cargo dependencies
-        run: |
-          set -euo pipefail
-          for manifest in \
-            "/Volumes/Developer 2/Dependencies/OpenPluginSDK/crates/openplugin/Cargo.toml" \
-            "/Volumes/Developer 2/Dependencies/GoodLookinDri/shell/Cargo.toml"; do
-            if [ ! -f "$manifest" ]; then
-              echo "Missing local Cargo dependency: $manifest" >&2
-              echo "Run this job on the macOS build machine that hosts the OpenPluginSDK and GoodLookinDri checkouts." >&2
-              exit 1
-            fi
-          done
 
       - name: Test workspace libraries
         run: cargo test --workspace --locked --lib

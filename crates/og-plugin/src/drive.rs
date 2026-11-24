@@ -3,7 +3,7 @@
 //! The insert removes that delay from the wet/dry alignment, so `latency()`
 //! stays on the profile.
 
-use openplugin::prelude::{SaturationMode, saturate_sample};
+use openplugin::dsp::{SaturationMode, saturate_sample};
 
 const FIR_LEN: usize = 41;
 const DELAY_LEN: usize = 64;

@@ -3,6 +3,8 @@
 //! AudioGridder's `Worker` dispatches every command in `Message.hpp`. Builtin
 //! gain stays the utility slot. Anything else is `host::instantiate`.
 
+// shortcut: Oversampler2x is deprecated in SDK 1.0 (MinPhaseHalfband has other latency and response); switch it as a QA item.
+#![allow(deprecated)]
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
@@ -16,6 +18,7 @@ use og_protocol::command::{
     SET_PLUGIN_OVERSAMPLING, SET_PLUGIN_SETTINGS, UNBYPASS_PLUGIN, UPDATE_SCREEN_CAPTURE_AREA,
 };
 use og_protocol::PositionInfo;
+use openplugin::dsp::Oversampler2x;
 use openplugin::prelude::*;
 
 use crate::host::{self, EditorFrame};
@@ -1436,7 +1439,7 @@ fn restore_inactive(audio: &mut [Vec<f32>], dry: &[(usize, Vec<f32>)]) {
 
 fn run_processor(processor: &mut Processor, audio: &mut [Vec<f32>], midi: &[[u8; 3]], frames: usize) {
     match processor {
-        Processor::Gain(gain) => gain.process(audio, frames),
+        Processor::Gain(gain) => gain.process(&mut ChannelsMut::new(audio), frames),
         Processor::Plugin(plugin) => plugin.process_f32(audio, midi, frames),
     }
 }

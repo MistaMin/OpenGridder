@@ -1,0 +1,491 @@
+warning: variable does not need to be mutable
+   --> crates/og-server/src/host.rs:654:9
+    |
+654 |     let mut max_frames = max_block as u32;
+    |         ----^^^^^^^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> crates/og-server/src/host.rs:658:9
+    |
+658 |     let mut rate = f64::from(sample_rate);
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> crates/og-server/src/host.rs:762:9
+    |
+762 |     let mut description = AudioComponentDescription {
+    |         ----^^^^^^^^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: methods `process`, `process_midi`, and `process_f64` are never used
+   --> crates/og-server/src/chain.rs:166:12
+    |
+ 92 | impl PluginChain {
+    | ---------------- methods in this implementation
+...
+166 |     pub fn process(&mut self, audio: &mut [Vec<f32>], frames: usize) {
+    |            ^^^^^^^
+...
+170 |     pub fn process_midi(&mut self, audio: &mut [Vec<f32>], midi: &[[u8; 3]], frames: usize) {
+    |            ^^^^^^^^^^^^
+...
+193 |     pub fn process_f64(&mut self, audio: &mut [Vec<f64>], midi: &[[u8; 3]], frames: usize) {
+    |            ^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: structure field `componentType` should have a snake case name
+    --> crates/og-server/src/host.rs:1144:5
+     |
+1144 |     componentType: u32,
+     |     ^^^^^^^^^^^^^ help: convert the identifier to snake case: `component_type`
+     |
+     = note: `#[warn(non_snake_case)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: structure field `componentSubType` should have a snake case name
+    --> crates/og-server/src/host.rs:1145:5
+     |
+1145 |     componentSubType: u32,
+     |     ^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `component_sub_type`
+
+warning: structure field `componentManufacturer` should have a snake case name
+    --> crates/og-server/src/host.rs:1146:5
+     |
+1146 |     componentManufacturer: u32,
+     |     ^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `component_manufacturer`
+
+warning: structure field `componentFlags` should have a snake case name
+    --> crates/og-server/src/host.rs:1147:5
+     |
+1147 |     componentFlags: u32,
+     |     ^^^^^^^^^^^^^^ help: convert the identifier to snake case: `component_flags`
+
+warning: structure field `componentFlagsMask` should have a snake case name
+    --> crates/og-server/src/host.rs:1148:5
+     |
+1148 |     componentFlagsMask: u32,
+     |     ^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `component_flags_mask`
+
+warning: structure field `mSampleRate` should have a snake case name
+    --> crates/og-server/src/host.rs:1159:5
+     |
+1159 |     mSampleRate: f64,
+     |     ^^^^^^^^^^^ help: convert the identifier to snake case: `m_sample_rate`
+
+warning: structure field `mFormatID` should have a snake case name
+    --> crates/og-server/src/host.rs:1160:5
+     |
+1160 |     mFormatID: u32,
+     |     ^^^^^^^^^ help: convert the identifier to snake case: `m_format_id`
+
+warning: structure field `mFormatFlags` should have a snake case name
+    --> crates/og-server/src/host.rs:1161:5
+     |
+1161 |     mFormatFlags: u32,
+     |     ^^^^^^^^^^^^ help: convert the identifier to snake case: `m_format_flags`
+
+warning: structure field `mBytesPerPacket` should have a snake case name
+    --> crates/og-server/src/host.rs:1162:5
+     |
+1162 |     mBytesPerPacket: u32,
+     |     ^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `m_bytes_per_packet`
+
+warning: structure field `mFramesPerPacket` should have a snake case name
+    --> crates/og-server/src/host.rs:1163:5
+     |
+1163 |     mFramesPerPacket: u32,
+     |     ^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `m_frames_per_packet`
+
+warning: structure field `mBytesPerFrame` should have a snake case name
+    --> crates/og-server/src/host.rs:1164:5
+     |
+1164 |     mBytesPerFrame: u32,
+     |     ^^^^^^^^^^^^^^ help: convert the identifier to snake case: `m_bytes_per_frame`
+
+warning: structure field `mChannelsPerFrame` should have a snake case name
+    --> crates/og-server/src/host.rs:1165:5
+     |
+1165 |     mChannelsPerFrame: u32,
+     |     ^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `m_channels_per_frame`
+
+warning: structure field `mBitsPerChannel` should have a snake case name
+    --> crates/og-server/src/host.rs:1166:5
+     |
+1166 |     mBitsPerChannel: u32,
+     |     ^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `m_bits_per_channel`
+
+warning: structure field `mReserved` should have a snake case name
+    --> crates/og-server/src/host.rs:1167:5
+     |
+1167 |     mReserved: u32,
+     |     ^^^^^^^^^ help: convert the identifier to snake case: `m_reserved`
+
+warning: structure field `mNumberChannels` should have a snake case name
+    --> crates/og-server/src/host.rs:1173:5
+     |
+1173 |     mNumberChannels: u32,
+     |     ^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `m_number_channels`
+
+warning: structure field `mDataByteSize` should have a snake case name
+    --> crates/og-server/src/host.rs:1174:5
+     |
+1174 |     mDataByteSize: u32,
+     |     ^^^^^^^^^^^^^ help: convert the identifier to snake case: `m_data_byte_size`
+
+warning: structure field `mData` should have a snake case name
+    --> crates/og-server/src/host.rs:1175:5
+     |
+1175 |     mData: *mut c_void,
+     |     ^^^^^ help: convert the identifier to snake case: `m_data`
+
+warning: structure field `mNumberBuffers` should have a snake case name
+    --> crates/og-server/src/host.rs:1180:5
+     |
+1180 |     mNumberBuffers: u32,
+     |     ^^^^^^^^^^^^^^ help: convert the identifier to snake case: `m_number_buffers`
+
+warning: structure field `mBuffers` should have a snake case name
+    --> crates/og-server/src/host.rs:1181:5
+     |
+1181 |     mBuffers: [AudioBuffer; 2],
+     |     ^^^^^^^^ help: convert the identifier to snake case: `m_buffers`
+
+warning: structure field `mSampleTime` should have a snake case name
+    --> crates/og-server/src/host.rs:1186:5
+     |
+1186 |     mSampleTime: f64,
+     |     ^^^^^^^^^^^ help: convert the identifier to snake case: `m_sample_time`
+
+warning: structure field `mHostTime` should have a snake case name
+    --> crates/og-server/src/host.rs:1187:5
+     |
+1187 |     mHostTime: u64,
+     |     ^^^^^^^^^ help: convert the identifier to snake case: `m_host_time`
+
+warning: structure field `mRateScalar` should have a snake case name
+    --> crates/og-server/src/host.rs:1188:5
+     |
+1188 |     mRateScalar: f64,
+     |     ^^^^^^^^^^^ help: convert the identifier to snake case: `m_rate_scalar`
+
+warning: structure field `mWordClockTime` should have a snake case name
+    --> crates/og-server/src/host.rs:1189:5
+     |
+1189 |     mWordClockTime: u64,
+     |     ^^^^^^^^^^^^^^ help: convert the identifier to snake case: `m_word_clock_time`
+
+warning: structure field `mSmpte` should have a snake case name
+    --> crates/og-server/src/host.rs:1190:5
+     |
+1190 |     mSmpte: [u8; 24],
+     |     ^^^^^^ help: convert the identifier to snake case: `m_smpte`
+
+warning: structure field `mFlags` should have a snake case name
+    --> crates/og-server/src/host.rs:1191:5
+     |
+1191 |     mFlags: u32,
+     |     ^^^^^^ help: convert the identifier to snake case: `m_flags`
+
+warning: structure field `mReserved` should have a snake case name
+    --> crates/og-server/src/host.rs:1192:5
+     |
+1192 |     mReserved: u32,
+     |     ^^^^^^^^^ help: convert the identifier to snake case: `m_reserved`
+
+warning: structure field `inputProc` should have a snake case name
+    --> crates/og-server/src/host.rs:1211:5
+     |
+1211 |     inputProc: unsafe extern "C" fn(*mut c_void, *mut u32, *const AudioTimeStamp, u32, u32, *mut AudioBufferList) -> i32,
+     |     ^^^^^^^^^ help: convert the identifier to snake case: `input_proc`
+
+warning: structure field `inputProcRefCon` should have a snake case name
+    --> crates/og-server/src/host.rs:1212:5
+     |
+1212 |     inputProcRefCon: *mut c_void,
+     |     ^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `input_proc_ref_con`
+
+   Compiling og-plugin v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-plugin)
+   Compiling og-server v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-server)
+warning: `og-server` (lib) generated 32 warnings (run `cargo fix --lib -p og-server` to apply 3 suggestions)
+warning: method `reset` is never used
+  --> crates/og-plugin/src/drive.rs:34:8
+   |
+29 | impl ResidualAdaa {
+   | ----------------- method in this implementation
+...
+34 |     fn reset(&mut self) {
+   |        ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `og-plugin` (lib test) generated 1 warning
+warning: method `process_f64` is never used
+   --> crates/og-server/src/chain.rs:193:12
+    |
+ 92 | impl PluginChain {
+    | ---------------- method in this implementation
+...
+193 |     pub fn process_f64(&mut self, audio: &mut [Vec<f64>], midi: &[[u8; 3]], frames: usize) {
+    |            ^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `JPEG_QUALITY` is never used
+   --> crates/og-server/src/screen.rs:196:7
+    |
+196 | const JPEG_QUALITY: f64 = 0.82;
+    |       ^^^^^^^^^^^^
+
+warning: `og-plugin` (lib) generated 1 warning (1 duplicate)
+   Compiling og-formats v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-formats)
+warning: fields `name`, `vendor`, `url`, `email`, `version`, and `id` are never read
+  --> crates/og-formats/src/lib.rs:19:9
+   |
+18 | pub(crate) struct Facts {
+   |                   ----- fields in this struct
+19 |     pub name: &'static str,
+   |         ^^^^
+20 |     pub vendor: &'static str,
+   |         ^^^^^^
+21 |     pub url: &'static str,
+   |         ^^^
+22 |     pub email: &'static str,
+   |         ^^^^^
+23 |     pub version: &'static str,
+   |         ^^^^^^^
+24 |     pub id: &'static str,
+   |         ^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `cstr_eq` is never used
+  --> crates/og-formats/src/lib.rs:47:15
+   |
+47 | pub(crate) fn cstr_eq(ptr: *const std::ffi::c_char, expected: &[u8]) -> bool {
+   |               ^^^^^^^
+
+warning: function `write_cstr` is never used
+  --> crates/og-formats/src/lib.rs:61:15
+   |
+61 | pub(crate) fn write_cstr(dst: &mut [u8], src: &str) {
+   |               ^^^^^^^^^^
+
+warning: function `tuid` is never used
+  --> crates/og-formats/src/lib.rs:71:21
+   |
+71 | pub(crate) const fn tuid(a: u32, b: u32, c: u32, d: u32) -> [u8; 16] {
+   |                     ^^^^
+
+warning: function `iid_eq` is never used
+  --> crates/og-formats/src/lib.rs:86:15
+   |
+86 | pub(crate) fn iid_eq(iid: *const u8, expected: &[u8; 16]) -> bool {
+   |               ^^^^^^
+
+warning: `og-server` (lib test) generated 33 warnings (31 duplicates)
+warning: `og-formats` (lib test) generated 5 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.24s
+     Running unittests src/lib.rs (/private/tmp/claude-501/-Volumes-Developer/512cac0a-8221-411b-b651-7ad7052a67d2/scratchpad/target/debug/deps/og_formats-015aa2e1a000610f)
+
+running 3 tests
+test clap::tests::clap_factory_exposes_console_automation_and_restores_state ... ok
+test bridge::review_tests::midi_and_full_position_reach_the_audio_owned_instance ... ok
+test bridge::review_tests::latency_profile_change_is_visible_before_the_next_audio_block ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/private/tmp/claude-501/-Volumes-Developer/512cac0a-8221-411b-b651-7ad7052a67d2/scratchpad/target/debug/deps/og_legacy-78dacfe49c81c23d)
+
+running 4 tests
+test packets::tests::descriptors_preserve_every_signed_pcm_word_and_reject_partial_returns ... ok
+test tests::q123_clips_rounds_and_rejects_nonfinite ... ok
+test packets::tests::response_validates_epoch_status_frame_and_full_descriptor ... ok
+test tests::schedule_returns_audio_sixteen_blocks_later ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/private/tmp/claude-501/-Volumes-Developer/512cac0a-8221-411b-b651-7ad7052a67d2/scratchpad/target/debug/deps/og_plugin-5e2f1a12fa197808)
+
+running 52 tests
+test session::tests::a_server_cannot_crash_the_client_with_oversized_lengths ... ok
+test session::tests::audio_callback_does_not_wait_on_a_socket ... ok
+test session::tests::insert_automation_changes_the_next_block ... ok
+test drive::tests::impulse_peak_matches_quality_latency ... ok
+lilv_world_compare_versions(): warning: Loading new version 2.5 of <urn:opengrid:tubechannel> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): note: Replaces version 2.3 from <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_load_bundle(): warning: Dropping old bundle <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+test session::tests::assigned_automation_slot_sets_the_hosted_gain ... ok
+test session::tests::insert_exchange_sends_the_host_playhead ... ok
+test session::tests::insert_midi_rides_the_audio_request ... ok
+test session::tests::add_keeps_the_parameter_list_from_the_worker ... ok
+test live::tests::live_worker_streams_gain_offline_without_socket_calls_on_the_callback ... ok
+test session::tests::insert_latency_compensates_the_chain ... ok
+test session::tests::command_and_screen_wait_45s_and_audio_waits_500ms ... ok
+test spsc::tests::bounded_transfer_and_wraparound ... ok
+test tests::ab_toggle_restores_the_console_gain ... ok
+test tests::adaa_differs_from_raw_saturation_and_is_skipped_when_drive_is_off ... ok
+test tests::bypass_ignores_gain ... ok
+test tests::bypass_keeps_the_drive_delay_and_does_not_replay ... ok
+test tests::drive_changes_level_and_tube_differs_from_clean ... ok
+test tests::drive_ramps_instead_of_jumping ... ok
+test spsc::tests::concurrent_ordering ... ok
+test session::tests::offline_render_waits_for_the_server_instead_of_dry ... ok
+test tests::f64_block_matches_the_f32_process ... ok
+test tests::hostile_parameter_is_clamped ... ok
+test session::tests::selection_loads_catalog_plugin_n_minus_one ... ok
+test session::tests::insert_loads_unloads_bypasses_and_reorders_the_chain ... ok
+test tests::input_gain_is_minus_24_db ... ok
+test tests::insert_queues_256_midi_events_onto_the_audio_block ... ok
+test tests::mix_selects_the_server_return ... ok
+test session::tests::insert_plays_the_hosted_gain ... ok
+test tests::oversampled_drive_keeps_the_reported_latency ... ok
+test session::tests::set_server_reconnects_and_remembers_the_endpoint ... ok
+test tests::oversampled_drive_stays_finite ... ok
+test tests::prepare_rejects_a_rate_block_or_channel_count_outside_the_create_limits ... ok
+test tests::smoother_steps_once_per_sample_with_a_10_ms_pole ... ok
+test tests::stale_wet_tag_is_dropped ... ok
+test tests::state_remembers_the_active_server ... ok
+test tests::state_records_loaded_plugins ... ok
+test tests::state_version_is_7_and_versions_2_through_7_load ... ok
+test tests::non_finite_parameter_write_is_ignored ... ok
+test session::tests::insert_add_sends_layout_and_the_channel_mask ... ok
+test tests::transport_budget_uses_32_through_8192_and_falls_back_to_256 ... ok
+test tests::unassigned_automation_slots_stay_zero ... ok
+test tests::underruns_increment_only_when_the_ready_chain_misses_wet ... ok
+test tests::unity_is_delayed_and_otherwise_unchanged ... ok
+test tests::vu_reads_silence_and_a_sine ... ok
+test tests::input_gain_is_applied_before_the_block_is_sent ... ok
+test session::tests::insert_reads_command_in_and_the_screen_socket ... ok
+test session::tests::add_keeps_factory_preset_names_and_can_select_one ... ok
+test tests::input_meter_follows_post_gain_not_the_wet_return ... ok
+test tests::editor_is_720_by_420_and_draws_chain_buttons ... ok
+test tests::state_roundtrip_and_editor_draw ... ok
+test tests::editor_draws_generic_knobs_for_the_active_plugin ... ok
+test tests::status_bar_shows_the_server_and_the_worker_cpu ... ok
+
+test result: ok. 52 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.25s
+
+     Running unittests src/lib.rs (/private/tmp/claude-501/-Volumes-Developer/512cac0a-8221-411b-b651-7ad7052a67d2/scratchpad/target/debug/deps/og_protocol-e1fa9402703ccb08)
+
+running 12 tests
+test command::tests::msgpack_extended_types_decode_properly ... ok
+test command::tests::length_prefix_survives_negative_and_huge_sizes ... ok
+test command::tests::msgpack_map_matches_the_fixmap_encoding ... ok
+test command::tests::type_numbers_match_message_hpp ... ok
+test tests::handshake_keeps_the_v13_offsets ... ok
+test tests::protocol_codecs_and_wire_offsets_roundtrip ... ok
+test command::tests::opengridder_and_json_messages_roundtrip ... ok
+test command::tests::header_and_payloads_roundtrip ... ok
+test tests::audio_block_roundtrip_is_planar_f32 ... ok
+test realtime::tests::audio_thread_gets_the_time_constraint_policy ... ok
+test tests::sidechain_and_wide_layouts_are_refused ... ok
+test token::tests::zero_and_junk_are_not_tokens ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/private/tmp/claude-501/-Volumes-Developer/512cac0a-8221-411b-b651-7ad7052a67d2/scratchpad/target/debug/deps/og_server-59fda70d3972d5b3)
+
+running 59 tests
+test bundle_scan::tests::relaxed_json_drops_comments_and_trailing_commas ... ok
+test bundle_scan::tests::moduleinfo_lists_audio_module_classes ... ok
+lilv_world_compare_versions(): warning: Loading new version 2.5 of <urn:opengrid:tubechannel> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): note: Replaces version 2.3 from <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_load_bundle(): warning: Dropping old bundle <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+test chain::tests::add_plugin_replies_with_result_presets_and_parameters ... ok
+test chain::tests::multi_mono_mask_uses_a_separate_instance_per_channel ... ok
+test chain::tests::mono_layout_leaves_the_unselected_channel_dry ... ok
+test feature_tests::double_precision_block_keeps_a_value_f32_cannot_hold ... ok
+test feature_tests::h5_clap_effect_scan_and_host_in_catalog ... ok
+test feature_tests::any_message_gets_no_reply_and_the_next_command_still_answers ... ok
+test feature_tests::editor_image_and_mouse_change_the_hosted_plugin ... ok
+test feature_tests::editor_mouse_pushes_a_gesture_around_the_value ... ok
+test feature_tests::editor_mouse_pushes_parameter_value_on_command_in ... ok
+lilv_world_compare_versions(): warning: Loading new version 2.5 of <urn:opengrid:tubechannel> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): note: Replaces version 2.3 from <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_load_bundle(): warning: Dropping old bundle <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+test feature_tests::cpu_load_reports_host_percent ... ok
+test feature_tests::msgpack_parser_reads_the_protocol_writer ... ok
+test feature_tests::multi_slot_chain_bypasses_reorders_and_roundtrips_a_parameter ... ok
+test feature_tests::midi_note_on_an_instrument_is_not_silent ... ok
+test feature_tests::get_all_parameter_values_lists_every_hosted_parameter ... ok
+test feature_tests::handshake_block_size_limits_the_hosted_block ... ok
+test feature_tests::close_box_pushes_hide_plugin_and_client_hide_is_not_echoed ... ok
+test feature_tests::key_on_the_open_editor_steps_a_parameter ... ok
+test feature_tests::oversampling_changes_the_impulse_and_the_latency ... ok
+test feature_tests::factory_preset_on_channel_zero_changes_a_hosted_plugin ... ok
+test feature_tests::clipboard_and_capture_area_follow_the_open_editor ... ok
+test feature_tests::plugin_settings_round_trip_is_a_parameter_chunk ... ok
+test feature_tests::open_editor_reports_screen_bounds ... ok
+test feature_tests::processed_midi_returns_on_the_audio_response ... ok
+test feature_tests::plugin_list_hides_instruments_until_the_filter_flag_is_set ... ok
+test feature_tests::plugin_list_layouts_follow_the_session_output_count ... ok
+test feature_tests::narrow_buffer_follows_the_active_channel_map ... ok
+test feature_tests::lv2_effect_is_not_a_copy_of_the_input ... ok
+test feature_tests::quit_closes_the_worker ... ok
+test feature_tests::requested_channels_and_samples_widen_the_processed_block ... ok
+test feature_tests::loaded_plugin_pushes_status_on_command_in ... ok
+lilv_world_compare_versions(): warning: Loading new version 2.5 of <urn:opengrid:tubechannel> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): note: Replaces version 2.3 from <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_load_bundle(): warning: Dropping old bundle <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): warning: Loading new version 2.5 of <urn:opengrid:tubechannel> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): note: Replaces version 2.3 from <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_load_bundle(): warning: Dropping old bundle <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+test feature_tests::unknown_command_gets_no_reply_and_the_next_command_still_answers ... ok
+test feature_tests::rescan_and_restart_control_the_catalog ... ok
+test feature_tests::worker_playhead_follows_each_audio_block ... ok
+test feature_tests::unbypass_restores_the_bypassed_gain ... ok
+test host::tests::scan_includes_an_apple_effect ... ok
+test mdns::tests::h15_mdns_service_responder_broadcasts_info ... ok
+test menu::tests::h12_server_menu_and_cli_status_commands ... ok
+test native::name_tests::native_names_come_from_the_bundle_not_a_parameter ... ok
+test scanner::tests::h9_scan_crash_deadman_blacklists_culprit_plugin ... ok
+test screen::rect_tests::a_large_change_is_sent_again_once_settled ... ok
+test screen::rect_tests::first_picture_is_whole_then_only_the_changed_rectangle ... ok
+test tests::an_idle_connection_does_not_block_the_next_client ... ok
+test tests::hosted_gain_is_minus_6_db ... ok
+test tests::one_socket_session_vs_worker_port_mode ... ok
+test tests::sidechain_and_wide_layouts_close_without_an_answer ... ok
+test vst2::tests::h3_vst2_scan_and_host_satisfies_contract_with_explicit_status ... ok
+test worker::tests::accept_loop_hosts_a_second_client_while_the_first_worker_is_open ... ok
+test worker::tests::four_sockets_add_a_gain_and_process_audio ... ok
+test feature_tests::server_forwards_applied_key_on_command_in ... ok
+test host::tests::apple_effect_host_callbacks_report_the_block_position ... ok
+test host::tests::apple_effect_is_not_a_copy_of_the_input ... ok
+test host::tests::dls_note_on_is_not_silent ... ok
+test feature_tests::wheel_on_the_open_editor_steps_a_parameter ... ok
+test feature_tests::vst3_effect_is_not_a_copy_of_the_input ... ok
+test feature_tests::scanned_third_party_effect_is_not_a_copy_of_the_input ... ok
+lilv_world_compare_versions(): warning: Loading new version 2.5 of <urn:opengrid:tubechannel> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): note: Replaces version 2.3 from <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_load_bundle(): warning: Dropping old bundle <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): warning: Loading new version 2.5 of <urn:opengrid:tubechannel> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): note: Replaces version 2.3 from <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_load_bundle(): warning: Dropping old bundle <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): warning: Loading new version 2.5 of <urn:opengrid:tubechannel> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): note: Replaces version 2.3 from <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_load_bundle(): warning: Dropping old bundle <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): warning: Loading new version 2.5 of <urn:opengrid:tubechannel> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): note: Replaces version 2.3 from <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_load_bundle(): warning: Dropping old bundle <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): warning: Loading new version 2.5 of <urn:opengrid:tubechannel> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): note: Replaces version 2.3 from <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_load_bundle(): warning: Dropping old bundle <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+test feature_tests::recents_are_newest_first_and_capped_at_ten ... ok
+test feature_tests::screen_diff_sends_a_delta_a_full_refresh_and_resets_a_black_frame ... ok
+
+test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.58s
+
+     Running unittests src/lib.rs (/private/tmp/claude-501/-Volumes-Developer/512cac0a-8221-411b-b651-7ad7052a67d2/scratchpad/target/debug/deps/og_tray-9a485a8581348383)
+
+running 1 test
+test tests::tray_server_tracks_status_and_recents ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+

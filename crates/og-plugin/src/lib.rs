@@ -4,6 +4,8 @@
 //! A missing server return is the local post-gain signal, so the console
 //! (input gain, drive, output gain, VU) is audible before a host connects.
 
+// shortcut: VuMeter is deprecated in SDK 1.0 (VuIec meets IEC 60268-17 but changes the ballistics); switch it as a QA item.
+#![allow(deprecated)]
 mod drive;
 mod session;
 mod spsc;
@@ -13,6 +15,8 @@ pub use session::{LoadedSlot, RemoteSession, BUILTIN_GAIN_ID};
 
 use std::sync::{Arc, Condvar, Mutex};
 
+use openplugin::dri::{Color, DrawList, MeterStyle, draw_faceplate, draw_knob, draw_vu_meter};
+use openplugin::dsp::VuMeter;
 use openplugin::prelude::*;
 
 const PROFILES: &[&str] = &["Low 128", "Std 256", "High 512", "Studio 1024"];
@@ -51,18 +55,17 @@ static PARAMS: [ParamInfo; CONSOLE_PARAMS + AUTOMATION_SLOTS] = [
     ParamInfo::new("slot_15", "Slot 15", 0.0, 1.0, 0.0, Unit::None),
 ];
 
-static INFO: PluginInfo = PluginInfo {
-    id: "com.opengrid.audiogridder",
-    name: "OpenGridder",
-    vendor: "OpenGrid",
-    url: "https://opengrid.studio",
-    email: "contact@mistamin.com",
-    version: "0.1.1-alpha",
-    category: Category::Utility,
-    params: &PARAMS,
-    is_instrument: false,
-    has_editor: true,
-};
+static INFO: PluginInfo = PluginInfo::new(
+    "com.opengrid.audiogridder",
+    "OpenGridder",
+    "OpenGrid",
+    "0.1.1-alpha",
+    Category::Utility,
+    &PARAMS,
+)
+.with_url("https://opengrid.studio")
+.with_email("contact@mistamin.com")
+.with_editor(true);
 
 pub fn profile_samples(profile: i32) -> usize {
     match profile {
@@ -676,7 +679,7 @@ impl AudioGridder {
                 pair[channel][index] = io[channel][index] as f32;
             }
         }
-        self.process_with_remote(&mut pair[..channels], frames, None);
+        self.process_with_remote(&mut ChannelsMut::new(&mut pair[..channels]), frames, None);
         for channel in 0..channels {
             for index in 0..frames {
                 io[channel][index] = f64::from(pair[channel][index]);
@@ -697,15 +700,15 @@ impl AudioGridder {
         const EDITOR_W: f32 = 720.0;
         const EDITOR_H: f32 = 420.0;
         let place = |x: f32| x * EDITOR_W / 864.0;
-        draw_faceplate(list, EDITOR_W, EDITOR_H, FaceplateStyle::BritishConsole);
+        draw_faceplate(list, EDITOR_W, EDITOR_H, "Navy");
         let input = PARAMS[3].format(self.values[3]);
         let output = PARAMS[6].format(self.values[6]);
         let drive = PARAMS[5].format(self.values[5]);
         let mix = PARAMS[4].format(self.values[4]);
-        draw_knob(list, place(120.0), 250.0, 36.0, PARAMS[3].to_normalized(self.values[3]), "INPUT", &input, KnobStyle::Brit, Color::BRIT_BLUE);
-        draw_knob(list, place(250.0), 250.0, 36.0, PARAMS[5].to_normalized(self.values[5]), "DRIVE", &drive, KnobStyle::Bakelite, Color::BAKELITE_BROWN);
-        draw_knob(list, place(390.0), 280.0, 28.0, PARAMS[4].to_normalized(self.values[4]), "MIX", &mix, KnobStyle::Brit, Color::BRIT_BLUE);
-        draw_knob(list, place(700.0), 250.0, 36.0, PARAMS[6].to_normalized(self.values[6]), "OUTPUT", &output, KnobStyle::Brit, Color::BRIT_RED);
+        draw_knob(list, place(120.0), 250.0, 36.0, PARAMS[3].to_normalized(self.values[3]), "INPUT", &input, "Brit", Color::BLUE);
+        draw_knob(list, place(250.0), 250.0, 36.0, PARAMS[5].to_normalized(self.values[5]), "DRIVE", &drive, "Bk", Color::BAKELITE_BROWN);
+        draw_knob(list, place(390.0), 280.0, 28.0, PARAMS[4].to_normalized(self.values[4]), "MIX", &mix, "Brit", Color::BLUE);
+        draw_knob(list, place(700.0), 250.0, 36.0, PARAMS[6].to_normalized(self.values[6]), "OUTPUT", &output, "Brit", Color::RED);
         draw_vu_meter(list, 180.0, 70.0, 110.0, 50.0, levels[0], MeterStyle::AnalogVu);
         draw_vu_meter(list, 180.0, 124.0, 110.0, 50.0, levels[1], MeterStyle::AnalogVu);
         draw_vu_meter(list, place(360.0), 70.0, place(180.0), 110.0, levels[2], MeterStyle::AnalogVu);
@@ -723,7 +726,7 @@ impl AudioGridder {
             if y > 200.0 {
                 break;
             }
-            list.fill_rounded_rect(16.0, y, 150.0, 22.0, 4.0, Color::BRIT_BLUE);
+            list.fill_rounded_rect(16.0, y, 150.0, 22.0, 4.0, Color::BLUE);
             let state = if plugin.bypassed { "BYP" } else { "ON" };
             list.text(
                 format!("SLOT {} {state} {}x UP DOWN DEL", plugin.id, plugin.oversampling),
@@ -741,7 +744,7 @@ impl AudioGridder {
                     break;
                 }
                 let shown = value.clamp(0.0, 1.0);
-                draw_knob(list, x, 150.0, 16.0, shown, name, &format!("{:.0}%", shown * 100.0), KnobStyle::Brit, Color::BRIT_BLUE);
+                draw_knob(list, x, 150.0, 16.0, shown, name, &format!("{:.0}%", shown * 100.0), "Brit", Color::BLUE);
             }
         }
         let (server_name, cpu_percent, cpu_color) = match self.server_cpu {
@@ -763,7 +766,7 @@ impl AudioGridder {
 
     /// `remote` is one block already returned by the server, aligned to this
     /// callback. `None` keeps the insert local.
-    pub fn process_with_remote(&mut self, io: &mut [Vec<f32>], frames: usize, remote: Option<&[Vec<f32>]>) {
+    pub fn process_with_remote(&mut self, io: &mut [&mut [f32]], frames: usize, remote: Option<&[Vec<f32>]>) {
         self.bind_midi();
         let channels = io.len().min(self.channels).min(2);
         if channels == 0 || frames == 0 {
@@ -1012,7 +1015,7 @@ impl Plugin for AudioGridder {
         param_index(id).map(|index| self.values[index])
     }
 
-    fn process(&mut self, io: &mut [Vec<f32>], frames: usize) {
+    fn process(&mut self, io: &mut [&mut [f32]], frames: usize) {
         let remote = self.offline_block(frames);
         let missed = self.chain_ready && self.values[0] < 0.5 && frames > 0 && remote.is_none() && !self.wet_covers(frames);
         self.process_with_remote(io, frames, remote.as_deref());
@@ -1170,6 +1173,7 @@ fn key_to_id(key: &str) -> &str {
 
 #[cfg(test)]
 mod tests {
+    use openplugin::dsp::{SaturationMode, saturate_sample};
     use super::*;
 
     fn prepared() -> AudioGridder {
@@ -1181,7 +1185,7 @@ mod tests {
 
     fn render(plugin: &mut AudioGridder, input: &[f32]) -> Vec<f32> {
         let mut io = vec![input.to_vec()];
-        plugin.process(&mut io, input.len());
+        plugin.process(&mut ChannelsMut::new(&mut io), input.len());
         io.pop().unwrap()
     }
 
@@ -1215,10 +1219,10 @@ mod tests {
         assert_eq!(plugin.latency(), 8192);
         let mut first = vec![vec![0.0f32; 8192]];
         first[0][0] = 0.25;
-        plugin.process(&mut first, 8192);
+        plugin.process(&mut ChannelsMut::new(&mut first), 8192);
         assert!(first[0].iter().all(|sample| *sample == 0.0), "first block stays silent");
         let mut second = vec![vec![0.0f32; 8192]];
-        plugin.process(&mut second, 8192);
+        plugin.process(&mut ChannelsMut::new(&mut second), 8192);
         assert!((second[0][0] - 0.25).abs() < 1.0e-5, "8192-sample impulse {}", second[0][0]);
     }
 
@@ -1295,14 +1299,14 @@ mod tests {
         plugin.prepare(48_000.0, 4096, 1);
         let mut io = vec![vec![0.1f32; 200]];
         let remote = vec![vec![0.7f32; 200]];
-        plugin.process_with_remote(&mut io, 200, Some(&remote));
+        plugin.process_with_remote(&mut ChannelsMut::new(&mut io), 200, Some(&remote));
         assert!((io[0][150] - 0.7).abs() < 1.0e-5);
 
         let mut dry = prepared();
         dry.set_param("mix", 0.0);
         dry.prepare(48_000.0, 4096, 1);
         let mut io = vec![vec![0.1f32; 200]];
-        dry.process_with_remote(&mut io, 200, Some(&remote));
+        dry.process_with_remote(&mut ChannelsMut::new(&mut io), 200, Some(&remote));
         assert!((io[0][150] - 0.1).abs() < 1.0e-5);
     }
 
@@ -1326,7 +1330,7 @@ mod tests {
         plugin.set_param("input_gain", 6.0);
         plugin.prepare(48_000.0, 256, 2);
         let mut io = vec![vec![1.0f32; 32], vec![1.0; 32]];
-        plugin.process(&mut io, 32);
+        plugin.process(&mut ChannelsMut::new(&mut io), 32);
         let staged = plugin.take_outbound();
         let heard = session.exchange(&staged).unwrap();
         let expected = 10.0f32.powf(6.0 / 20.0);
@@ -1348,7 +1352,7 @@ mod tests {
         bypassed.set_param("bypass", 1.0);
         bypassed.prepare(48_000.0, 256, 2);
         let mut raw = vec![vec![1.0f32; 32], vec![1.0; 32]];
-        bypassed.process(&mut raw, 32);
+        bypassed.process(&mut ChannelsMut::new(&mut raw), 32);
         let bypass_send = bypassed.take_outbound();
         eprintln!("bypass send {} heard {}", bypass_send[0][0], raw[0][0]);
         assert!((bypass_send[0][0] - expected).abs() < 1.0e-4, "bypass send {}", bypass_send[0][0]);
@@ -1365,7 +1369,7 @@ mod tests {
         silent.set_param("latency_profile", 0.0);
         silent.prepare(48_000.0, 256, 2);
         let mut zeros = vec![vec![0.0f32; 256], vec![0.0; 256]];
-        silent.process_with_remote(&mut zeros, 256, None);
+        silent.process_with_remote(&mut ChannelsMut::new(&mut zeros), 256, None);
         eprintln!("silence {} {}", silent.input_vu_db(0), silent.input_vu_db(1));
         assert_eq!(silent.input_vu_db(0), -100.0, "silence left");
         assert_eq!(silent.input_vu_db(1), -100.0, "silence right");
@@ -1379,7 +1383,7 @@ mod tests {
         let remote = vec![vec![0.05f32; 4096], vec![0.05; 4096]];
         for _ in 0..24 {
             let mut io = vec![vec![0.05f32; 4096], vec![0.05; 4096]];
-            plugin.process_with_remote(&mut io, 4096, Some(&remote));
+            plugin.process_with_remote(&mut ChannelsMut::new(&mut io), 4096, Some(&remote));
         }
         let input_db = plugin.input_vu_db(0);
         let output_db = plugin.output_vu_db(0);
@@ -1391,7 +1395,7 @@ mod tests {
         mono.prepare(48_000.0, 4096, 1);
         for _ in 0..24 {
             let mut io = vec![vec![0.05f32; 4096]];
-            mono.process_with_remote(&mut io, 4096, None);
+            mono.process_with_remote(&mut ChannelsMut::new(&mut io), 4096, None);
         }
         eprintln!("mono left {} right {}", mono.input_vu_db(0), mono.input_vu_db(1));
 
@@ -1403,7 +1407,7 @@ mod tests {
         let mut heard = 0.0f32;
         for _ in 0..24 {
             let mut io = vec![vec![0.05f32; 4096]];
-            bypassed.process_with_remote(&mut io, 4096, None);
+            bypassed.process_with_remote(&mut ChannelsMut::new(&mut io), 4096, None);
             heard = io[0][4095];
         }
         eprintln!("bypass heard {heard} meter {}", bypassed.input_vu_db(0));
@@ -1614,7 +1618,7 @@ mod tests {
     fn editor_labels(plugin: &AudioGridder) -> Vec<String> {
         let mut list = DrawList::new();
         plugin.render_editor(&mut list);
-        list.commands.iter().filter_map(|cmd| match cmd {
+        list.commands().iter().filter_map(|cmd| match cmd {
             openplugin::dri::DrawCmd::Text { text, .. } => Some(text.clone()),
             _ => None,
         }).collect()
@@ -1689,12 +1693,12 @@ mod tests {
         assert_eq!(plugin.latency(), 128);
         plugin.push_tagged_wet(0, &[vec![0.25; 32]]);
         let mut io = vec![vec![1.0f32; 200]];
-        plugin.process(&mut io, 200);
+        plugin.process(&mut ChannelsMut::new(&mut io), 200);
         eprintln!("fresh {}", io[0][128]);
         assert!((io[0][128] - 0.25).abs() < 1.0e-4, "fresh tag was not placed");
         plugin.push_tagged_wet(0, &[vec![0.25; 32]]);
         let mut io = vec![vec![0.5f32; 200]];
-        plugin.process(&mut io, 200);
+        plugin.process(&mut ChannelsMut::new(&mut io), 200);
         let stale = io[0].iter().any(|sample| (sample - 0.25).abs() < 1.0e-4);
         eprintln!("stale heard {stale} sample128 {}", io[0][128]);
         assert!(!stale, "stale tag was played");
@@ -1707,28 +1711,28 @@ mod tests {
         plugin.set_param("latency_profile", 0.0);
         plugin.prepare(48_000.0, 256, 2);
         let mut io = vec![vec![1.0f32; 32], vec![1.0; 32]];
-        plugin.process(&mut io, 32);
+        plugin.process(&mut ChannelsMut::new(&mut io), 32);
         eprintln!("local underruns {}", plugin.underruns());
         assert_eq!(plugin.underruns(), 0, "a local block counted as an underrun");
         assert_eq!(plugin.latency(), 128, "underrun tracking changed latency");
 
         plugin.note_chain_ready(true);
-        plugin.process(&mut io, 0);
+        plugin.process(&mut ChannelsMut::new(&mut io), 0);
         assert_eq!(plugin.underruns(), 0, "an empty block counted as an underrun");
-        plugin.process(&mut io, 32);
+        plugin.process(&mut ChannelsMut::new(&mut io), 32);
         eprintln!("missed underruns {}", plugin.underruns());
         assert_eq!(plugin.underruns(), 1, "a missing wet block did not count");
-        plugin.process(&mut io, 32);
+        plugin.process(&mut ChannelsMut::new(&mut io), 32);
         assert_eq!(plugin.underruns(), 2, "the next missing block did not count");
 
         plugin.set_param("bypass", 1.0);
-        plugin.process(&mut io, 32);
+        plugin.process(&mut ChannelsMut::new(&mut io), 32);
         assert_eq!(plugin.underruns(), 2, "bypass counted as an underrun");
 
         plugin.set_param("bypass", 0.0);
         plugin.set_offline(true);
         plugin.wet_handle().submit(vec![vec![0.25; 32], vec![0.25; 32]]);
-        plugin.process(&mut io, 32);
+        plugin.process(&mut ChannelsMut::new(&mut io), 32);
         eprintln!("delivered underruns {}", plugin.underruns());
         assert_eq!(plugin.underruns(), 2, "a delivered wet block counted as an underrun");
         assert_eq!(plugin.latency(), 128, "the wet block changed latency");
@@ -1755,7 +1759,7 @@ mod tests {
         plugin.prepare(48_000.0, 256, 0);
         plugin.prepare(48_000.0, 256, 3);
         let mut io = vec![vec![1.0f32; 200], vec![1.0; 200]];
-        plugin.process(&mut io, 200);
+        plugin.process(&mut ChannelsMut::new(&mut io), 200);
         eprintln!("rejected left {} right {} ramp {ramp}", io[0][180], io[1][180]);
         assert!((io[0][180] - ramp).abs() < 1.0e-3, "illegal prepare reset the ramp {}", io[0][180]);
         assert!((io[1][180] - io[0][180]).abs() < 1.0e-4, "illegal prepare changed the channel count");
@@ -1764,7 +1768,7 @@ mod tests {
         plugin.prepare(8_000.0, 1, 1);
         plugin.prepare(768_000.0, 8192, 2);
         let mut accepted = vec![vec![1.0f32; 200], vec![1.0; 200]];
-        plugin.process(&mut accepted, 200);
+        plugin.process(&mut ChannelsMut::new(&mut accepted), 200);
         eprintln!("accepted {}", accepted[0][180]);
         assert!((accepted[0][180] - target).abs() < 1.0e-3, "a limit prepare was ignored {}", accepted[0][180]);
         assert_eq!(plugin.latency(), 128, "a limit prepare changed latency");
@@ -1784,14 +1788,14 @@ mod tests {
         mono.prepare(48_000.0, 256, 1);
         mono.set_param("input_gain", 24.0);
         let mut mono_io = vec![vec![1.0f32; 200]];
-        mono.process(&mut mono_io, 200);
+        mono.process(&mut ChannelsMut::new(&mut mono_io), 200);
 
         let mut stereo = AudioGridder::new();
         stereo.set_param("latency_profile", 0.0);
         stereo.prepare(48_000.0, 256, 2);
         stereo.set_param("input_gain", 24.0);
         let mut stereo_io = vec![vec![1.0f32; 200], vec![1.0; 200]];
-        stereo.process(&mut stereo_io, 200);
+        stereo.process(&mut ChannelsMut::new(&mut stereo_io), 200);
 
         eprintln!(
             "smooth mono {} left {} right {} expected {smoothed}",
@@ -1820,18 +1824,23 @@ mod tests {
         });
         let mut list = DrawList::new();
         plugin.render_editor(&mut list);
-        let mut plate_w = 0.0f32;
-        let mut plate_h = 0.0f32;
+        // The faceplate draws shadow and bevel layers around the panel (they extend past 720 and
+        // are clipped by the window), so measure the panel by its own 720 x 420 rectangle and the
+        // controls by the commands drawn after the faceplate.
+        let mut plate = DrawList::new();
+        draw_faceplate(&mut plate, 720.0, 420.0, "Navy");
+        let plate_cmds = plate.commands().len();
+        let has_panel = list.commands().iter().any(|cmd| match cmd {
+            openplugin::dri::DrawCmd::FillRect { w, h, .. } | openplugin::dri::DrawCmd::FillRoundedRect { w, h, .. } => {
+                (w - 720.0).abs() < 0.5 && (h - 420.0).abs() < 0.5
+            }
+            _ => false,
+        });
         let mut max_x = 0.0f32;
-        for cmd in &list.commands {
+        for cmd in list.commands().iter().skip(plate_cmds) {
             match cmd {
-                openplugin::dri::DrawCmd::FillRect { x, y, w, h, .. }
-                | openplugin::dri::DrawCmd::FillRoundedRect { x, y, w, h, .. } => {
+                openplugin::dri::DrawCmd::FillRect { x, w, .. } | openplugin::dri::DrawCmd::FillRoundedRect { x, w, .. } => {
                     max_x = max_x.max(x + w);
-                    if x.abs() < 0.5 && y.abs() < 0.5 && *h >= plate_h {
-                        plate_w = *w;
-                        plate_h = *h;
-                    }
                 }
                 openplugin::dri::DrawCmd::FillCircle { cx, radius, .. } => {
                     max_x = max_x.max(cx + radius);
@@ -1842,12 +1851,12 @@ mod tests {
                 _ => {}
             }
         }
-        let text = list.commands.iter().filter_map(|cmd| match cmd {
+        let text = list.commands().iter().filter_map(|cmd| match cmd {
             openplugin::dri::DrawCmd::Text { text, .. } => Some(text.as_str()),
             _ => None,
         }).collect::<Vec<_>>().join("\n");
-        eprintln!("plate {plate_w}x{plate_h} max_x {max_x} slot {}", text.contains("SLOT Builtin-gain"));
-        assert!((plate_w - 720.0).abs() < 0.5 && (plate_h - 420.0).abs() < 0.5, "editor is {plate_w} by {plate_h}");
+        eprintln!("panel {has_panel} max_x {max_x} slot {}", text.contains("SLOT Builtin-gain"));
+        assert!(has_panel, "no 720 x 420 panel in the draw list");
         assert!(max_x <= 721.5, "a control draws past the 720 plate at {max_x}");
         assert!(text.contains("SLOT Builtin-gain"), "no chain button");
         assert!(text.contains("DEL"), "no delete button");
@@ -1868,7 +1877,7 @@ mod tests {
         assert_eq!(restored.param("drive"), Some(2.5));
         let mut list = DrawList::new();
         restored.render_editor(&mut list);
-        let text = list.commands.iter().filter_map(|cmd| match cmd {
+        let text = list.commands().iter().filter_map(|cmd| match cmd {
             openplugin::dri::DrawCmd::Text { text, .. } => Some(text.as_str()),
             _ => None,
         }).collect::<Vec<_>>().join("\n");
@@ -1885,14 +1894,14 @@ mod tests {
             plugin.midi(n, [status, (n & 0x7f) as u8, 100]);
         }
         let mut io = vec![vec![0.25f32; 64]];
-        plugin.process(&mut io, 64);
+        plugin.process(&mut ChannelsMut::new(&mut io), 64);
         let events = plugin.block_midi();
         eprintln!("midi queued {}", events.len());
         assert_eq!(events.len(), 256, "queued {}", events.len());
         assert_eq!(events[0], QueuedMidi { sample_offset: 0, data: [0x90, 0, 100] });
         assert_eq!(events[255].data, [0x90, 127, 100]);
         assert_eq!(events[255].sample_offset, 255);
-        plugin.process(&mut io, 64);
+        plugin.process(&mut ChannelsMut::new(&mut io), 64);
         assert_eq!(plugin.block_midi().len(), 0, "the next block repeated the queue");
     }
 

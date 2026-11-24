@@ -8,7 +8,7 @@ use crate::{
     AudioGridder, QueuedMidi, RemoteSession,
 };
 use og_protocol::{HandshakeRequest, PositionInfo};
-use openplugin::prelude::Plugin;
+use openplugin::prelude::{ChannelsMut, Plugin};
 use std::{
     collections::VecDeque,
     net::{Shutdown, TcpStream},
@@ -326,7 +326,7 @@ impl LiveAudio {
         let start = plugin.clock;
         plugin.set_offline(false);
         // Waiting belongs to this tagged transport, not the older untagged offline mailbox.
-        plugin.process(io, frames);
+        plugin.process(&mut ChannelsMut::new(io), frames);
         let sent = self.after(plugin, start, position);
         self.offline_wait(plugin, sent, offline);
     }

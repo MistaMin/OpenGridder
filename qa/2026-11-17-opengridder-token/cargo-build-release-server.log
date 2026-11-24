@@ -1,0 +1,255 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.229
+   Compiling quote v1.0.47
+   Compiling autocfg v1.5.1
+   Compiling version_check v0.9.5
+   Compiling zerocopy v0.8.63
+   Compiling serde v1.0.229
+   Compiling once_cell v1.21.4
+   Compiling cfg-if v1.0.5
+   Compiling allocator-api2 v0.2.21
+   Compiling zmij v1.0.23
+   Compiling ttf-parser v0.20.0
+   Compiling ahash v0.8.12
+   Compiling num-traits v0.2.19
+   Compiling serde_json v1.0.154
+   Compiling itoa v1.0.18
+   Compiling memchr v2.8.3
+   Compiling goodlookindri v0.2.1 (https://github.com/MistaMin/GoodLookinDri?tag=v0.2.1#9a1d6212)
+   Compiling strength_reduce v0.2.4
+   Compiling raw-window-handle v0.6.2
+   Compiling syn v3.0.9
+   Compiling log v0.4.35
+   Compiling og-server v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-server)
+   Compiling num-integer v0.1.47
+   Compiling num-complex v0.4.6
+   Compiling transpose v0.2.3
+   Compiling primal-check v0.3.4
+   Compiling rustfft v6.4.1
+   Compiling serde_derive v1.0.229
+   Compiling hashbrown v0.14.5
+   Compiling og-protocol v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-protocol)
+   Compiling fontdue v0.8.0
+   Compiling goodlookindri-shell v0.2.1 (https://github.com/MistaMin/GoodLookinDri?tag=v0.2.1#9a1d6212)
+   Compiling openplugin-core v1.0.0-beta (/Volumes/Developer 2/Dependencies/OpenPluginSDK/crates/openplugin-core)
+   Compiling openplugin-dri v1.0.0-beta (/Volumes/Developer 2/Dependencies/OpenPluginSDK/crates/openplugin-dri)
+   Compiling openplugin-ffi v1.0.0-beta (/Volumes/Developer 2/Dependencies/OpenPluginSDK/crates/openplugin-ffi)
+   Compiling openplugin-dsp v1.0.0-beta (/Volumes/Developer 2/Dependencies/OpenPluginSDK/crates/openplugin-dsp)
+   Compiling openplugin-targets v1.0.0-beta (/Volumes/Developer 2/Dependencies/OpenPluginSDK/crates/openplugin-targets)
+   Compiling openplugin v1.0.0-beta (/Volumes/Developer 2/Dependencies/OpenPluginSDK/crates/openplugin)
+warning: variable does not need to be mutable
+   --> crates/og-server/src/host.rs:654:9
+    |
+654 |     let mut max_frames = max_block as u32;
+    |         ----^^^^^^^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> crates/og-server/src/host.rs:658:9
+    |
+658 |     let mut rate = f64::from(sample_rate);
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> crates/og-server/src/host.rs:762:9
+    |
+762 |     let mut description = AudioComponentDescription {
+    |         ----^^^^^^^^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: methods `process`, `process_midi`, and `process_f64` are never used
+   --> crates/og-server/src/chain.rs:166:12
+    |
+ 92 | impl PluginChain {
+    | ---------------- methods in this implementation
+...
+166 |     pub fn process(&mut self, audio: &mut [Vec<f32>], frames: usize) {
+    |            ^^^^^^^
+...
+170 |     pub fn process_midi(&mut self, audio: &mut [Vec<f32>], midi: &[[u8; 3]], frames: usize) {
+    |            ^^^^^^^^^^^^
+...
+193 |     pub fn process_f64(&mut self, audio: &mut [Vec<f64>], midi: &[[u8; 3]], frames: usize) {
+    |            ^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: structure field `componentType` should have a snake case name
+    --> crates/og-server/src/host.rs:1144:5
+     |
+1144 |     componentType: u32,
+     |     ^^^^^^^^^^^^^ help: convert the identifier to snake case: `component_type`
+     |
+     = note: `#[warn(non_snake_case)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: structure field `componentSubType` should have a snake case name
+    --> crates/og-server/src/host.rs:1145:5
+     |
+1145 |     componentSubType: u32,
+     |     ^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `component_sub_type`
+
+warning: structure field `componentManufacturer` should have a snake case name
+    --> crates/og-server/src/host.rs:1146:5
+     |
+1146 |     componentManufacturer: u32,
+     |     ^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `component_manufacturer`
+
+warning: structure field `componentFlags` should have a snake case name
+    --> crates/og-server/src/host.rs:1147:5
+     |
+1147 |     componentFlags: u32,
+     |     ^^^^^^^^^^^^^^ help: convert the identifier to snake case: `component_flags`
+
+warning: structure field `componentFlagsMask` should have a snake case name
+    --> crates/og-server/src/host.rs:1148:5
+     |
+1148 |     componentFlagsMask: u32,
+     |     ^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `component_flags_mask`
+
+warning: structure field `mSampleRate` should have a snake case name
+    --> crates/og-server/src/host.rs:1159:5
+     |
+1159 |     mSampleRate: f64,
+     |     ^^^^^^^^^^^ help: convert the identifier to snake case: `m_sample_rate`
+
+warning: structure field `mFormatID` should have a snake case name
+    --> crates/og-server/src/host.rs:1160:5
+     |
+1160 |     mFormatID: u32,
+     |     ^^^^^^^^^ help: convert the identifier to snake case: `m_format_id`
+
+warning: structure field `mFormatFlags` should have a snake case name
+    --> crates/og-server/src/host.rs:1161:5
+     |
+1161 |     mFormatFlags: u32,
+     |     ^^^^^^^^^^^^ help: convert the identifier to snake case: `m_format_flags`
+
+warning: structure field `mBytesPerPacket` should have a snake case name
+    --> crates/og-server/src/host.rs:1162:5
+     |
+1162 |     mBytesPerPacket: u32,
+     |     ^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `m_bytes_per_packet`
+
+warning: structure field `mFramesPerPacket` should have a snake case name
+    --> crates/og-server/src/host.rs:1163:5
+     |
+1163 |     mFramesPerPacket: u32,
+     |     ^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `m_frames_per_packet`
+
+warning: structure field `mBytesPerFrame` should have a snake case name
+    --> crates/og-server/src/host.rs:1164:5
+     |
+1164 |     mBytesPerFrame: u32,
+     |     ^^^^^^^^^^^^^^ help: convert the identifier to snake case: `m_bytes_per_frame`
+
+warning: structure field `mChannelsPerFrame` should have a snake case name
+    --> crates/og-server/src/host.rs:1165:5
+     |
+1165 |     mChannelsPerFrame: u32,
+     |     ^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `m_channels_per_frame`
+
+warning: structure field `mBitsPerChannel` should have a snake case name
+    --> crates/og-server/src/host.rs:1166:5
+     |
+1166 |     mBitsPerChannel: u32,
+     |     ^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `m_bits_per_channel`
+
+warning: structure field `mReserved` should have a snake case name
+    --> crates/og-server/src/host.rs:1167:5
+     |
+1167 |     mReserved: u32,
+     |     ^^^^^^^^^ help: convert the identifier to snake case: `m_reserved`
+
+warning: structure field `mNumberChannels` should have a snake case name
+    --> crates/og-server/src/host.rs:1173:5
+     |
+1173 |     mNumberChannels: u32,
+     |     ^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `m_number_channels`
+
+warning: structure field `mDataByteSize` should have a snake case name
+    --> crates/og-server/src/host.rs:1174:5
+     |
+1174 |     mDataByteSize: u32,
+     |     ^^^^^^^^^^^^^ help: convert the identifier to snake case: `m_data_byte_size`
+
+warning: structure field `mData` should have a snake case name
+    --> crates/og-server/src/host.rs:1175:5
+     |
+1175 |     mData: *mut c_void,
+     |     ^^^^^ help: convert the identifier to snake case: `m_data`
+
+warning: structure field `mNumberBuffers` should have a snake case name
+    --> crates/og-server/src/host.rs:1180:5
+     |
+1180 |     mNumberBuffers: u32,
+     |     ^^^^^^^^^^^^^^ help: convert the identifier to snake case: `m_number_buffers`
+
+warning: structure field `mBuffers` should have a snake case name
+    --> crates/og-server/src/host.rs:1181:5
+     |
+1181 |     mBuffers: [AudioBuffer; 2],
+     |     ^^^^^^^^ help: convert the identifier to snake case: `m_buffers`
+
+warning: structure field `mSampleTime` should have a snake case name
+    --> crates/og-server/src/host.rs:1186:5
+     |
+1186 |     mSampleTime: f64,
+     |     ^^^^^^^^^^^ help: convert the identifier to snake case: `m_sample_time`
+
+warning: structure field `mHostTime` should have a snake case name
+    --> crates/og-server/src/host.rs:1187:5
+     |
+1187 |     mHostTime: u64,
+     |     ^^^^^^^^^ help: convert the identifier to snake case: `m_host_time`
+
+warning: structure field `mRateScalar` should have a snake case name
+    --> crates/og-server/src/host.rs:1188:5
+     |
+1188 |     mRateScalar: f64,
+     |     ^^^^^^^^^^^ help: convert the identifier to snake case: `m_rate_scalar`
+
+warning: structure field `mWordClockTime` should have a snake case name
+    --> crates/og-server/src/host.rs:1189:5
+     |
+1189 |     mWordClockTime: u64,
+     |     ^^^^^^^^^^^^^^ help: convert the identifier to snake case: `m_word_clock_time`
+
+warning: structure field `mSmpte` should have a snake case name
+    --> crates/og-server/src/host.rs:1190:5
+     |
+1190 |     mSmpte: [u8; 24],
+     |     ^^^^^^ help: convert the identifier to snake case: `m_smpte`
+
+warning: structure field `mFlags` should have a snake case name
+    --> crates/og-server/src/host.rs:1191:5
+     |
+1191 |     mFlags: u32,
+     |     ^^^^^^ help: convert the identifier to snake case: `m_flags`
+
+warning: structure field `mReserved` should have a snake case name
+    --> crates/og-server/src/host.rs:1192:5
+     |
+1192 |     mReserved: u32,
+     |     ^^^^^^^^^ help: convert the identifier to snake case: `m_reserved`
+
+warning: structure field `inputProc` should have a snake case name
+    --> crates/og-server/src/host.rs:1211:5
+     |
+1211 |     inputProc: unsafe extern "C" fn(*mut c_void, *mut u32, *const AudioTimeStamp, u32, u32, *mut AudioBufferList) -> i32,
+     |     ^^^^^^^^^ help: convert the identifier to snake case: `input_proc`
+
+warning: structure field `inputProcRefCon` should have a snake case name
+    --> crates/og-server/src/host.rs:1212:5
+     |
+1212 |     inputProcRefCon: *mut c_void,
+     |     ^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `input_proc_ref_con`
+
+warning: `og-server` (lib) generated 32 warnings (run `cargo fix --lib -p og-server` to apply 3 suggestions)
+    Finished `release` profile [optimized] target(s) in 18.68s
