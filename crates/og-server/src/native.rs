@@ -27,9 +27,10 @@ unsafe extern "C" {
     fn ag_native_close(raw: *mut AgNative);
     fn ag_native_latency(raw: *mut AgNative) -> c_int;
     fn ag_native_param_count(raw: *mut AgNative) -> c_int;
-    fn ag_native_param(raw: *mut AgNative, index: c_int, name: *mut c_char, name_cap: c_int, minimum: *mut f32, maximum: *mut f32, current: *mut f32) -> c_int;
+    fn ag_native_param(raw: *mut AgNative, index: c_int, name: *mut c_char, name_cap: c_int, minimum: *mut f32, maximum: *mut f32, current: *mut f32, automatable: *mut c_int) -> c_int;
     fn ag_native_set_param(raw: *mut AgNative, index: c_int, normalized: f32) -> c_int;
     fn ag_native_get_param(raw: *mut AgNative, index: c_int) -> f32;
+    fn ag_native_midi(raw: *mut AgNative, events: *const u8, count: c_int);
     fn ag_native_process(raw: *mut AgNative, audio: *mut *mut f32, channels: c_int, frames: c_int);
     fn ag_native_set_transport(raw: *mut AgNative, bpm: f64, numerator: c_int, denominator: c_int, samples: i64, ppq: f64, playing: c_int);
 }
@@ -70,13 +71,13 @@ pub fn instantiate(id: &str, sample_rate: f32, max_block: usize, channels: usize
         let mut minimum = 0.0f32;
         let mut maximum = 1.0f32;
         let mut current = 0.0f32;
+        let mut automatable = 0;
         let ok = unsafe {
-            ag_native_param(raw, index as c_int, name.as_mut_ptr() as *mut c_char, name.len() as c_int, &mut minimum, &mut maximum, &mut current)
+            ag_native_param(raw, index as c_int, name.as_mut_ptr() as *mut c_char, name.len() as c_int, &mut minimum, &mut maximum, &mut current, &mut automatable)
         };
-        if ok == 0 {
-            continue;
-        }
-        params.push(NativeParam { name: text(&name), minimum, maximum, default_norm: current });
+        // A parameter that cannot be described keeps its place, so indices stay the plug-in's.
+        let automatable = ok != 0 && automatable != 0;
+        params.push(NativeParam { name: text(&name), minimum, maximum, default_norm: current, automatable });
     }
     let name = crate::host::cached_name(id).unwrap_or_else(|| name_from_id(id));
     Some(Box::new(NativePlugin { raw, name, params, editor: false, sample_rate, max_block }))
@@ -100,6 +101,7 @@ struct NativeParam {
     minimum: f32,
     maximum: f32,
     default_norm: f32,
+    automatable: bool,
 }
 
 struct NativePlugin {
@@ -147,6 +149,10 @@ impl Hosted for NativePlugin {
         unsafe { ag_native_latency(self.raw) }
     }
 
+    fn parameter_count(&self) -> usize {
+        self.params.len()
+    }
+
     fn parameters(&self) -> Value {
         let list: Vec<Value> = self.params.iter().enumerate().map(|(index, param)| {
             json!({
@@ -159,6 +165,7 @@ impl Hosted for NativePlugin {
                 "numSteps": 0x7fff_ffff_u32,
                 "isBoolean": false,
                 "isDiscrete": false,
+                "isAutomatable": param.automatable,
                 "isMeta": false,
                 "isOrientInv": false,
                 "minValue": param.minimum,
@@ -183,12 +190,6 @@ impl Hosted for NativePlugin {
         unsafe { ag_native_get_param(self.raw, index) }
     }
 
-    fn set_oversampling(&mut self, _factor: i32) {}
-
-    fn oversampling_latency(&self) -> i32 {
-        0
-    }
-
     fn set_transport(&mut self, position: &PositionInfo) {
         if self.raw.is_null() {
             return;
@@ -206,13 +207,16 @@ impl Hosted for NativePlugin {
         };
     }
 
-    fn process_f32(&mut self, audio: &mut [Vec<f32>], _midi: &[[u8; 3]], frames: usize) {
+    fn process_f32(&mut self, audio: &mut [Vec<f32>], midi: &[[u8; 3]], frames: usize) {
         if self.raw.is_null() || audio.is_empty() || frames == 0 {
             return;
         }
         let frames = frames.min(self.max_block).min(audio.iter().map(|channel| channel.len()).min().unwrap_or(0));
         if frames == 0 {
             return;
+        }
+        if !midi.is_empty() {
+            unsafe { ag_native_midi(self.raw, midi.as_ptr().cast(), midi.len() as c_int) };
         }
         let mut ptrs: Vec<*mut f32> = audio.iter_mut().map(|channel| channel.as_mut_ptr()).collect();
         unsafe { ag_native_process(self.raw, ptrs.as_mut_ptr(), ptrs.len() as c_int, frames as c_int) };

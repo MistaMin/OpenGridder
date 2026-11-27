@@ -10,10 +10,10 @@ format.
 
 ## Screenshots
 
-The AU, VST3, AAX and CLAP plug-ins share one editor: console input, wet/dry,
+The AU, VST3 and AAX plug-ins share one editor: console input, wet/dry,
 drive and output controls, remote plug-in slots, and VU meters.
 
-![OpenGridder editor (AU, VST3, AAX, CLAP)](Documentation/images/editor.png)
+![OpenGridder editor (AU, VST3, AAX)](Documentation/images/editor.png)
 
 ## Crates
 
@@ -22,32 +22,77 @@ drive and output controls, remote plug-in slots, and VU meters.
 | `og-plugin` | Plug-in instance: gains, drive, wet/dry, bypass, latency profiles, state, editor model |
 | `og-protocol` | Wire protocol v13 as explicit little-endian bytes |
 | `og-server` | Plugin host, network server, isolated chains and AU/VST3 hosting |
-| `og-formats` | AU, VST3, AAX, CLAP and LV2 entry points |
-| `og-tray` | Menu bar companion for the server |
+| `og-formats` | macOS AU, VST3, AAX, CLAP and LV2 entry points and the Cocoa editor |
+| `og-insert` | CLAP, LV2 and VST3 entry points for Windows and Linux |
 | `og-legacy` | TDM transport contract (Q1.23 PCM, timeslots, schedule). Not a `.dpm`; no Avid SDK |
 
 ```sh
 cargo test --workspace
-cargo build --release -p og-server -p og-formats -p og-tray
+cargo build --release -p og-server -p og-formats
 ```
 
 `og-server` does not depend on the Avid SDK and does not link `og-legacy`.
+
+## Platforms
+
+| Part | macOS 11+ (Apple silicon and Intel) | Windows x64 | Linux x86_64 |
+| --- | --- | --- | --- |
+| Server | yes | no | no |
+| AU, AAX | yes | no | no |
+| VST3, CLAP, LV2 | yes | build from source, untested | build from source, untested |
+| Editor with plug-in browser and meters | AU, VST3, AAX | no | no |
+
+The Windows and Linux plug-ins send audio to a server on a Mac. They have no editor of their
+own: set the server with the `OG_SERVER` environment variable (`host:port`) or open a session
+saved on a Mac, and use the host's parameter list. CLAP and LV2 on macOS work the same way.
+
+## Remote plug-ins and automation
+
+Load remote plug-ins into the chain from the editor. Every parameter a remote plug-in lets a
+host automate gets one of 4096 DAW automation slots, named `Plug-in: Parameter`. A plug-in keeps
+its slots when it is moved or when the session is reopened, so written automation keeps its
+target. Automation travels with the audio block it belongs to, offline renders included. In the
+AU, VST3 and AAX plug-ins, moving a control in the remote plug-in's window records automation in
+the DAW. CLAP and LV2 hosts receive the new value but no recording gesture; LV2 hosts show the
+generic names `Slot N`. A server missing a saved plug-in keeps it in the session, with its
+settings and slots, for the next server that has it.
+
+Up to 4096 parameters can be automated per insert; the editor reports any that do not fit.
+
+Hosted VST3, CLAP, LV2 and AudioUnit plug-ins receive MIDI notes and the DAW's tempo and
+position. 2x and 4x oversampling reload the remote plug-in at the higher sample rate.
+
+## Controls
+
+Input gain and output trim move in whole dB by dragging. Click the value under a knob to type
+any value from -24 to +24 dB; automation may use fractions too. Double-click resets.
 
 ## Access token
 
 The server only answers clients that send its token. It creates the token on
 first start in `~/Library/Application Support/OpenGridder/token` (mode 0600).
-Plug-ins on the same Mac read that file. For a plug-in on another Mac, copy the
-file to the same place there, or set `OG_TOKEN` to its contents. A client with
-no token is dropped without an answer. OpenGridder is not wire-compatible with
-AudioGridder clients.
+Plug-ins on the same Mac read that file. For a plug-in on another computer, copy
+the file there, or set `OG_TOKEN` to its contents. The location is
+`~/Library/Application Support/OpenGridder/token` on macOS,
+`%APPDATA%\OpenGridder\token` on Windows and `~/.config/OpenGridder/token`
+(or under `$XDG_CONFIG_HOME`) on Linux. A client with no token is dropped
+without an answer, and the session ports accept only the address that sent it.
+OpenGridder is not wire-compatible with AudioGridder clients.
 
 ## Bundles and release scripts
 
 ```sh
-bash scripts/build-all-bundles.sh       # AU, VST3, AAX, CLAP, LV2, Server.app
+bash scripts/build-all-bundles.sh       # universal AU, VST3, AAX, CLAP, LV2, Server.app
 bash scripts/package-release-macos.sh   # signed installer, manifest, notices
 ```
+
+The macOS build needs the Rust targets `aarch64-apple-darwin` and `x86_64-apple-darwin`,
+Homebrew `lilv`, `serd`, `sord`, `sratom`, `zix` and `lv2` (their sources are built for both
+architectures by `scripts/build-lilv.sh`), the VST3 and CLAP SDKs, and for AAX the Avid AAX
+SDK (`scripts/build-aax-library.sh` compiles its library for Intel).
+
+Windows and Linux plug-ins build on those systems with `scripts/build-windows.ps1` and
+`scripts/build-linux.sh`, or with the `OpenGridder Windows and Linux plug-ins` workflow.
 
 AAX is 64-bit only. No 32-bit AAX is built for Pro Tools 10; Pro Tools 10 uses
 the experimental RTAS beta described below. AAX, AU and VST3
@@ -79,7 +124,9 @@ values as this project so every format shows one release identity.
 - Pro Tools AAX loading, PowerPC/Leopard execution and HD Accel DMA/timing are
   not yet verified on hardware.
 - No 32-bit AAX; no RTAS/TDM source in this repository.
-- Protocol v13 has no authentication. Use it on a trusted studio LAN only.
+- Intel Mac binaries are tested under Rosetta only; Windows and Linux plug-ins are untested.
+- The access token travels unencrypted and audio is not encrypted. Use OpenGridder on a
+  trusted studio network only.
 
 ## Licensing
 

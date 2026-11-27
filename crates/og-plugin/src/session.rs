@@ -43,13 +43,15 @@ pub struct ScreenFrame {
 }
 
 /// One hosted parameter from the worker's Parameters message.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub struct RemoteParam {
     pub idx: i32,
     pub name: String,
     pub default_value: f32,
     pub current: f32,
     pub label: String,
+    /// The plug-in lets a host automate it.
+    pub automatable: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -73,6 +75,8 @@ pub struct LoadedSlot {
     pub mono: u64,
     pub bypassed: bool,
     pub oversampling: u32,
+    /// Its block of DAW automation slots (see `lanes`).
+    pub lane: Option<crate::lanes::Block>,
     /// Parameters read from the add reply. Empty until that body is kept.
     pub params: Vec<RemoteParam>,
     /// Factory preset names from the add reply, split on a vertical bar.
@@ -91,6 +95,8 @@ pub struct RemoteSession {
     /// Last successful AddPlugin result, including layout and monoChannels.
     last_add: serde_json::Value,
     slots: Vec<LoadedSlot>,
+    /// Saved slots this server refused, with their saved positions.
+    skipped: Vec<(usize, LoadedSlot)>,
     catalog: Vec<String>,
     catalog_items: Vec<CatalogItem>,
     applied_selection: i32,
@@ -161,6 +167,7 @@ impl RemoteSession {
             parameters: Vec::new(),
             last_add: serde_json::Value::Null,
             slots: Vec::new(),
+            skipped: Vec::new(),
             catalog: Vec::new(),
             catalog_items: Vec::new(),
             applied_selection: 0,
@@ -282,6 +289,7 @@ impl RemoteSession {
             mono: mono_channels,
             bypassed: false,
             oversampling: 1,
+            lane: None,
             params,
             presets,
         });
@@ -354,21 +362,45 @@ impl RemoteSession {
     /// load) is skipped and named in the result; it must not keep the insert from connecting.
     pub fn replay(&mut self, saved: &[LoadedSlot]) -> std::io::Result<Vec<String>> {
         let mut skipped = Vec::new();
-        for slot in saved {
+        self.skipped.clear();
+        for (position, slot) in saved.iter().enumerate() {
             match self.add_plugin_with(&slot.id, &slot.settings, &slot.layout, slot.mono) {
                 Ok(()) => {}
                 Err(err) if is_refusal(&err) => {
                     skipped.push(if slot.name.is_empty() { slot.id.clone() } else { slot.name.clone() });
+                    self.skipped.push((position, slot.clone()));
                     continue;
                 }
                 Err(err) => return Err(err),
             }
+            let index = self.slots.len() as i32 - 1;
+            if let Some(added) = self.slots.last_mut() {
+                added.lane = slot.lane;
+            }
+            if slot.oversampling > 1 {
+                self.set_oversampling(index, slot.oversampling as i32)?;
+            }
             if slot.bypassed {
-                let index = self.slots.len() as i32 - 1;
                 self.bypass_plugin(index)?;
             }
         }
         Ok(skipped)
+    }
+
+    /// Give every loaded plug-in its automation slots. Returns how many parameters did not fit.
+    pub fn assign_lanes(&mut self) -> u32 {
+        let reserved: Vec<_> = self.skipped.iter().filter_map(|(_, slot)| slot.lane).collect();
+        crate::lanes::assign(&mut self.slots, &reserved)
+    }
+
+    /// The chain a DAW session should keep: what is loaded, plus what this server refused,
+    /// each at its saved position. A plug-in missing here is not forgotten.
+    pub fn chain(&self) -> Vec<LoadedSlot> {
+        let mut chain = self.slots.clone();
+        for (position, slot) in &self.skipped {
+            chain.insert((*position).min(chain.len()), slot.clone());
+        }
+        chain
     }
 
     fn set_slot_bypass(&mut self, index: i32, bypassed: bool) -> std::io::Result<()> {
@@ -518,16 +550,6 @@ impl RemoteSession {
     }
 
     /// Send the insert's queued automation-slot writes. Returns how many were sent.
-    pub fn apply_slot_writes(&mut self, plugin: &mut crate::AudioGridder) -> std::io::Result<usize> {
-        let writes = plugin.take_slot_writes();
-        let count = writes.len();
-        for write in writes {
-            self.write_cmd(PARAMETER_VALUE, &command::parameter_value(write.plugin, write.param, write.value, write.channel))?;
-        }
-        Ok(count)
-    }
-
-    /// `Mouse` on command-out. Kind 1 is left-down.
     pub fn send_mouse(&mut self, kind: u8, x: f32, y: f32) -> std::io::Result<()> {
         let mut body = [0u8; 28];
         body[0] = kind;
@@ -719,6 +741,7 @@ impl AudioLink {
         &mut self,
         channels: &[Vec<f32>],
         midi: &[crate::QueuedMidi],
+        writes: &[(i32, i32, f32)],
         position: PositionInfo,
     ) -> std::io::Result<Option<Vec<Vec<f32>>>> {
         if let Some(since) = self.late_since {
@@ -730,7 +753,7 @@ impl AudioLink {
                 None => return Ok(None),
             }
         }
-        let request = audio_request(self.pos_wire_size, channels, midi, position)?;
+        let request = audio_request(self.pos_wire_size, channels, midi, writes, position)?;
         self.audio.write_all(&request)?;
         match self.receive()? {
             Some((audio, latency)) => {
@@ -741,6 +764,30 @@ impl AudioLink {
                 self.late_since = Some(std::time::Instant::now());
                 Ok(None)
             }
+        }
+    }
+
+    /// A reply is still outstanding.
+    pub fn is_late(&self) -> bool {
+        self.late_since.is_some()
+    }
+
+    /// Wait up to `AUDIO_TIMEOUT` more for the outstanding reply. Offline renders call this
+    /// until the block arrives; the error after `LATE_LIMIT` ends the wait.
+    pub fn finish(&mut self) -> std::io::Result<Option<Vec<Vec<f32>>>> {
+        let Some(since) = self.late_since else {
+            return Ok(None);
+        };
+        match self.receive()? {
+            Some((audio, latency)) => {
+                self.late_since = None;
+                self.latency_samples = latency;
+                Ok(Some(audio))
+            }
+            None if since.elapsed() > LATE_LIMIT => {
+                Err(std::io::Error::new(std::io::ErrorKind::TimedOut, "the server stopped answering audio"))
+            }
+            None => Ok(None),
         }
     }
 
@@ -772,9 +819,12 @@ impl AudioLink {
     }
 }
 
+/// Planar audio, latency in samples, bytes used.
+type AudioReply = (Vec<Vec<f32>>, i32, usize);
+
 /// One whole audio reply at the start of `bytes`: audio, latency and the bytes it used.
 /// `None` while it is still incomplete.
-fn parse_audio_reply(bytes: &[u8]) -> std::io::Result<Option<(Vec<Vec<f32>>, i32, usize)>> {
+fn parse_audio_reply(bytes: &[u8]) -> std::io::Result<Option<AudioReply>> {
     if bytes.len() < AudioResponseHeader::WIRE_SIZE {
         return Ok(None);
     }
@@ -802,7 +852,13 @@ fn parse_audio_reply(bytes: &[u8]) -> std::io::Result<Option<(Vec<Vec<f32>>, i32
 }
 
 /// The audio request bytes: header, samples, MIDI, playhead.
-fn audio_request(pos_wire_size: usize, channels: &[Vec<f32>], midi: &[crate::QueuedMidi], position: PositionInfo) -> std::io::Result<Vec<u8>> {
+fn audio_request(
+    pos_wire_size: usize,
+    channels: &[Vec<f32>],
+    midi: &[crate::QueuedMidi],
+    writes: &[(i32, i32, f32)],
+    position: PositionInfo,
+) -> std::io::Result<Vec<u8>> {
     let samples = channels.first().map(|channel| channel.len()).unwrap_or(0);
     let count = channels.len() as i32;
     if samples == 0 || !(1..=2).contains(&count) || channels.iter().any(|channel| channel.len() != samples) {
@@ -813,7 +869,7 @@ fn audio_request(pos_wire_size: usize, channels: &[Vec<f32>], midi: &[crate::Que
         samples: samples as i32,
         channels_requested: count,
         samples_requested: samples as i32,
-        midi_events: midi.len() as i32,
+        midi_events: (midi.len() + writes.len()) as i32,
         is_double: false,
         trace_id: [0; 16],
     };
@@ -828,6 +884,11 @@ fn audio_request(pos_wire_size: usize, channels: &[Vec<f32>], midi: &[crate::Que
         bytes.extend_from_slice(&event.sample_offset.to_le_bytes());
         bytes.extend_from_slice(&3i32.to_le_bytes());
         bytes.extend_from_slice(&event.data);
+    }
+    for &(slot, param, value) in writes {
+        bytes.extend_from_slice(&0i32.to_le_bytes());
+        bytes.extend_from_slice(&(og_protocol::PARAM_EVENT_SIZE as i32).to_le_bytes());
+        bytes.extend_from_slice(&og_protocol::param_event(slot, param, value));
     }
     bytes.extend_from_slice(&position.to_bytes());
     if pos_wire_size > PositionInfo::WIRE_SIZE {
@@ -956,7 +1017,7 @@ fn is_wait(err: &std::io::Error) -> bool {
 
 /// The server answered "no" (for example a plugin it cannot load).
 fn refused(message: &str) -> std::io::Error {
-    std::io::Error::new(std::io::ErrorKind::Other, message.to_string())
+    std::io::Error::other(message.to_string())
 }
 
 /// A refusal leaves the command channel in step; every other error may not.
@@ -996,7 +1057,8 @@ fn one_param(value: &serde_json::Value) -> Option<RemoteParam> {
     let default_value = json_f32(value.get("defaultValue"))?;
     let current = json_f32(value.get("currentValue")).unwrap_or(default_value);
     let label = value.get("label").and_then(|item| item.as_str()).unwrap_or("").to_string();
-    Some(RemoteParam { idx, name, default_value, current, label })
+    let automatable = value.get("isAutomatable").and_then(|item| item.as_bool()).unwrap_or(true);
+    Some(RemoteParam { idx, name, default_value, current, label, automatable })
 }
 
 fn json_f32(value: Option<&serde_json::Value>) -> Option<f32> {
@@ -1151,27 +1213,28 @@ mod tests {
     }
 
     #[test]
-    fn assigned_automation_slot_sets_the_hosted_gain() {
+    fn a_parameter_change_in_the_audio_request_applies_to_that_block() {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let port = listener.local_addr().unwrap().port();
         let server = thread::spawn(move || serve_worker(listener));
         let request = HandshakeRequest { samples_per_block: 32, ..HandshakeRequest::default() };
         let mut session = RemoteSession::connect(port, request).unwrap();
         session.add_builtin_gain(0.0).unwrap();
-
-        let mut plugin = crate::AudioGridder::new();
-        for slot in 0..crate::AUTOMATION_SLOTS {
-            assert!(plugin.assign_slot(slot, 0, 0, 0));
-            assert!(plugin.set_param(&format!("slot_{slot}"), 0.625));
+        assert_eq!(session.assign_lanes(), 0);
+        let lane = crate::lanes::table(session.loaded())[0].clone().expect("the gain has a slot");
+        let mut link = session.audio_link().unwrap();
+        let block = [vec![1.0; 32], vec![1.0; 32]];
+        for (value, db) in [(0.625f32, 6.0f32), (0.375, -6.0)] {
+            let audio = link
+                .exchange(&block, &[], &[(lane.slot, lane.param, value)], PositionInfo::default())
+                .unwrap()
+                .expect("a reply");
+            let expected = 10.0f32.powf(db / 20.0);
+            assert!((audio[0][0] - expected).abs() < 1.0e-4, "hosted gain {}", audio[0][0]);
         }
-        let sent = session.apply_slot_writes(&mut plugin).unwrap();
-        session.cpu_load().unwrap(); // command reply: the writes are applied before the block
-        let audio = session.exchange(&[vec![1.0; 32], vec![1.0; 32]]).unwrap();
-        let expected = 10.0f32.powf(6.0 / 20.0);
-        eprintln!("slot writes {sent} sample {}", audio[0][0]);
-        assert_eq!(sent, crate::AUTOMATION_SLOTS);
-        assert!((audio[0][0] - expected).abs() < 1.0e-4, "hosted gain {}", audio[0][0]);
+        assert_eq!(session.plugin_settings(0).unwrap()["params"][0], 0.375);
 
+        drop(link);
         drop(session);
         server.join().unwrap().unwrap();
     }
@@ -1329,7 +1392,7 @@ mod tests {
         assert!(plugin.discovered_servers().is_empty());
         assert!(plugin.set_server(&endpoint), "set_server rejected {endpoint}");
         assert_eq!(plugin.active_server(), endpoint);
-        assert_eq!(plugin.discovered_servers(), &[endpoint.clone()]);
+        assert_eq!(plugin.discovered_servers(), std::slice::from_ref(&endpoint));
         assert!(plugin.set_server(&endpoint));
         assert_eq!(plugin.discovered_servers().len(), 1, "the same server was stored twice");
         assert!(plugin.set_server("example.test"));

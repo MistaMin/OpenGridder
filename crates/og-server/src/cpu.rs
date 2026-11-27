@@ -88,6 +88,7 @@ fn load_ticks() -> Option<Vec<[u32; 4]>> {
         let mut ticks = Vec::with_capacity(processors as usize);
         for index in 0..processors as usize {
             let mut row = [0u32; 4];
+            #[allow(clippy::needless_range_loop)] // `state` also offsets the raw pointer
             for state in 0..4 {
                 row[state] = *words.add(index * 4 + state);
             }

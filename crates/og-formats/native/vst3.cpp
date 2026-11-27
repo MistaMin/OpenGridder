@@ -7,7 +7,7 @@
 #include "pluginterfaces/vst/ivstparameterchanges.h"
 #include "pluginterfaces/vst/ivstevents.h"
 #include "pluginterfaces/vst/ivstprocesscontext.h"
-#include <array>
+#include "ticker.h"
 #include "pluginterfaces/vst/vstspeaker.h"
 #include <algorithm>
 #include <atomic>
@@ -16,6 +16,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <strings.h>
 #include <vector>
 #include "bridge.h"
 #include "editor.h"
@@ -56,6 +57,23 @@ public:
 class Insert final: public IComponent, public IAudioProcessor, public IEditController {
     std::atomic<uint32> refs{1};
     void* processor=ag_insert_create();
+    // One entry per parameter, sized once so process() never allocates.
+    std::vector<IParamValueQueue*> queues=std::vector<IParamValueQueue*>(ag_insert_param_count(),nullptr);
+    std::vector<int32> cursors=std::vector<int32>(ag_insert_param_count(),0);
+    std::vector<ParamID> automated=std::vector<ParamID>(ag_insert_param_count(),0);
+    // Main-thread timer: the host hears about latency, slot names and values the server changed.
+    AgTicker timer;uint32 toldLatency=0;uint64_t toldNames=0;
+    static void tick(void* self){static_cast<Insert*>(self)->tell();}
+    void tell(){
+        if(!handler)return;
+        int32 flags=0;
+        const uint32 latency=ag_insert_latency(processor);if(latency!=toldLatency){toldLatency=latency;flags|=kLatencyChanged;}
+        const uint64_t names=ag_insert_names_revision(processor);if(names!=toldNames){toldNames=names;flags|=kParamTitlesChanged|kParamValuesChanged;}
+        if(flags)handler->restartComponent(flags);
+        uint32_t index=0;double value=0;
+        // shortcut: 256 per tick so a large preset change cannot stall the host.
+        for(int n=0;n<256&&ag_insert_poll_param(processor,&index,&value);++n){handler->beginEdit(index);handler->performEdit(index,value);handler->endEdit(index);}
+    }
     IComponentHandler* handler=nullptr;
     SpeakerArrangement arrangement=SpeakerArr::kStereo;
     double rate=48000;
@@ -64,7 +82,7 @@ class Insert final: public IComponent, public IAudioProcessor, public IEditContr
     bool active=false,processing=false;
     int channels()const{return arrangement==SpeakerArr::kMono?1:2;}
 public:
-    ~Insert(){if(handler)handler->release();ag_insert_destroy(processor);}
+    ~Insert(){timer.stop();if(handler)handler->release();ag_insert_destroy(processor);}
     tresult PLUGIN_API queryInterface(const TUID id,void** out)override{
         if(!out)return kInvalidArgument;*out=nullptr;
         if(same(id,FUnknown::iid)||same(id,IPluginBase::iid)||same(id,IComponent::iid))*out=static_cast<IComponent*>(this);
@@ -75,8 +93,9 @@ public:
     }
     uint32 PLUGIN_API addRef()override{return refs.fetch_add(1)+1;}
     uint32 PLUGIN_API release()override{uint32 n=refs.fetch_sub(1)-1;if(!n)delete this;return n;}
-    tresult PLUGIN_API initialize(FUnknown*)override{return kResultOk;}
-    tresult PLUGIN_API terminate()override{return setComponentHandler(nullptr);}
+    tresult PLUGIN_API initialize(FUnknown*)override{timer.start(this,&Insert::tick);return kResultOk;
+    }
+    tresult PLUGIN_API terminate()override{timer.stop();return setComponentHandler(nullptr);}
     tresult PLUGIN_API getControllerClassId(TUID)override{return kResultFalse;}
     tresult PLUGIN_API setIoMode(IoMode)override{return kResultOk;}
     int32 PLUGIN_API getBusCount(MediaType t,BusDirection d)override{return ((d==kInput||d==kOutput)&&t==kAudio)||(d==kInput&&t==kEvent)?1:0;}
@@ -116,15 +135,19 @@ public:
     }
     tresult PLUGIN_API setProcessing(TBool v)override{processing=v!=0;if(!v)ag_insert_reset(processor);return kResultOk;}
     tresult PLUGIN_API process(ProcessData& d)override{
-        constexpr size_t parameterLimit=25;
-        std::array<IParamValueQueue*,parameterLimit> queues{};
-        std::array<int32,parameterLimit> cursors{};
+        // Only the parameters this block automates are walked.
+        int32 count=0;
         if(d.inputParameterChanges)for(int32 q=0;q<d.inputParameterChanges->getParameterCount();++q){
             auto* queue=d.inputParameterChanges->getParameterData(q);
-            if(queue&&queue->getParameterId()<parameterLimit)queues[queue->getParameterId()]=queue;
+            if(!queue)continue;
+            const ParamID id=queue->getParameterId();
+            if(id>=queues.size())continue;
+            if(!queues[id])automated[count++]=id;
+            queues[id]=queue;cursors[id]=0;
         }
+        struct Clear{std::vector<IParamValueQueue*>& queues;const std::vector<ParamID>& ids;int32 count;~Clear(){for(int32 n=0;n<count;++n)queues[ids[n]]=nullptr;}} clear{queues,automated,count};
         if(d.numSamples==0){
-            for(auto* queue:queues)if(queue&&queue->getPointCount()>0){int32 offset=0;ParamValue value=0;if(queue->getPoint(queue->getPointCount()-1,offset,value)==kResultOk)ag_insert_set(processor,queue->getParameterId(),value);}
+            for(int32 n=0;n<count;++n){auto* queue=queues[automated[n]];if(!queue||queue->getPointCount()<=0)continue;int32 offset=0;ParamValue value=0;if(queue->getPoint(queue->getPointCount()-1,offset,value)==kResultOk)ag_insert_set(processor,queue->getParameterId(),value);}
             return kResultOk;
         }
         if(!active||!processing||d.numSamples<0||d.numSamples>maximum||d.symbolicSampleSize!=format||d.numInputs!=1||d.numOutputs!=1||!d.inputs||!d.outputs||d.inputs[0].numChannels!=channels()||d.outputs[0].numChannels!=channels())return kInvalidArgument;
@@ -132,7 +155,7 @@ public:
         int32 cursor=0;
         while(cursor<d.numSamples){
             int32 next=d.numSamples;
-            for(size_t i=0;i<queues.size();++i){auto* queue=queues[i];if(!queue)continue;
+            for(int32 n=0;n<count;++n){const ParamID i=automated[n];auto* queue=queues[i];if(!queue)continue;
                 while(cursors[i]<queue->getPointCount()){
                     int32 offset=0;ParamValue value=0;
                     if(queue->getPoint(cursors[i],offset,value)!=kResultOk){++cursors[i];continue;}
@@ -165,10 +188,17 @@ public:
     tresult PLUGIN_API getParameterInfo(int32 i,ParameterInfo& p)override{
         char name[128]={};double lo,hi,def;int32 steps;
         if(i<0||!ag_insert_param_info(i,name,&lo,&hi,&def,&steps))return kInvalidArgument;
+        ag_insert_param_name(processor,i,name,sizeof(name));
         std::memset(&p,0,sizeof(p));p.id=i;text16(name,p.title);text16(name,p.shortTitle);p.stepCount=steps;p.defaultNormalizedValue=def;p.flags=ParameterInfo::kCanAutomate|(i==0?ParameterInfo::kIsBypass:0);return kResultOk;
     }
-    tresult PLUGIN_API getParamStringByValue(ParamID i,ParamValue v,String128 out)override{char text[128];std::snprintf(text,sizeof(text),"%.3g",normalizedParamToPlain(i,v));text16(text,out);return i<ag_insert_param_count()?kResultOk:kInvalidArgument;}
-    tresult PLUGIN_API getParamValueByString(ParamID i,TChar* text,ParamValue& out)override{if(!text||i>=ag_insert_param_count())return kInvalidArgument;char bytes[128]={};int k=0;for(;k<127&&text[k];++k)bytes[k]=char(text[k]);char* end=nullptr;double v=std::strtod(bytes,&end);if(end==bytes||!std::isfinite(v))return kResultFalse;out=plainParamToNormalized(i,v);return kResultOk;}
+    tresult PLUGIN_API getParamStringByValue(ParamID i,ParamValue v,String128 out)override{char text[128]={};if(i>=ag_insert_param_count()||!ag_insert_param_text(i,normalizedParamToPlain(i,v),text,sizeof(text)))return kInvalidArgument;text16(text,out);return kResultOk;}
+    tresult PLUGIN_API getParamValueByString(ParamID i,TChar* text,ParamValue& out)override{
+        double lo=0,hi=1,def=0;int32 steps=0;
+        if(!text||!ag_insert_param_info(i,nullptr,&lo,&hi,&def,&steps))return kInvalidArgument;
+        char bytes[128]={};int k=0;for(;k<127&&text[k];++k)bytes[k]=char(text[k]);
+        for(int32 step=0;steps>0&&step<=steps;++step){char label[128]={};if(ag_insert_param_text(i,lo+step,label,sizeof(label))&&strcasecmp(label,bytes)==0){out=plainParamToNormalized(i,lo+step);return kResultOk;}}
+        char* end=nullptr;const double v=std::strtod(bytes,&end);if(end==bytes||!std::isfinite(v))return kResultFalse;out=plainParamToNormalized(i,v);return kResultOk;
+    }
     ParamValue PLUGIN_API normalizedParamToPlain(ParamID i,ParamValue v)override{double lo=0,hi=1;ag_insert_param_info(i,nullptr,&lo,&hi,nullptr,nullptr);return lo+std::clamp(v,0.0,1.0)*(hi-lo);}
     ParamValue PLUGIN_API plainParamToNormalized(ParamID i,ParamValue v)override{double lo=0,hi=1;ag_insert_param_info(i,nullptr,&lo,&hi,nullptr,nullptr);return hi>lo?std::clamp((v-lo)/(hi-lo),0.0,1.0):0;}
     ParamValue PLUGIN_API getParamNormalized(ParamID i)override{return ag_insert_get(processor,i);}

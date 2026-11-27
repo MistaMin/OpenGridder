@@ -22,6 +22,7 @@
 #include <lv2/atom/atom.h>
 #include <lv2/atom/forge.h>
 #include <lv2/buf-size/buf-size.h>
+#include <lv2/midi/midi.h>
 #include <lv2/options/options.h>
 #include <lv2/patch/patch.h>
 #include <lv2/urid/urid.h>
@@ -32,6 +33,7 @@
 #include "pluginterfaces/vst/ivsthostapplication.h"
 #include "pluginterfaces/gui/iplugview.h"
 #include "pluginterfaces/vst/ivstmessage.h"
+#include "pluginterfaces/vst/ivstmidicontrollers.h"
 #include "pluginterfaces/vst/ivstparameterchanges.h"
 #include "pluginterfaces/vst/ivstevents.h"
 #include "pluginterfaces/vst/ivstprocesscontext.h"
@@ -94,6 +96,24 @@ struct Catalog {
     int is_instrument;
 };
 
+// The DAW's play head, for the formats that take it with each block.
+struct Transport {
+    bool valid = false;
+    double bpm = 120.0;
+    int numerator = 4;
+    int denominator = 4;
+    int64_t samples = 0;
+    double ppq = 0.0;
+    bool playing = false;
+};
+
+// Three-byte MIDI messages waiting for the next block. Fixed size: filled on the audio thread.
+struct MidiQueue {
+    static constexpr int kCapacity = 512;
+    uint8_t data[kCapacity][3] = {};
+    int count = 0;
+};
+
 // --- LV2 ------------------------------------------------------------------------
 
 struct Lv2Param {
@@ -103,6 +123,8 @@ struct Lv2Param {
     float maximum = 1.0f;
     float current = 0.0f;
     bool touched = false;
+    bool automatable = true;
+    int port = -1;  // control input port index; -1 for a patch:writable property
 };
 
 struct Lv2Plugin {
@@ -135,6 +157,9 @@ struct Lv2Plugin {
     LV2_URID patch_property = 0;
     LV2_URID patch_value = 0;
     int latency = 0;
+    double sample_rate = 48000.0;
+    Transport transport;
+    MidiQueue midi;
 
     ~Lv2Plugin() {
         if (instance != nullptr) {
@@ -300,6 +325,7 @@ Lv2Plugin* open_lv2(const char* id, float sample_rate, int max_block, int channe
     }
 
     self->max_block = std::max(1, max_block);
+    self->sample_rate = sample_rate;
     self->urid_map.handle = self;
     self->urid_map.map = map_uri;
     self->map_feature.URI = LV2_URID__map;
@@ -436,6 +462,38 @@ Lv2Plugin* open_lv2(const char* id, float sample_rate, int max_block, int channe
         lilv_nodes_free(params);
     }
 
+    // A plug-in with no patch:writable properties (HybridEQ 2.0) exposes its parameters as
+    // control input ports. Without this the host listed no parameters at all.
+    if (self->params.empty()) {
+        LilvNode* control = lilv_new_uri(self->world, LILV_URI_CONTROL_PORT);
+        LilvNode* input = lilv_new_uri(self->world, LILV_URI_INPUT_PORT);
+        for (uint32_t index = 0; index < ports; ++index) {
+            const LilvPort* port = lilv_plugin_get_port_by_index(plugin, index);
+            if (!lilv_port_is_a(plugin, port, control) || !lilv_port_is_a(plugin, port, input)) {
+                continue;
+            }
+            const char* symbol = lilv_node_as_string(lilv_port_get_symbol(plugin, port));
+            if (symbol != nullptr && (std::strcmp(symbol, "enabled") == 0 || std::strcmp(symbol, "freeWheeling") == 0)) {
+                continue;  // host-driven, not user parameters
+            }
+            Lv2Param described;
+            described.port = static_cast<int>(index);
+            described.minimum = minimum[index];
+            described.maximum = maximum[index];
+            if (!std::isfinite(described.minimum) || !std::isfinite(described.maximum) || !(described.maximum > described.minimum)) {
+                described.minimum = 0.0f;
+                described.maximum = 1.0f;
+            }
+            described.current = self->controls[index];
+            LilvNode* name = lilv_port_get_name(plugin, port);
+            described.name = name != nullptr ? lilv_node_as_string(name) : (symbol != nullptr ? symbol : "");
+            lilv_node_free(name);
+            self->params.push_back(std::move(described));
+        }
+        lilv_node_free(control);
+        lilv_node_free(input);
+    }
+
     lilv_instance_activate(self->instance);
     return self;
 }
@@ -445,8 +503,34 @@ void forge_lv2_sets(Lv2Plugin* self) {
     lv2_atom_forge_set_buffer(&self->forge, reinterpret_cast<uint8_t*>(self->atom_in.data()), bytes);
     LV2_Atom_Forge_Frame frame;
     lv2_atom_forge_sequence_head(&self->forge, &frame, 0);
+    if (self->transport.valid) {
+        const Transport& t = self->transport;
+        const double per_bar = std::max(1, t.numerator) * 4.0 / std::max(1, t.denominator);
+        const double bar = std::floor(t.ppq / per_bar);
+        lv2_atom_forge_frame_time(&self->forge, 0);
+        LV2_Atom_Forge_Frame object;
+        lv2_atom_forge_object(&self->forge, &object, 0, map_uri(self, "http://lv2plug.in/ns/ext/time#Position"));
+        const auto key = [self](const char* name) {
+            lv2_atom_forge_key(&self->forge, map_uri(self, name));
+        };
+        key("http://lv2plug.in/ns/ext/time#frame");
+        lv2_atom_forge_long(&self->forge, t.samples);
+        key("http://lv2plug.in/ns/ext/time#speed");
+        lv2_atom_forge_float(&self->forge, t.playing ? 1.0f : 0.0f);
+        key("http://lv2plug.in/ns/ext/time#beatsPerMinute");
+        lv2_atom_forge_float(&self->forge, static_cast<float>(t.bpm));
+        key("http://lv2plug.in/ns/ext/time#beatsPerBar");
+        lv2_atom_forge_float(&self->forge, static_cast<float>(t.numerator));
+        key("http://lv2plug.in/ns/ext/time#beatUnit");
+        lv2_atom_forge_int(&self->forge, t.denominator);
+        key("http://lv2plug.in/ns/ext/time#bar");
+        lv2_atom_forge_long(&self->forge, static_cast<int64_t>(bar));
+        key("http://lv2plug.in/ns/ext/time#barBeat");
+        lv2_atom_forge_float(&self->forge, static_cast<float>((t.ppq - bar * per_bar) * t.denominator / 4.0));
+        lv2_atom_forge_pop(&self->forge, &object);
+    }
     for (const Lv2Param& param : self->params) {
-        if (!param.touched) {
+        if (param.port >= 0 || !param.touched) {
             continue;
         }
         lv2_atom_forge_frame_time(&self->forge, 0);
@@ -458,6 +542,13 @@ void forge_lv2_sets(Lv2Plugin* self) {
         lv2_atom_forge_float(&self->forge, param.current);
         lv2_atom_forge_pop(&self->forge, &object);
     }
+    const LV2_URID midi_event = map_uri(self, LV2_MIDI__MidiEvent);
+    for (int index = 0; index < self->midi.count; ++index) {
+        lv2_atom_forge_frame_time(&self->forge, 0);
+        lv2_atom_forge_atom(&self->forge, 3, midi_event);
+        lv2_atom_forge_write(&self->forge, self->midi.data[index], 3);
+    }
+    self->midi.count = 0;
     lv2_atom_forge_pop(&self->forge, &frame);
 
     auto* sequence = reinterpret_cast<LV2_Atom_Sequence*>(self->atom_out.data());
@@ -834,6 +925,18 @@ public:
         inbox.items.clear();
         inbox.mutex.unlock();
     }
+    void set(Steinberg::Vst::ParamID id, double value) {
+        for (Steinberg::int32 index = 0; index < count; ++index) {
+            if (queues[static_cast<size_t>(index)].id == id) {
+                queues[static_cast<size_t>(index)].value = value;
+                return;
+            }
+        }
+        if (count >= static_cast<Steinberg::int32>(queues.size())) return;
+        queues[static_cast<size_t>(count)].id = id;
+        queues[static_cast<size_t>(count)].value = value;
+        ++count;
+    }
     std::vector<Vst3ParamQueue> queues;
     Steinberg::int32 count = 0;
 };
@@ -875,7 +978,7 @@ public:
     Vst3SinkQueue queue;
 };
 
-// An empty event list: effects get no notes, and events they send out are dropped.
+// The notes for one block; events the plug-in sends out are dropped.
 class Vst3EventList : public Steinberg::Vst::IEventList {
 public:
     Steinberg::tresult PLUGIN_API queryInterface(const Steinberg::TUID, void** obj) override {
@@ -884,9 +987,15 @@ public:
     }
     Steinberg::uint32 PLUGIN_API addRef() override { return 1; }
     Steinberg::uint32 PLUGIN_API release() override { return 1; }
-    Steinberg::int32 PLUGIN_API getEventCount() override { return 0; }
-    Steinberg::tresult PLUGIN_API getEvent(Steinberg::int32, Steinberg::Vst::Event&) override { return Steinberg::kResultFalse; }
+    Steinberg::int32 PLUGIN_API getEventCount() override { return count; }
+    Steinberg::tresult PLUGIN_API getEvent(Steinberg::int32 index, Steinberg::Vst::Event& out) override {
+        if (index < 0 || index >= count) return Steinberg::kResultFalse;
+        out = events[static_cast<size_t>(index)];
+        return Steinberg::kResultOk;
+    }
     Steinberg::tresult PLUGIN_API addEvent(Steinberg::Vst::Event&) override { return Steinberg::kResultOk; }
+    std::vector<Steinberg::Vst::Event> events = std::vector<Steinberg::Vst::Event>(MidiQueue::kCapacity);
+    Steinberg::int32 count = 0;
 };
 
 // Buffers for one audio bus. process() gets every bus the plug-in declares, as JUCE and the
@@ -900,6 +1009,7 @@ struct Vst3Param {
     Steinberg::Vst::ParamID id = 0;
     std::string name;
     double current = 0.0;
+    bool automatable = false;
 };
 
 struct Vst3Plugin {
@@ -930,6 +1040,10 @@ struct Vst3Plugin {
     Vst3SinkChanges output_changes;
     Vst3EventList input_events;
     Vst3EventList output_events;
+    MidiQueue midi;
+    // Controller assignments (IMidiMapping) for channel messages: 128 controllers,
+    // channel pressure and pitch bend, per channel. kNoParamId where unassigned.
+    std::vector<Steinberg::Vst::ParamID> midi_map;
     Steinberg::Vst::ProcessContext context{};
     bool transport_from_host = false;   // the DAW's play head arrived; otherwise time is ours
 
@@ -1277,7 +1391,7 @@ Vst3Plugin* open_vst3(const char* id, float sample_rate, int max_block, int chan
             }
         }
         const Steinberg::int32 param_count = self->controller->getParameterCount();
-        for (Steinberg::int32 index = 0; index < param_count && self->params.size() < 32; ++index) {
+        for (Steinberg::int32 index = 0; index < param_count; ++index) {
             Steinberg::Vst::ParameterInfo info{};
             if (self->controller->getParameterInfo(index, info) != Steinberg::kResultOk) {
                 continue;
@@ -1294,7 +1408,22 @@ Vst3Plugin* open_vst3(const char* id, float sample_rate, int max_block, int chan
             utf16_to_utf8(info.title, title, sizeof title);
             param.name = title[0] != 0 ? title : "Parameter";
             param.current = self->controller->getParamNormalized(info.id);
+            param.automatable = (info.flags & Steinberg::Vst::ParameterInfo::kCanAutomate) != 0;
             self->params.push_back(param);
+        }
+        self->changes.queues.resize(std::max<size_t>(256, self->params.size()));
+        Steinberg::Vst::IMidiMapping* mapping = nullptr;
+        if (self->controller->queryInterface(Steinberg::Vst::IMidiMapping::iid, reinterpret_cast<void**>(&mapping)) == Steinberg::kResultOk && mapping != nullptr) {
+            self->midi_map.assign(16 * 130, Steinberg::Vst::kNoParamId);
+            for (int channel = 0; channel < 16; ++channel) {
+                for (int number = 0; number < 130; ++number) {
+                    Steinberg::Vst::ParamID assigned = Steinberg::Vst::kNoParamId;
+                    if (mapping->getMidiControllerAssignment(0, static_cast<Steinberg::int16>(channel), static_cast<Steinberg::Vst::CtrlNumber>(number), assigned) == Steinberg::kResultTrue) {
+                        self->midi_map[static_cast<size_t>(channel * 130 + number)] = assigned;
+                    }
+                }
+            }
+            mapping->release();
         }
     }
 
@@ -1365,6 +1494,9 @@ Vst3Plugin* open_vst3(const char* id, float sample_rate, int max_block, int chan
     if (debug) std::fprintf(stderr, "og-server: vst3 setBusArrangements -> %d\n", static_cast<int>(arranged));
     prepare_buses(Steinberg::Vst::kInput, inputs, self->in_bus_buffers, self->in_buses);
     prepare_buses(Steinberg::Vst::kOutput, outputs, self->out_bus_buffers, self->out_buses);
+    for (Steinberg::int32 bus = 0; bus < self->component->getBusCount(Steinberg::Vst::kEvent, Steinberg::Vst::kInput); ++bus) {
+        self->component->activateBus(Steinberg::Vst::kEvent, Steinberg::Vst::kInput, bus, bus == 0 ? 1 : 0);
+    }
     self->context = Steinberg::Vst::ProcessContext{};
     self->context.sampleRate = sample_rate;
     self->context.tempo = 120.0;
@@ -1413,6 +1545,42 @@ void process_vst3(Vst3Plugin* self, float** audio, int channels, int frames) {
     data.inputs = self->in_buses.empty() ? nullptr : self->in_buses.data();
     data.outputs = self->out_buses.data();
     self->changes.take(self->inbox);
+    self->input_events.count = 0;
+    for (int index = 0; index < self->midi.count; ++index) {
+        const uint8_t* m = self->midi.data[index];
+        const int kind = m[0] & 0xF0;
+        const int channel = m[0] & 0x0F;
+        Steinberg::Vst::Event event{};
+        if (kind == 0x90 && m[2] > 0) {
+            event.type = Steinberg::Vst::Event::kNoteOnEvent;
+            event.noteOn.channel = static_cast<Steinberg::int16>(channel);
+            event.noteOn.pitch = static_cast<Steinberg::int16>(m[1] & 0x7F);
+            event.noteOn.velocity = static_cast<float>(m[2]) / 127.0f;
+            event.noteOn.noteId = -1;
+        } else if (kind == 0x80 || kind == 0x90) {
+            event.type = Steinberg::Vst::Event::kNoteOffEvent;
+            event.noteOff.channel = static_cast<Steinberg::int16>(channel);
+            event.noteOff.pitch = static_cast<Steinberg::int16>(m[1] & 0x7F);
+            event.noteOff.velocity = static_cast<float>(m[2]) / 127.0f;
+            event.noteOff.noteId = -1;
+        } else if (kind == 0xA0) {
+            event.type = Steinberg::Vst::Event::kPolyPressureEvent;
+            event.polyPressure.channel = static_cast<Steinberg::int16>(channel);
+            event.polyPressure.pitch = static_cast<Steinberg::int16>(m[1] & 0x7F);
+            event.polyPressure.pressure = static_cast<float>(m[2]) / 127.0f;
+            event.polyPressure.noteId = -1;
+        } else {
+            if (!self->midi_map.empty() && (kind == 0xB0 || kind == 0xD0 || kind == 0xE0)) {
+                const int number = kind == 0xB0 ? (m[1] & 0x7F) : kind == 0xD0 ? 128 : 129;
+                const double value = kind == 0xB0 ? m[2] / 127.0 : kind == 0xD0 ? m[1] / 127.0 : (((m[2] & 0x7F) << 7) | (m[1] & 0x7F)) / 16383.0;
+                const Steinberg::Vst::ParamID id = self->midi_map[static_cast<size_t>(channel * 130 + number)];
+                if (id != Steinberg::Vst::kNoParamId) self->changes.set(id, value);
+            }
+            continue;
+        }
+        self->input_events.events[static_cast<size_t>(self->input_events.count++)] = event;
+    }
+    self->midi.count = 0;
     data.inputParameterChanges = &self->changes;
     data.outputParameterChanges = &self->output_changes;
     data.inputEvents = &self->input_events;
@@ -1446,6 +1614,14 @@ struct ClapParam {
     float minimum = 0.0f;
     float maximum = 1.0f;
     float current = 0.0f;
+    bool automatable = false;
+};
+
+union ClapAnyEvent {
+    clap_event_header_t header;
+    clap_event_param_value_t param;
+    clap_event_note_t note;
+    clap_event_midi_t midi;
 };
 
 struct ClapPlugin {
@@ -1457,8 +1633,11 @@ struct ClapPlugin {
     const clap_plugin_gui* gui = nullptr;
     clap_host* host = nullptr;          // per instance, so host callbacks know the plugin
     ParamInbox inbox;                   // host-set values, delivered as events in process()
-    std::vector<clap_event_param_value> events = std::vector<clap_event_param_value>(256);
+    std::vector<ClapAnyEvent> events = std::vector<ClapAnyEvent>(256 + MidiQueue::kCapacity);
     uint32_t event_count = 0;
+    MidiQueue midi;
+    bool midi_dialect = true;           // false: the plug-in wants CLAP note events
+    Transport transport;
     void* editor_parent = nullptr;      // NSView of the open editor, main thread only
     int latency = 0;
     std::vector<ClapParam> param_list;
@@ -1702,12 +1881,21 @@ ClapPlugin* open_clap(const char* id, float sample_rate, int max_block, int chan
                 double cur = 0;
                 self->params->get_value(plugin, info.id, &cur);
                 p.current = static_cast<float>(cur);
+                p.automatable = (info.flags & CLAP_PARAM_IS_AUTOMATABLE) != 0 &&
+                                (info.flags & (CLAP_PARAM_IS_READONLY | CLAP_PARAM_IS_HIDDEN)) == 0;
                 self->param_list.push_back(p);
             }
         }
     }
     if (const auto* lat_ext = static_cast<const clap_plugin_latency*>(plugin->get_extension(plugin, CLAP_EXT_LATENCY))) {
         self->latency = static_cast<int>(lat_ext->get(plugin));
+    }
+    self->events.resize(std::max<size_t>(256, self->param_list.size()) + MidiQueue::kCapacity);
+    if (const auto* notes = static_cast<const clap_plugin_note_ports_t*>(plugin->get_extension(plugin, CLAP_EXT_NOTE_PORTS))) {
+        clap_note_port_info_t port{};
+        if (notes->count(plugin, true) > 0 && notes->get(plugin, 0, true, &port)) {
+            self->midi_dialect = (port.supported_dialects & CLAP_NOTE_DIALECT_MIDI) != 0;
+        }
     }
     plugin->activate(plugin, sample_rate, 1, max_block);
     plugin->start_processing(plugin);
@@ -1718,24 +1906,23 @@ void process_clap(ClapPlugin* self, float** audio, int channels, int frames) {
     if (self == nullptr || self->plugin == nullptr || audio == nullptr || channels <= 0 || frames <= 0) {
         return;
     }
+    channels = std::min(channels, 2);
     float* channel_ptrs[2] = { audio[0], channels > 1 ? audio[1] : audio[0] };
     clap_audio_buffer in_buf = { channel_ptrs, nullptr, static_cast<uint32_t>(channels), 0, 0 };
     clap_audio_buffer out_buf = { channel_ptrs, nullptr, static_cast<uint32_t>(channels), 0, 0 };
 
-    // Values set by the host since the last block, as parameter events at sample 0.
+    // Values set by the host since the last block, then MIDI, all at sample 0.
     self->event_count = 0;
     if (self->inbox.mutex.try_lock()) {
         for (const auto& item : self->inbox.items) {
-            if (self->event_count >= self->events.size()) break;
-            clap_event_param_value& event = self->events[self->event_count++];
-            event = {};
+            if (self->event_count + MidiQueue::kCapacity >= self->events.size()) break;
+            ClapAnyEvent& any = self->events[self->event_count++];
+            any = {};
+            clap_event_param_value& event = any.param;
             event.header.size = sizeof(clap_event_param_value);
-            event.header.time = 0;
             event.header.space_id = CLAP_CORE_EVENT_SPACE_ID;
             event.header.type = CLAP_EVENT_PARAM_VALUE;
-            event.header.flags = 0;
             event.param_id = item.first;
-            event.cookie = nullptr;
             event.note_id = -1;
             event.port_index = -1;
             event.channel = -1;
@@ -1745,13 +1932,52 @@ void process_clap(ClapPlugin* self, float** audio, int channels, int frames) {
         self->inbox.items.clear();
         self->inbox.mutex.unlock();
     }
+    for (int index = 0; index < self->midi.count && self->event_count < self->events.size(); ++index) {
+        const uint8_t* m = self->midi.data[index];
+        const int kind = m[0] & 0xF0;
+        ClapAnyEvent& any = self->events[self->event_count++];
+        any = {};
+        any.header.space_id = CLAP_CORE_EVENT_SPACE_ID;
+        if (!self->midi_dialect && (kind == 0x90 || kind == 0x80)) {
+            any.header.size = sizeof(clap_event_note_t);
+            any.header.type = kind == 0x90 && m[2] > 0 ? CLAP_EVENT_NOTE_ON : CLAP_EVENT_NOTE_OFF;
+            any.note.note_id = -1;
+            any.note.port_index = 0;
+            any.note.channel = static_cast<int16_t>(m[0] & 0x0F);
+            any.note.key = static_cast<int16_t>(m[1] & 0x7F);
+            any.note.velocity = m[2] / 127.0;
+        } else {
+            any.header.size = sizeof(clap_event_midi_t);
+            any.header.type = CLAP_EVENT_MIDI;
+            any.midi.port_index = 0;
+            std::memcpy(any.midi.data, m, 3);
+        }
+    }
+    self->midi.count = 0;
     clap_input_events in_ev = { self, clap_in_ev_size, clap_in_ev_get };
     clap_output_events out_ev = { nullptr, clap_out_ev_push };
 
     clap_process process_data{};
     process_data.steady_time = 0;
     process_data.frames_count = static_cast<uint32_t>(frames);
-    process_data.transport = nullptr;
+    clap_event_transport_t transport{};
+    if (self->transport.valid) {
+        const Transport& t = self->transport;
+        transport.header.size = sizeof(transport);
+        transport.header.space_id = CLAP_CORE_EVENT_SPACE_ID;
+        transport.header.type = CLAP_EVENT_TRANSPORT;
+        transport.flags = CLAP_TRANSPORT_HAS_TEMPO | CLAP_TRANSPORT_HAS_BEATS_TIMELINE | CLAP_TRANSPORT_HAS_TIME_SIGNATURE |
+                          (t.playing ? CLAP_TRANSPORT_IS_PLAYING : 0);
+        transport.tempo = t.bpm;
+        transport.song_pos_beats = static_cast<clap_beattime>(std::llround(t.ppq * CLAP_BEATTIME_FACTOR));
+        const double per_bar = std::max(1, t.numerator) * 4.0 / std::max(1, t.denominator);
+        const double bar = std::floor(t.ppq / per_bar);
+        transport.bar_start = static_cast<clap_beattime>(std::llround(bar * per_bar * CLAP_BEATTIME_FACTOR));
+        transport.bar_number = static_cast<int32_t>(bar);
+        transport.tsig_num = static_cast<uint16_t>(t.numerator);
+        transport.tsig_denom = static_cast<uint16_t>(t.denominator);
+    }
+    process_data.transport = self->transport.valid ? &transport : nullptr;
     process_data.audio_inputs = &in_buf;
     process_data.audio_outputs = &out_buf;
     process_data.audio_inputs_count = 1;
@@ -1888,7 +2114,7 @@ int ag_native_param_count(AgNative* raw) {
     return 0;
 }
 
-int ag_native_param(AgNative* raw, int index, char* name, int name_cap, float* minimum, float* maximum, float* current) {
+int ag_native_param(AgNative* raw, int index, char* name, int name_cap, float* minimum, float* maximum, float* current, int* automatable) {
     auto* instance = reinterpret_cast<Instance*>(raw);
     if (instance == nullptr || index < 0) {
         return 0;
@@ -1903,6 +2129,7 @@ int ag_native_param(AgNative* raw, int index, char* name, int name_cap, float* m
         *minimum = param.minimum;
         *maximum = param.maximum;
         *current = span != 0.0f ? (param.current - param.minimum) / span : 0.0f;
+        *automatable = param.automatable ? 1 : 0;
         return 1;
     }
     if (instance->kind == Kind::Vst3) {
@@ -1914,6 +2141,7 @@ int ag_native_param(AgNative* raw, int index, char* name, int name_cap, float* m
         *minimum = 0.0f;
         *maximum = 1.0f;
         *current = static_cast<float>(param.current);
+        *automatable = param.automatable ? 1 : 0;
         return 1;
     }
     if (instance->kind == Kind::Clap) {
@@ -1926,6 +2154,7 @@ int ag_native_param(AgNative* raw, int index, char* name, int name_cap, float* m
         *minimum = param.minimum;
         *maximum = param.maximum;
         *current = span != 0.0f ? (param.current - param.minimum) / span : 0.0f;
+        *automatable = param.automatable ? 1 : 0;
         return 1;
     }
     return 0;
@@ -1943,7 +2172,11 @@ int ag_native_set_param(AgNative* raw, int index, float normalized) {
         }
         Lv2Param& param = instance->lv2->params[static_cast<size_t>(index)];
         param.current = param.minimum + normalized * (param.maximum - param.minimum);
-        param.touched = true;
+        if (param.port >= 0) {
+            instance->lv2->controls[static_cast<size_t>(param.port)] = param.current;
+        } else {
+            param.touched = true;
+        }
         return 1;
     }
     if (instance->kind == Kind::Vst3) {
@@ -2032,10 +2265,41 @@ void ag_native_process(AgNative* raw, float** audio, int channels, int frames) {
 }
 
 
+// Three-byte MIDI messages for the next process() call (audio thread, like process).
+void ag_native_midi(AgNative* raw, const uint8_t* events, int count) {
+    auto* instance = reinterpret_cast<Instance*>(raw);
+    if (instance == nullptr || events == nullptr) {
+        return;
+    }
+    MidiQueue* queue = instance->kind == Kind::Lv2 ? &instance->lv2->midi
+        : instance->kind == Kind::Vst3 ? &instance->vst3->midi
+        : instance->kind == Kind::Clap ? &instance->clap->midi
+        : nullptr;
+    if (queue == nullptr) {
+        return;
+    }
+    for (int index = 0; index < count && queue->count < MidiQueue::kCapacity; ++index) {
+        std::memcpy(queue->data[queue->count++], events + index * 3, 3);
+    }
+}
+
 // The DAW's play head for the next process() call (audio thread, like process).
 void ag_native_set_transport(AgNative* raw, double bpm, int numerator, int denominator, int64_t samples, double ppq, int playing) {
     auto* instance = reinterpret_cast<Instance*>(raw);
-    if (instance == nullptr || instance->kind != Kind::Vst3 || instance->vst3 == nullptr) {
+    if (instance == nullptr) {
+        return;
+    }
+    const Transport transport{true, bpm > 0.0 && std::isfinite(bpm) ? bpm : 120.0, numerator > 0 ? numerator : 4,
+                              denominator > 0 ? denominator : 4, samples, std::isfinite(ppq) ? ppq : 0.0, playing != 0};
+    if (instance->kind == Kind::Lv2) {
+        instance->lv2->transport = transport;
+        return;
+    }
+    if (instance->kind == Kind::Clap) {
+        instance->clap->transport = transport;
+        return;
+    }
+    if (instance->kind != Kind::Vst3 || instance->vst3 == nullptr) {
         return;
     }
     Steinberg::Vst::ProcessContext& context = instance->vst3->context;

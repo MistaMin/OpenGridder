@@ -201,6 +201,10 @@ void og_native_bypass(NativePlugin* p, bool bypass) {
     ag_insert_set((void*)p, 0, bypass ? 1.0 : 0.0);
 }
 
+double og_native_sample_rate(NativePlugin* p) {
+    return ag_insert_rate((void*)p);
+}
+
 uint32_t og_native_latency(NativePlugin* p) {
     return ag_insert_latency((void*)p);
 }
@@ -392,14 +396,14 @@ float og_native_get_param(NativePlugin* p, uint32_t param_id) {
     return (float)ag_insert_get((void*)p, param_id);
 }
 
-void og_native_get_meters(NativePlugin* p, float* left, float* right) {
-    if (left) *left = (float)ag_insert_get((void*)p, 6);
-    if (right) *right = (float)ag_insert_get((void*)p, 6);
+void og_native_get_meters(NativePlugin* p, bool ppm, float* left, float* right) {
+    if (left) *left = ag_insert_meter((void*)p, ppm, true, 0);
+    if (right) *right = ag_insert_meter((void*)p, ppm, true, 1);
 }
 
-void og_native_get_input_meters(NativePlugin* p, float* left, float* right) {
-    if (left) *left = (float)ag_insert_get((void*)p, 3);
-    if (right) *right = (float)ag_insert_get((void*)p, 3);
+void og_native_get_input_meters(NativePlugin* p, bool ppm, float* left, float* right) {
+    if (left) *left = ag_insert_meter((void*)p, ppm, false, 0);
+    if (right) *right = ag_insert_meter((void*)p, ppm, false, 1);
 }
 
 bool og_native_exchange_plugins(NativePlugin* p, uint32_t idx_a, uint32_t idx_b) {

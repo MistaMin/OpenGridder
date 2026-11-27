@@ -57,6 +57,7 @@ fn calculate_null(a: &[Vec<f32>], b: &[Vec<f32>]) -> (f32, f32, f32) {
 
 fn make_rich_signal(frames: usize) -> Vec<Vec<f32>> {
     let mut sig = vec![vec![0.0f32; frames]; 2];
+    #[allow(clippy::needless_range_loop)] // `i` is the sample time for both channels
     for i in 0..frames {
         let t = i as f32 / 48000.0;
         let s = (2.0 * PI * 220.0 * t).sin() * 0.35
@@ -164,8 +165,8 @@ fn test_acustica_side_by_side_null_and_modulation() {
 
             if let Some(ref mut ag_sess) = ag {
                 let ag_out = ag_sess.exchange(&sig).expect("AG exchange");
-                let (ag_max, ag_rms, ag_null) = calculate_null(&l_buf, &ag_out);
-                let (cross_max, _, cross_null) = calculate_null(&og_out, &ag_out);
+                let (ag_max, _ag_rms, ag_null) = calculate_null(&l_buf, &ag_out);
+                let (_cross_max, _, cross_null) = calculate_null(&og_out, &ag_out);
                 println!(" | AG vs Local: MaxErr={:.2e}, Null={:.2} dBFS | OG vs AG Null={:.2} dBFS", ag_max, ag_null, cross_null);
                 assert!(ag_null < -140.0, "AG baseline null failed: {ag_null:.2} dBFS");
                 assert!(cross_null < -140.0, "Cross OG vs AG null failed: {cross_null:.2} dBFS");

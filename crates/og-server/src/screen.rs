@@ -42,7 +42,7 @@ impl ScreenDiff {
             return None;
         }
         let pixels = &pixels[..expected];
-        let refresh = count % 20 == 0;
+        let refresh = count.is_multiple_of(20);
         let force_full = refresh;
         let area = (width as f32) * (height as f32);
         let mostly_white = area * 0.99;
@@ -193,6 +193,7 @@ pub struct RectEncoder {
 
 /// Changes covering at least this many pixels are sent as JPEG while moving.
 const LOSSY_MIN_PIXELS: i64 = 60_000;
+#[cfg(not(test))]
 const JPEG_QUALITY: f64 = 0.82;
 
 impl RectEncoder {

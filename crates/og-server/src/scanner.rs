@@ -32,6 +32,7 @@ impl DeadmanScanner {
         let mut set = HashSet::new();
         if let Ok(file) = File::open(&self.blacklist_file) {
             let reader = BufReader::new(file);
+            #[allow(clippy::lines_filter_map_ok)] // skip a bad line, keep the rest of the blacklist
             for line in reader.lines().flatten() {
                 let trimmed = line.trim();
                 if !trimmed.is_empty() {
@@ -82,6 +83,7 @@ impl DeadmanScanner {
         if self.deadman_file.exists() {
             if let Ok(file) = File::open(&self.deadman_file) {
                 let reader = BufReader::new(file);
+                #[allow(clippy::lines_filter_map_ok)] // skip a bad line, keep the rest
                 for line in reader.lines().flatten() {
                     let trimmed = line.trim().to_string();
                     if !trimmed.is_empty() {

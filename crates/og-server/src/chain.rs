@@ -3,8 +3,6 @@
 //! AudioGridder's `Worker` dispatches every command in `Message.hpp`. Builtin
 //! gain stays the utility slot. Anything else is `host::instantiate`.
 
-// shortcut: Oversampler2x is deprecated in SDK 1.0 (MinPhaseHalfband has other latency and response); switch it as a QA item.
-#![allow(deprecated)]
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
@@ -18,7 +16,7 @@ use og_protocol::command::{
     SET_PLUGIN_OVERSAMPLING, SET_PLUGIN_SETTINGS, UNBYPASS_PLUGIN, UPDATE_SCREEN_CAPTURE_AREA,
 };
 use og_protocol::PositionInfo;
-use openplugin::dsp::Oversampler2x;
+use openplugin::dsp::MinPhaseHalfband;
 use openplugin::prelude::*;
 
 use crate::host::{self, EditorFrame};
@@ -33,6 +31,8 @@ enum Processor {
 }
 
 struct Slot {
+    /// Catalog id, to open the plug-in again at another rate.
+    id: String,
     processor: Processor,
     /// Channels 1..N-1 when `layout` is Multi-Mono. Channel 0 is `processor`.
     more: Vec<Processor>,
@@ -48,8 +48,8 @@ struct Slot {
     capture_extra: i32,
     /// `SCAREA_FULLSCREEN` toggles this. The capture rect becomes the main display.
     capture_fullscreen: bool,
-    os_a: Vec<Oversampler2x>,
-    os_b: Vec<Oversampler2x>,
+    os_a: Vec<MinPhaseHalfband>,
+    os_b: Vec<MinPhaseHalfband>,
 }
 
 pub struct PluginChain {
@@ -86,6 +86,8 @@ pub struct PluginChain {
     /// The preloaded instances already had the slot's saved state restored.
     state_restored: bool,
     outbound: Vec<(i32, Vec<u8>)>,
+    /// The open editor's slot and the parameter values last reported for it.
+    watched: Option<(usize, Vec<f32>)>,
     /// Last playhead the audio thread applied. AudioGridder does not put this
     /// in the plugin settings chunk. GetPluginSettings appends it so a client
     /// can observe the worker, because the audio response has no tempo field.
@@ -116,6 +118,7 @@ impl PluginChain {
             preloaded: None,
             state_restored: false,
             outbound: Vec::new(),
+            watched: None,
             last_playhead: PositionInfo::default(),
         }
     }
@@ -166,12 +169,9 @@ impl PluginChain {
         }
     }
 
-    pub fn process(&mut self, audio: &mut [Vec<f32>], frames: usize) {
-        self.process_midi(audio, &[], frames);
-    }
-
-    pub fn process_midi(&mut self, audio: &mut [Vec<f32>], midi: &[[u8; 3]], frames: usize) {
-        self.process_at(audio, midi, frames, PositionInfo::default());
+    #[cfg(test)]
+    fn process(&mut self, audio: &mut [Vec<f32>], frames: usize) {
+        self.process_at(audio, &[], frames, PositionInfo::default());
     }
 
     /// `AudioWorker::run` calls `setPlayHead` with the block position before process.
@@ -191,10 +191,6 @@ impl PluginChain {
         }
         self.run_slots_f32(&mut proc_buffer, midi, samples, &position);
         crate::channels::apply_map(&proc_buffer, audio, map.reverse());
-    }
-
-    pub fn process_f64(&mut self, audio: &mut [Vec<f64>], midi: &[[u8; 3]], frames: usize) {
-        self.process_f64_at(audio, midi, frames, PositionInfo::default());
     }
 
     pub fn process_f64_at(&mut self, audio: &mut [Vec<f64>], midi: &[[u8; 3]], frames: usize, position: PositionInfo) {
@@ -226,12 +222,13 @@ impl PluginChain {
     }
 
     fn run_slots_f64(&mut self, audio: &mut [Vec<f64>], midi: &[[u8; 3]], frames: usize, position: &PositionInfo) {
+        let rate = self.sample_rate;
         for slot in &mut self.slots {
             if slot.bypass {
                 continue;
             }
             slot.apply_transport(position);
-            slot.process_f64(audio, midi, frames);
+            slot.process_f64(audio, midi, frames, rate);
         }
     }
 
@@ -258,6 +255,44 @@ impl PluginChain {
     pub fn take_screen(&mut self) -> Option<(i32, i32, Vec<u8>)> {
         let frame = self.take_editor_frame()?;
         self.screen.capture(frame.width, frame.height, &frame.pixels).map(|png| (frame.width, frame.height, png))
+    }
+
+    /// One automated value from the DAW. It is not an editor move, so it is not reported back.
+    pub fn set_parameter(&mut self, slot: i32, param: i32, value: f32) {
+        let Some(index) = usize_index(slot).filter(|index| *index < self.slots.len()) else { return };
+        self.slots[index].set_param(param, value);
+        let applied = self.slots[index].param(param);
+        if let Some((watched, values)) = &mut self.watched {
+            if let (true, Some(stored)) = (*watched == index, usize_index(param).and_then(|p| values.get_mut(p))) {
+                *stored = applied;
+            }
+        }
+    }
+
+    /// ParameterValue messages for what moved in the open editor since the last call.
+    pub fn editor_changes(&mut self) -> Vec<(i32, Vec<u8>)> {
+        // Only a real editor window moves values on its own; the generic editor reports them itself.
+        let open = self.editor.filter(|index| self.editor_window != 0 && *index < self.slots.len());
+        let Some(index) = open else {
+            self.watched = None;
+            return Vec::new();
+        };
+        let slot = &self.slots[index];
+        let now: Vec<f32> = (0..slot.param_count()).map(|param| slot.param(param as i32)).collect();
+        let changed = match &self.watched {
+            Some((watched, before)) if *watched == index && before.len() == now.len() => now
+                .iter()
+                .zip(before)
+                .enumerate()
+                .filter(|(_, (now, before))| (*now - *before).abs() > 1.0e-5)
+                .map(|(param, (value, _))| {
+                    (PARAMETER_VALUE, command::parameter_value(index as i32, param as i32, *value, 0).to_vec())
+                })
+                .collect(),
+            _ => Vec::new(),
+        };
+        self.watched = Some((index, now));
+        changed
     }
 
     /// Async pushes AudioGridder writes on the client's command-in socket.
@@ -349,8 +384,61 @@ impl PluginChain {
     }
 
     pub fn preload(&mut self, instances: Vec<Box<dyn host::Hosted>>, state_restored: bool) {
+        // A failed load restored nothing; the flag must not swallow the next restore.
+        self.state_restored = state_restored && !instances.is_empty();
         self.preloaded = Some(instances);
-        self.state_restored = state_restored;
+    }
+
+    /// SET_PLUGIN_OVERSAMPLING, first half (under the lock). A hosted plug-in has to be
+    /// opened again at the multiplied rate and block size; returns that job. The builtin
+    /// gain needs none and is switched here.
+    pub fn oversampling_job(&mut self, body: &[u8]) -> Option<OversamplingJob> {
+        let (index, factor) = command::read_pair_i32(body)?;
+        let factor = match factor {
+            2 => 2,
+            4 => 4,
+            _ => 1,
+        };
+        let index = usize_index(index)?;
+        let (rate, max_block, channels) = (self.sample_rate, self.max_block, self.channels);
+        let slot = self.slots.get_mut(index)?;
+        if slot.oversampling == factor {
+            return None;
+        }
+        let Processor::Plugin(plugin) = &slot.processor else {
+            slot.set_oversampling(factor, rate);
+            return None;
+        };
+        let request = LoadRequest {
+            id: slot.id.clone(),
+            settings: slot.state_chunk(),
+            sample_rate: rate * factor as f32,
+            max_block: max_block * factor as usize,
+            // shortcut: Multi-Mono copies channel 0's settings to every instance; keep one
+            // state per instance if a client ever edits them separately.
+            bus_channels: if slot.layout == "Mono" || slot.layout == "Multi-Mono" { 1 } else { channels },
+            count: 1 + slot.more.len(),
+        };
+        Some(OversamplingJob { index, factor, target: plugin.editor_target(), request })
+    }
+
+    /// Second half (under the lock): swap the new instances in. A failed load keeps the slot
+    /// as it was.
+    pub fn finish_oversampling(&mut self, job: OversamplingJob, mut instances: Vec<Box<dyn host::Hosted>>) {
+        let OversamplingJob { index, factor, request, .. } = job;
+        if instances.len() != request.count || self.slots.get(index).is_none_or(|slot| slot.id != request.id) {
+            self.push_status(index, false, "could not reload for oversampling");
+            return;
+        }
+        if self.editor == Some(index) {
+            self.close_editor(index);
+        }
+        let rate = self.sample_rate;
+        let slot = &mut self.slots[index];
+        slot.processor = Processor::Plugin(instances.remove(0));
+        slot.more = instances.into_iter().map(Processor::Plugin).collect();
+        slot.set_oversampling(factor, rate);
+        self.push_status(index, true, "");
     }
 
     /// GET_PLUGIN_SETTINGS, first half (under the lock): the plugin whose state to read.
@@ -553,22 +641,18 @@ impl PluginChain {
                     if let (Some(a), Some(b)) = (usize_index(a), usize_index(b)) {
                         if a < self.slots.len() && b < self.slots.len() {
                             self.slots.swap(a, b);
+                            self.editor = self.editor.map(|open| if open == a { b } else if open == b { a } else { open });
                         }
                     }
                 }
                 Vec::new()
             }
             SET_PLUGIN_OVERSAMPLING => {
-                if let Some((idx, factor)) = command::read_pair_i32(body) {
-                    let factor = match factor {
-                        2 => 2,
-                        4 => 4,
-                        _ => 1,
-                    };
-                    let rate = self.sample_rate;
-                    if let Some(slot) = usize_index(idx).and_then(|i| self.slots.get_mut(i)) {
-                        slot.set_oversampling(factor, rate);
-                    }
+                // The session does the slow part without the chain lock; this inline path
+                // serves tests and the plugin sandbox.
+                if let Some(mut job) = self.oversampling_job(body) {
+                    let instances = job.instantiate();
+                    self.finish_oversampling(job, instances);
                 }
                 Vec::new()
             }
@@ -582,7 +666,9 @@ impl PluginChain {
             }
             PARAMETER_VALUE => {
                 if let Some((idx, param, value, channel)) = command::read_parameter_value(body) {
-                    if let Some(slot) = usize_index(idx).and_then(|i| self.slots.get_mut(i)) {
+                    if channel == 0 {
+                        self.set_parameter(idx, param, value);
+                    } else if let Some(slot) = usize_index(idx).and_then(|i| self.slots.get_mut(i)) {
                         slot.set_param_on(channel, param, value);
                     }
                 }
@@ -752,7 +838,7 @@ impl PluginChain {
                 })
                 .collect();
             let processor = instances.remove(0);
-            self.push_slot(processor, instances, settings.clone(), layout.clone(), mono);
+            self.push_slot(BUILTIN_GAIN_ID, processor, instances, settings.clone(), layout.clone(), mono);
             self.apply_state_chunk(self.slots.len() - 1, &settings);
             self.remember_recent(BUILTIN_GAIN_ID);
             self.push_status(self.slots.len() - 1, true, "");
@@ -793,7 +879,7 @@ impl PluginChain {
         let has_editor = first.has_editor();
         let supports_double = first.supports_double();
         let processor = instances.remove(0);
-        self.push_slot(processor, instances, settings.clone(), layout.clone(), mono);
+        self.push_slot(id, processor, instances, settings.clone(), layout.clone(), mono);
         self.apply_state_chunk(self.slots.len() - 1, &settings);
         // The values after the saved settings were applied (the client keeps these).
         let params = match self.slots.last().map(|slot| &slot.processor) {
@@ -807,8 +893,9 @@ impl PluginChain {
         self.added_reply(&name, has_editor, supports_double, params, &presets, &layout, mono, instances)
     }
 
-    fn push_slot(&mut self, processor: Processor, more: Vec<Processor>, settings: String, layout: String, mono: u64) {
+    fn push_slot(&mut self, id: &str, processor: Processor, more: Vec<Processor>, settings: String, layout: String, mono: u64) {
         let mut slot = Slot {
+            id: id.to_string(),
             processor,
             more,
             bypass: false,
@@ -845,6 +932,7 @@ impl PluginChain {
         self.push_hide(index);
     }
 
+    #[allow(clippy::too_many_arguments)] // one reply, one field each
     fn added_reply(
         &self,
         name: &str,
@@ -889,6 +977,8 @@ impl PluginChain {
                     self.editor_frame = None;
                     self.editor_size = None;
                     self.screen.clear_baseline();
+                } else {
+                    self.editor = self.editor.map(|open| if open > index { open - 1 } else { open });
                 }
             }
         }
@@ -1094,30 +1184,23 @@ impl Slot {
         if self.os_a.len() == channels {
             return;
         }
-        self.os_a = (0..channels).map(|_| Oversampler2x::new(sample_rate)).collect();
-        self.os_b = (0..channels).map(|_| Oversampler2x::new(sample_rate * 2.0)).collect();
+        self.os_a = (0..channels).map(|_| halfband(sample_rate)).collect();
+        self.os_b = (0..channels).map(|_| halfband(sample_rate * 2.0)).collect();
     }
 
     fn set_oversampling(&mut self, factor: i32, sample_rate: f32) {
         self.oversampling = factor;
         let channels = self.os_a.len().max(1);
-        self.os_a = (0..channels).map(|_| Oversampler2x::new(sample_rate)).collect();
-        self.os_b = (0..channels).map(|_| Oversampler2x::new(sample_rate * 2.0)).collect();
+        self.os_a = (0..channels).map(|_| halfband(sample_rate)).collect();
+        self.os_b = (0..channels).map(|_| halfband(sample_rate * 2.0)).collect();
         self.os_latency = measure_oversampling_latency(sample_rate, factor);
-        if let Processor::Plugin(plugin) = &mut self.processor {
-            plugin.set_oversampling(factor);
-        }
-        for extra in &mut self.more {
-            if let Processor::Plugin(plugin) = extra {
-                plugin.set_oversampling(factor);
-            }
-        }
     }
 
     fn latency(&self) -> i32 {
         let inner = match &self.processor {
             Processor::Gain(gain) => gain.latency() as i32,
-            Processor::Plugin(plugin) => plugin.latency().saturating_add(plugin.oversampling_latency()),
+            // Reported at the oversampled rate.
+            Processor::Plugin(plugin) => plugin.latency() / self.oversampling.max(1),
         };
         inner.saturating_add(self.os_latency)
     }
@@ -1168,7 +1251,7 @@ impl Slot {
     fn param_count(&self) -> usize {
         match &self.processor {
             Processor::Gain(_) => 1,
-            Processor::Plugin(plugin) => plugin.parameters().as_array().map(|items| items.len()).unwrap_or(0),
+            Processor::Plugin(plugin) => plugin.parameter_count(),
         }
     }
 
@@ -1196,6 +1279,11 @@ impl Slot {
     }
 
     fn apply_transport(&mut self, position: &PositionInfo) {
+        let mut position = *position;
+        if matches!(self.processor, Processor::Plugin(_)) {
+            position.time_in_samples = position.time_in_samples.saturating_mul(i64::from(self.oversampling.max(1)));
+        }
+        let position = &position;
         apply_transport_one(&mut self.processor, position);
         for extra in &mut self.more {
             apply_transport_one(extra, position);
@@ -1240,8 +1328,19 @@ impl Slot {
         restore_inactive(audio, &dry);
     }
 
-    fn process_f64(&mut self, audio: &mut [Vec<f64>], midi: &[[u8; 3]], frames: usize) {
+    fn process_f64(&mut self, audio: &mut [Vec<f64>], midi: &[[u8; 3]], frames: usize, sample_rate: f32) {
         if audio.is_empty() || frames == 0 {
+            return;
+        }
+        if self.oversampling > 1 {
+            // The filters run in f32, so an oversampled slot does too.
+            let mut narrow: Vec<Vec<f32>> = audio.iter().map(|channel| channel.iter().map(|sample| *sample as f32).collect()).collect();
+            self.process_f32(&mut narrow, midi, frames, sample_rate);
+            for (wide, narrow) in audio.iter_mut().zip(narrow) {
+                for (out, sample) in wide.iter_mut().zip(narrow) {
+                    *out = f64::from(sample);
+                }
+            }
             return;
         }
         if self.layout == "Multi-Mono" {
@@ -1313,6 +1412,29 @@ impl Slot {
             return;
         }
         run_processor(&mut self.processor, audio, midi, frames);
+    }
+}
+
+/// A slot being reloaded at another oversampling factor (see `PluginChain::oversampling_job`).
+pub struct OversamplingJob {
+    index: usize,
+    factor: i32,
+    target: Option<host::EditorTarget>,
+    request: LoadRequest,
+}
+
+impl OversamplingJob {
+    /// The slow part, without the chain lock: read the running plug-in's own state and open
+    /// new instances with it.
+    pub fn instantiate(&mut self) -> Vec<Box<dyn host::Hosted>> {
+        if let Some(state) = self.target.and_then(crate::ui::get_state) {
+            if let Ok(mut value) = serde_json::from_str::<serde_json::Value>(&self.request.settings) {
+                value["v"] = serde_json::json!(2);
+                value["state"] = serde_json::json!(base64_encode(&state));
+                self.request.settings = value.to_string();
+            }
+        }
+        PluginChain::instantiate_for(&self.request)
     }
 }
 
@@ -1465,6 +1587,12 @@ fn apply_transport_one(processor: &mut Processor, position: &PositionInfo) {
     }
 }
 
+/// One 2x stage: passband to 0.45 of the stage rate, 100 dB stopband. Allocates, so never per block.
+fn halfband(sample_rate: f32) -> MinPhaseHalfband {
+    let rate = f64::from(sample_rate);
+    MinPhaseHalfband::design(rate, rate * 0.45, 100.0).expect("sample rate was validated by prepare")
+}
+
 fn measure_oversampling_latency(sample_rate: f32, factor: i32) -> i32 {
     if factor < 2 {
         return 0;
@@ -1488,11 +1616,11 @@ fn measure_oversampling_latency(sample_rate: f32, factor: i32) -> i32 {
 
 fn oversampled_identity(sample_rate: f32, factor: i32, input: &[f32]) -> Vec<f32> {
     let frames = input.len();
-    let mut stage_a = Oversampler2x::new(sample_rate);
+    let mut stage_a = halfband(sample_rate);
     let mut up2 = vec![0.0f32; frames * 2];
     stage_a.upsample_2x(input, &mut up2);
     if factor >= 4 {
-        let mut stage_b = Oversampler2x::new(sample_rate * 2.0);
+        let mut stage_b = halfband(sample_rate * 2.0);
         let mut up4 = vec![0.0f32; frames * 4];
         stage_b.upsample_2x(&up2, &mut up4);
         let mut mid = vec![0.0f32; frames * 2];
@@ -1567,6 +1695,7 @@ fn read_get_parameter(body: &[u8]) -> Option<(i32, i32, i32)> {
     Some((word(0)?, word(4)?, word(8)?))
 }
 
+#[allow(clippy::type_complexity)] // the fields of one wire message
 fn read_mouse(body: &[u8]) -> Option<(u8, f32, f32, bool, bool, bool, f32, f32)> {
     if body.len() < 15 {
         return None;
@@ -1587,6 +1716,59 @@ fn read_keys(body: &[u8]) -> Vec<u16> {
 
 #[cfg(test)]
 mod tests {
+    // Oversampling round trip (MinPhaseHalfband stages): passband flat, latency measured, no ringing past it.
+    fn round_trip(rate: f32, factor: i32, hz: f32) -> (f32, f32) {
+        let n = 8192;
+        let input: Vec<f32> = (0..n).map(|i| 0.5 * (std::f32::consts::TAU * hz * i as f32 / rate).sin()).collect();
+        let out = oversampled_identity(rate, factor, &input);
+        let rms = |x: &[f32]| (x.iter().map(|v| v * v).sum::<f32>() / x.len() as f32).sqrt();
+        (rms(&input[n / 2..]), rms(&out[n / 2..]))
+    }
+
+    #[test]
+    fn oversampling_passband_is_flat_at_every_rate_and_factor() {
+        for rate in [44_100.0, 48_000.0, 96_000.0] {
+            for factor in [2, 4] {
+                for hz in [100.0, 1_000.0, 10_000.0, 18_000.0] {
+                    let (input, output) = round_trip(rate, factor, hz);
+                    let db = 20.0 * (output / input).log10();
+                    eprintln!("oversample x{factor} {rate} Hz rate {hz} Hz: {db:.3} dB");
+                    assert!(db.abs() < 0.1, "x{factor} at {rate}: {hz} Hz is {db} dB");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn oversampling_stopband_rejects_the_image_and_latency_is_small_and_stable() {
+        for rate in [44_100.0, 48_000.0, 96_000.0] {
+            // Upsampling a 10 kHz tone makes an image at (rate - 10 kHz); the stage must hold it far below the tone.
+            let n = 8192;
+            let hz = 10_000.0f64;
+            let input: Vec<f32> = (0..n).map(|i| (std::f64::consts::TAU * hz * i as f64 / f64::from(rate)).sin() as f32).collect();
+            let mut up = vec![0.0f32; n * 2];
+            halfband(rate).upsample_2x(&input, &mut up);
+            let bin = |f: f64| {
+                let (mut re, mut im) = (0.0f64, 0.0f64);
+                for (i, v) in up.iter().enumerate().skip(n) {
+                    let w = std::f64::consts::TAU * f * i as f64 / f64::from(2.0 * rate);
+                    // Hann window: a rectangular one leaks the tone into the image bin and hides the filter.
+                    let hann = 0.5 - 0.5 * (std::f64::consts::TAU * (i - n) as f64 / n as f64).cos();
+                    re += hann * f64::from(*v) * w.cos();
+                    im += hann * f64::from(*v) * w.sin();
+                }
+                (re * re + im * im).sqrt()
+            };
+            let db = 20.0 * (bin(f64::from(rate) - hz) / bin(hz)).log10();
+            eprintln!("oversample x2 {rate} Hz rate: image of 10 kHz is {db:.1} dB");
+            assert!(db < -90.0, "image only {db} dB down at {rate}");
+            let (l2, l4) = (measure_oversampling_latency(rate, 2), measure_oversampling_latency(rate, 4));
+            eprintln!("oversample latency {rate} Hz: x2 {l2} x4 {l4} samples");
+            assert!((1..=64).contains(&l2) && l4 >= l2 && l4 <= 96, "latency x2 {l2} x4 {l4} at {rate}");
+            assert_eq!(l2, measure_oversampling_latency(rate, 2), "latency must not change between calls");
+        }
+    }
+
     use super::*;
     use og_protocol::command::{ADD_PLUGIN, ADD_PLUGIN_RESULT, PARAMETERS, PRESETS, SET_MONO_CHANNELS};
 
@@ -1659,5 +1841,28 @@ mod tests {
         chain.process(&mut audio, 8);
         assert!((audio[0][0] - 1.0).abs() < 1.0e-5, "cleared channel {}", audio[0][0]);
         assert!((audio[1][0] - down).abs() < 1.0e-4, "second instance {}", audio[1][0]);
+    }
+
+    #[test]
+    fn the_open_editor_follows_its_slot_through_delete_and_move() {
+        let mut chain = PluginChain::new(2);
+        let body = command::json_payload(&serde_json::json!({"id": BUILTIN_GAIN_ID, "settings": "0"}));
+        for _ in 0..3 {
+            chain.handle(ADD_PLUGIN, &body);
+        }
+        chain.editor = Some(2);
+        chain.handle(command::DEL_PLUGIN, &command::number(0));
+        assert_eq!(chain.editor, Some(1));
+        chain.handle(command::EXCHANGE_PLUGINS, &command::pair_i32(1, 0));
+        assert_eq!(chain.editor, Some(0));
+    }
+
+    #[test]
+    fn a_failed_load_does_not_swallow_the_next_restore() {
+        let mut chain = PluginChain::new(2);
+        chain.preload(Vec::new(), true);
+        chain.handle(ADD_PLUGIN, &command::json_payload(&serde_json::json!({"id": "vst3:/none.vst3"})));
+        chain.handle(ADD_PLUGIN, &command::json_payload(&serde_json::json!({"id": BUILTIN_GAIN_ID, "settings": "{\"v\":1,\"params\":[0.75]}"})));
+        assert!((chain.slots[0].param(0) - 0.75).abs() < 1.0e-5);
     }
 }

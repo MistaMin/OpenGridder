@@ -15,6 +15,20 @@ static NSFont *SysFont(CGFloat size, NSFontWeight weight) {
     return [NSFont systemFontOfSize:size];
 }
 
+// Input and output gain: knobs move in whole dB. A typed or automated fraction still shows.
+static float GainDb(float normalized) { return (normalized - 0.5f) * 48.0f; }
+static float GainNormalized(float db) { return std::max(-24.0f, std::min(24.0f, db)) / 48.0f + 0.5f; }
+static NSString *GainText(float normalized) {
+    const float db = GainDb(normalized);
+    if (std::fabs(db - std::round(db)) < 0.05f) {
+        const long whole = std::lround(db);
+        return whole == 0 ? @"0 dB" : [NSString stringWithFormat:@"%+ld dB", whole];
+    }
+    return [NSString stringWithFormat:@"%+.1f dB", db];
+}
+// The value readout at the foot of a console card; a click there types a value.
+static BOOL InValueReadout(CGRect card, CGPoint p) { return p.y < card.origin.y + 30.0; }
+
 // Rack layout (the editor is 420 px high in every format). Up to kMaxSlots plugins plus the
 // "+ Add Plugin" row fit below the one-row latency profile; the master switch is in the header.
 static const uint32_t kMaxSlots = 8;
@@ -213,37 +227,12 @@ static NSFont *MonoFont(CGFloat size, NSFontWeight weight) {
             _drive = og_native_get_param(r, 5);
             _outputGain = og_native_get_param(r, 6);
         }
-        float rawL = 0.0f, rawR = 0.0f;
-        if (_isMeterInputMode) {
-            og_native_get_input_meters(r, &rawL, &rawR);
-        } else {
-            og_native_get_meters(r, &rawL, &rawR);
-        }
-        if (_isBypassed && !_isMeterInputMode) {
-            _meterLeft = std::max(0.0f, _meterLeft * 0.85f);
-            _meterRight = std::max(0.0f, _meterRight * 0.85f);
-            _vuLeft = std::max(0.0f, _vuLeft * 0.82f);
-            _vuRight = std::max(0.0f, _vuRight * 0.82f);
-            _peakHoldLeft = std::max(0.0f, _peakHoldLeft * 0.94f);
-            _peakHoldRight = std::max(0.0f, _peakHoldRight * 0.94f);
-        } else {
-            // PPM fast attack (~5ms), slow release
-            _meterLeft = (rawL > _meterLeft) ? rawL : std::max(0.0f, _meterLeft * 0.88f);
-            _meterRight = (rawR > _meterRight) ? rawR : std::max(0.0f, _meterRight * 0.88f);
-            // Peak hold with gentle decay
-            _peakHoldLeft = (rawL >= _peakHoldLeft) ? rawL : std::max(_meterLeft, _peakHoldLeft * 0.97f);
-            _peakHoldRight = (rawR >= _peakHoldRight) ? rawR : std::max(_meterRight, _peakHoldRight * 0.97f);
-            // True VU ~300ms integration ballistics
-            _vuLeft = _vuLeft * 0.76f + rawL * 0.24f;
-            _vuRight = _vuRight * 0.76f + rawR * 0.24f;
-        }
-    } else {
-        _meterLeft = std::max(0.0f, _meterLeft * 0.85f);
-        _meterRight = std::max(0.0f, _meterRight * 0.85f);
-        _vuLeft = std::max(0.0f, _vuLeft * 0.82f);
-        _vuRight = std::max(0.0f, _vuRight * 0.82f);
-        _peakHoldLeft = std::max(0.0f, _peakHoldLeft * 0.94f);
-        _peakHoldRight = std::max(0.0f, _peakHoldRight * 0.94f);
+        // The processor runs the VU and PPM ballistics at audio rate; only the peak hold is timed here.
+        auto read = _isMeterInputMode ? og_native_get_input_meters : og_native_get_meters;
+        read(r, true, &_meterLeft, &_meterRight);
+        read(r, false, &_vuLeft, &_vuRight);
+        _peakHoldLeft = std::max(_meterLeft, _peakHoldLeft * 0.97f);
+        _peakHoldRight = std::max(_meterRight, _peakHoldRight * 0.97f);
     }
     // Refresh dynamic Metering Bank, footer, and status LED
     [self setNeedsDisplay:YES];
@@ -584,7 +573,7 @@ static void DrawAnalogVuDial(CGContextRef ctx, CGRect dialRect, float vuLinear, 
         if (showLbl) {
             NSString *lbl = [NSString stringWithUTF8String:marks[i].label];
             NSDictionary *mAttrs = @{
-                NSFontAttributeName: MonoFont(7.8, NSFontWeightBold),
+                NSFontAttributeName: MonoFont(8.0, NSFontWeightBold),
                 NSForegroundColorAttributeName: marks[i].red
                     ? [NSColor colorWithCalibratedRed:0.80 green:0.12 blue:0.12 alpha:1.0]
                     : [NSColor colorWithCalibratedRed:0.15 green:0.13 blue:0.10 alpha:1.0]
@@ -606,7 +595,7 @@ static void DrawAnalogVuDial(CGContextRef ctx, CGRect dialRect, float vuLinear, 
 
     if (isWideDial) {
         NSDictionary *subAttrs = @{
-            NSFontAttributeName: MonoFont(7.5, NSFontWeightBold),
+            NSFontAttributeName: MonoFont(8.0, NSFontWeightBold),
             NSForegroundColorAttributeName: [NSColor colorWithCalibratedRed:0.24 green:0.20 blue:0.14 alpha:0.78]
         };
         NSString *subStr = calMinus18 ? @"0 VU = +4 dBu = -18 dBFS" : @"0 VU = -3 dBFS";
@@ -630,7 +619,7 @@ static void DrawAnalogVuDial(CGContextRef ctx, CGRect dialRect, float vuLinear, 
     CGContextStrokeEllipseInRect(ctx, pkRect);
     if (isWideDial) {
         NSDictionary *pkAttrs = @{
-            NSFontAttributeName: MonoFont(7.5, NSFontWeightBold),
+            NSFontAttributeName: MonoFont(8.0, NSFontWeightBold),
             NSForegroundColorAttributeName: [NSColor colorWithCalibratedRed:0.35 green:0.18 blue:0.14 alpha:0.85]
         };
         [@"PEAK" drawAtPoint:NSMakePoint(CGRectGetMinX(pkRect) - 24.0, CGRectGetMinY(pkRect) - 1.5) withAttributes:pkAttrs];
@@ -757,7 +746,7 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
 
     NSString *modeTxt = isVuMode ? @"VU* | PPM" : @"VU | PPM*";
     NSDictionary *modeAttrs = @{
-        NSFontAttributeName: MonoFont(7.5, NSFontWeightBold),
+        NSFontAttributeName: MonoFont(8.0, NSFontWeightBold),
         NSForegroundColorAttributeName: [NSColor colorWithCalibratedRed:0.95 green:0.78 blue:0.30 alpha:1.0]
     };
     NSSize mSz = [modeTxt sizeWithAttributes:modeAttrs];
@@ -772,7 +761,7 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
 
     NSString *ioTxt = isInputMode ? @"IN* | OUT" : @"IN | OUT*";
     NSDictionary *ioAttrs = @{
-        NSFontAttributeName: MonoFont(7.4, NSFontWeightBold),
+        NSFontAttributeName: MonoFont(8.0, NSFontWeightBold),
         NSForegroundColorAttributeName: [NSColor colorWithCalibratedRed:0.35 green:0.92 blue:0.68 alpha:1.0]
     };
     NSSize ioSz = [ioTxt sizeWithAttributes:ioAttrs];
@@ -794,7 +783,7 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
 
         NSString *calTxt = calMinus18 ? @"-18* | -3 dB" : @"-18 | -3* dB";
         NSDictionary *calAttrs = @{
-            NSFontAttributeName: MonoFont(7.4, NSFontWeightBold),
+            NSFontAttributeName: MonoFont(8.0, NSFontWeightBold),
             NSForegroundColorAttributeName: [NSColor colorWithCalibratedRed:0.45 green:0.82 blue:0.98 alpha:1.0]
         };
         NSSize cSz = [calTxt sizeWithAttributes:calAttrs];
@@ -860,7 +849,7 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
         // Center dB Scale Markings between L and R bars
         const int dbMarks[] = {0, -6, -12, -18, -24, -36, -48};
         NSDictionary *dbAttrs = @{
-            NSFontAttributeName: MonoFont(7.5, NSFontWeightMedium),
+            NSFontAttributeName: MonoFont(8.0, NSFontWeightMedium),
             NSForegroundColorAttributeName: [NSColor colorWithCalibratedWhite:0.62 alpha:1.0]
         };
         for (size_t i = 0; i < sizeof(dbMarks) / sizeof(dbMarks[0]); ++i) {
@@ -1043,7 +1032,7 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
             CGContextStrokeRect(ctx, bRect);
 
             NSDictionary *btnAttrs = @{
-                NSFontAttributeName: MonoFont(7.5, active ? NSFontWeightBold : NSFontWeightRegular),
+                NSFontAttributeName: MonoFont(8.0, active ? NSFontWeightBold : NSFontWeightRegular),
                 NSForegroundColorAttributeName: active ? [NSColor whiteColor] : [NSColor colorWithCalibratedWhite:0.75 alpha:1.0]
             };
             NSString *name = profileNames[i];
@@ -1214,8 +1203,7 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
         CGRect card2 = CGRectMake(cx0, 44,  122, 156); // Bottom-Left: SAT DRIVE
         CGRect card3 = CGRectMake(cx1, 44,  122, 156); // Bottom-Right: OUTPUT TRIM
 
-        float inDb = (_inputGain - 0.5f) * 48.0f;
-        NSString *inStr = [NSString stringWithFormat:@"%+.1f dB", inDb];
+        NSString *inStr = GainText(_inputGain);
         DrawStudioConsoleKnob(ctx, card0, _inputGain, YES, 0.35, 0.78, 0.98, @"INPUT GAIN", inStr);
 
         NSString *mixStr = [NSString stringWithFormat:@"%.0f %%", _wetDryMix * 100.0f];
@@ -1227,8 +1215,8 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
 
         // Drive character [CLN | Tb | Tr] and anti-alias quality [ADAA | 2x | 4x] pills
         {
-            int drvChar = self.rust ? (int)std::lround(og_native_get_param(self.rust, 23) * 2.0f) : 0;
-            int drvQual = self.rust ? (int)std::lround(og_native_get_param(self.rust, 24) * 2.0f) : 0;
+            int drvChar = self.rust ? (int)std::lround(og_native_get_param(self.rust, 7) * 2.0f) : 0;
+            int drvQual = self.rust ? (int)std::lround(og_native_get_param(self.rust, 8) * 2.0f) : 0;
             NSArray *charNames = @[@"CLEAN", @"Tb TUBE", @"Tr XFMR"];
             NSArray *qualNames = @[@"ADAA", @"2x OS", @"4x OS"];
             CGRect charPill = CGRectMake(card2.origin.x + 8.0, card2.origin.y + 32.0, 50.0, 14.0);
@@ -1243,7 +1231,7 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
                 CGContextSetRGBStrokeColor(ctx, pills[i].cr, pills[i].cg, pills[i].cb, 0.8);
                 StrokeRoundedRect(ctx, pills[i].r, 3.0, 1.0);
                 NSDictionary *pa = @{
-                    NSFontAttributeName: MonoFont(7.6, NSFontWeightBold),
+                    NSFontAttributeName: MonoFont(8.0, NSFontWeightBold),
                     NSForegroundColorAttributeName: [NSColor colorWithCalibratedRed:pills[i].cr green:pills[i].cg blue:pills[i].cb alpha:1.0]
                 };
                 NSSize psz = [pills[i].t sizeWithAttributes:pa];
@@ -1251,8 +1239,7 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
             }
         }
 
-        float outDb = (_outputGain - 0.5f) * 48.0f;
-        NSString *outStr = [NSString stringWithFormat:@"%+.1f dB", outDb];
+        NSString *outStr = GainText(_outputGain);
         DrawStudioConsoleKnob(ctx, card3, _outputGain, YES, 0.95, 0.78, 0.28, @"OUTPUT TRIM", outStr);
     }
 
@@ -1285,10 +1272,11 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
         NSFontAttributeName: MonoFont(10, NSFontWeightRegular),
         NSForegroundColorAttributeName: [NSColor colorWithCalibratedWhite:0.55 alpha:0.8]
     };
-    NSString *footer = (bounds.size.width < 420.0)
+    double rate = self.rust ? og_native_sample_rate(self.rust) : 0.0;
+    NSString *footer = (bounds.size.width < 420.0 || rate <= 0.0)
         ? [NSString stringWithFormat:@"PDC: %u smp", _latencySamples]
         : [NSString stringWithFormat:@"PDC Latency: %u smp (%.2f ms) • GoodLookinDri Hardware UI Engine",
-           _latencySamples, (double)_latencySamples / 44.1];
+           _latencySamples, (double)_latencySamples * 1000.0 / rate];
     [footer drawAtPoint:NSMakePoint(24, 14) withAttributes:footerAttrs];
 }
 
@@ -1483,6 +1471,10 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
         CGRect r3 = CGRectMake(cx1, 44,  122, 156);
 
         if (CGRectContainsPoint(r0, cp)) {
+            if (InValueReadout(r0, cp)) {
+                [self typeGainForParameter:3];
+                return;
+            }
             if (event.clickCount >= 2) {
                 _inputGain = 0.5f;
                 if (self.rust) og_native_set_param(self.rust, 3, _inputGain);
@@ -1506,14 +1498,16 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
             CGRect charPill = CGRectMake(r2.origin.x + 8.0, r2.origin.y + 32.0, 50.0, 14.0);
             CGRect qualPill = CGRectMake(CGRectGetMaxX(r2) - 58.0, r2.origin.y + 32.0, 50.0, 14.0);
             if (CGRectContainsPoint(charPill, cp)) {
-                int c = ((int)std::lround(og_native_get_param(self.rust, 23) * 2.0f) + 1) % 3;
-                og_native_set_param(self.rust, 23, c / 2.0f);
+                int c = ((int)std::lround(og_native_get_param(self.rust, 7) * 2.0f) + 1) % 3;
+                og_native_set_param(self.rust, 7, c / 2.0f);
+                if (self.onParameterChanged) self.onParameterChanged(7, c / 2.0f);
                 [self setNeedsDisplay:YES];
                 return;
             }
             if (CGRectContainsPoint(qualPill, cp)) {
-                int q = ((int)std::lround(og_native_get_param(self.rust, 24) * 2.0f) + 1) % 3;
-                og_native_set_param(self.rust, 24, q / 2.0f);
+                int q = ((int)std::lround(og_native_get_param(self.rust, 8) * 2.0f) + 1) % 3;
+                og_native_set_param(self.rust, 8, q / 2.0f);
+                if (self.onParameterChanged) self.onParameterChanged(8, q / 2.0f);
                 [self setNeedsDisplay:YES];
                 return;
             }
@@ -1529,6 +1523,10 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
             _draggedKnob = 2; _dragStartPoint = p; _dragStartValue = _drive; return;
         }
         if (CGRectContainsPoint(r3, cp)) {
+            if (InValueReadout(r3, cp)) {
+                [self typeGainForParameter:6];
+                return;
+            }
             if (event.clickCount >= 2) {
                 _outputGain = 0.5f;
                 if (self.rust) og_native_set_param(self.rust, 6, _outputGain);
@@ -1591,6 +1589,9 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
     float newVal = std::max(0.0f, std::min(1.0f, _dragStartValue + delta));
 
     uint32_t paramId = 3 + (uint32_t)_draggedKnob;
+    if (_draggedKnob == 0 || _draggedKnob == 3) {
+        newVal = GainNormalized(std::round(GainDb(newVal)));
+    }
     if (_draggedKnob == 0) {
         _inputGain = newVal;
     } else if (_draggedKnob == 1) {
@@ -1613,6 +1614,27 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
 
 - (void)mouseUp:(NSEvent *)event {
     _draggedKnob = -1;
+}
+
+- (void)typeGainForParameter:(uint32_t)index {
+    float *gain = index == 3 ? &_inputGain : &_outputGain;
+    NSAlert *alert = [[NSAlert alloc] init];
+    alert.messageText = index == 3 ? @"Input Gain (dB)" : @"Output Trim (dB)";
+    alert.informativeText = @"-24 to +24. Decimals are allowed.";
+    [alert addButtonWithTitle:@"Set"];
+    [alert addButtonWithTitle:@"Cancel"];
+    NSTextField *field = [[NSTextField alloc] initWithFrame:NSMakeRect(0, 0, 120, 24)];
+    field.stringValue = [NSString stringWithFormat:@"%g", std::round(GainDb(*gain) * 100.0f) / 100.0f];
+    alert.accessoryView = field;
+    [alert.window setInitialFirstResponder:field];
+    if ([alert runModal] != NSAlertFirstButtonReturn) return;
+    NSScanner *scanner = [NSScanner scannerWithString:[field.stringValue stringByReplacingOccurrencesOfString:@"," withString:@"."]];
+    float db = 0.0f;
+    if (![scanner scanFloat:&db] || !std::isfinite(db)) return;
+    *gain = GainNormalized(db);
+    if (self.rust) og_native_set_param(self.rust, index, *gain);
+    if (self.onParameterChanged) self.onParameterChanged(index, *gain);
+    [self setNeedsDisplay:YES];
 }
 
 // Remembered "Connect to Address…" servers, newest first (shared by every insert and host).

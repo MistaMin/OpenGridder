@@ -4,30 +4,33 @@
 //! A missing server return is the local post-gain signal, so the console
 //! (input gain, drive, output gain, VU) is audible before a host connects.
 
-// shortcut: VuMeter is deprecated in SDK 1.0 (VuIec meets IEC 60268-17 but changes the ballistics); switch it as a QA item.
-#![allow(deprecated)]
+mod adaa;
 mod drive;
+mod insert;
+pub mod lanes;
 mod session;
 mod spsc;
 pub mod live;
 
-pub use session::{LoadedSlot, RemoteSession, BUILTIN_GAIN_ID};
+pub use insert::NetworkInsert;
+pub use session::{LoadedSlot, RemoteParam, RemoteSession, BUILTIN_GAIN_ID};
 
 use std::sync::{Arc, Condvar, Mutex};
 
 use openplugin::dri::{Color, DrawList, MeterStyle, draw_faceplate, draw_knob, draw_vu_meter};
-use openplugin::dsp::VuMeter;
+use openplugin::dsp::{Ppm, PpmType, VuIec};
 use openplugin::prelude::*;
 
 const PROFILES: &[&str] = &["Low 128", "Std 256", "High 512", "Studio 1024"];
 const CHARACTERS: &[&str] = &["Clean", "Tube", "Transformer"];
 const QUALITIES: &[&str] = &["ADAA", "2x", "4x"];
 
-const CONSOLE_PARAMS: usize = 9;
-pub const AUTOMATION_SLOTS: usize = 16;
+pub const CONSOLE_PARAMS: usize = 9;
+/// DAW automation slots for the parameters of the loaded remote plug-ins (see `lanes`).
+pub const AUTOMATION_SLOTS: usize = 4096;
 const STATE_VERSION: i32 = 7;
 
-static PARAMS: [ParamInfo; CONSOLE_PARAMS + AUTOMATION_SLOTS] = [
+const PARAMS: [ParamInfo; CONSOLE_PARAMS] = [
     ParamInfo::new("bypass", "Bypass", 0.0, 1.0, 0.0, Unit::Toggle),
     ParamInfo::new("selection", "Remote Plugin", 0.0, 128.0, 0.0, Unit::None),
     ParamInfo::new("latency_profile", "Latency Profile", 0.0, 3.0, 1.0, Unit::Choice).with_choices(PROFILES),
@@ -37,35 +40,45 @@ static PARAMS: [ParamInfo; CONSOLE_PARAMS + AUTOMATION_SLOTS] = [
     ParamInfo::new("output_gain", "Output Gain", -24.0, 24.0, 0.0, Unit::Db),
     ParamInfo::new("drive_character", "Drive Character", 0.0, 2.0, 0.0, Unit::Choice).with_choices(CHARACTERS),
     ParamInfo::new("drive_quality", "Drive Quality", 0.0, 2.0, 0.0, Unit::Choice).with_choices(QUALITIES),
-    ParamInfo::new("slot_0", "Slot 0", 0.0, 1.0, 0.0, Unit::None),
-    ParamInfo::new("slot_1", "Slot 1", 0.0, 1.0, 0.0, Unit::None),
-    ParamInfo::new("slot_2", "Slot 2", 0.0, 1.0, 0.0, Unit::None),
-    ParamInfo::new("slot_3", "Slot 3", 0.0, 1.0, 0.0, Unit::None),
-    ParamInfo::new("slot_4", "Slot 4", 0.0, 1.0, 0.0, Unit::None),
-    ParamInfo::new("slot_5", "Slot 5", 0.0, 1.0, 0.0, Unit::None),
-    ParamInfo::new("slot_6", "Slot 6", 0.0, 1.0, 0.0, Unit::None),
-    ParamInfo::new("slot_7", "Slot 7", 0.0, 1.0, 0.0, Unit::None),
-    ParamInfo::new("slot_8", "Slot 8", 0.0, 1.0, 0.0, Unit::None),
-    ParamInfo::new("slot_9", "Slot 9", 0.0, 1.0, 0.0, Unit::None),
-    ParamInfo::new("slot_10", "Slot 10", 0.0, 1.0, 0.0, Unit::None),
-    ParamInfo::new("slot_11", "Slot 11", 0.0, 1.0, 0.0, Unit::None),
-    ParamInfo::new("slot_12", "Slot 12", 0.0, 1.0, 0.0, Unit::None),
-    ParamInfo::new("slot_13", "Slot 13", 0.0, 1.0, 0.0, Unit::None),
-    ParamInfo::new("slot_14", "Slot 14", 0.0, 1.0, 0.0, Unit::None),
-    ParamInfo::new("slot_15", "Slot 15", 0.0, 1.0, 0.0, Unit::None),
 ];
 
-static INFO: PluginInfo = PluginInfo::new(
-    "com.opengrid.audiogridder",
-    "OpenGridder",
-    "OpenGrid",
-    "0.1.1-alpha",
-    Category::Utility,
-    &PARAMS,
-)
-.with_url("https://opengrid.studio")
-.with_email("contact@mistamin.com")
-.with_editor(true);
+/// The console parameters, then the automation slots.
+static ALL_PARAMS: std::sync::LazyLock<Vec<ParamInfo>> = std::sync::LazyLock::new(|| {
+    let leak = |text: String| -> &'static str { Box::leak(text.into_boxed_str()) };
+    let slot = |n: usize| ParamInfo::new(leak(format!("slot_{n}")), leak(format!("Slot {n}")), 0.0, 1.0, 0.0, Unit::None);
+    Vec::from(PARAMS).into_iter().chain((0..AUTOMATION_SLOTS).map(slot)).collect()
+});
+
+static INFO: std::sync::LazyLock<PluginInfo> = std::sync::LazyLock::new(|| plugin_info(&ALL_PARAMS));
+
+/// The same parameters in the same order, with the automation slots in use named after what
+/// they drive. shortcut: each rename leaks one table (hosts keep `&'static` names); it happens
+/// only when the remote chain changes.
+fn named_info(table: &[Option<lanes::Lane>]) -> &'static PluginInfo {
+    let params: Vec<ParamInfo> = ALL_PARAMS
+        .iter()
+        .enumerate()
+        .map(|(index, param)| {
+            let lane = index.checked_sub(CONSOLE_PARAMS).and_then(|slot| table.get(slot)?.as_ref());
+            match lane {
+                Some(lane) => {
+                    let name = Box::leak(lane.name.clone().into_boxed_str());
+                    ParamInfo::new(param.id, name, 0.0, 1.0, 0.0, Unit::None)
+                }
+                None => ParamInfo::new(param.id, param.name, param.min, param.max, param.default, param.unit)
+                    .with_choices(param.choices),
+            }
+        })
+        .collect();
+    Box::leak(Box::new(plugin_info(Box::leak(params.into_boxed_slice()))))
+}
+
+fn plugin_info(params: &'static [ParamInfo]) -> PluginInfo {
+    PluginInfo::new("com.opengrid.audiogridder", "OpenGridder", "OpenGrid", "0.1.1-alpha", Category::Utility, params)
+        .with_url("https://opengrid.studio")
+        .with_email("contact@mistamin.com")
+        .with_editor(true)
+}
 
 pub fn profile_samples(profile: i32) -> usize {
     match profile {
@@ -103,17 +116,42 @@ pub struct ChainPlugin {
     pub latency: i32,
     pub sidechain_disabled: bool,
     pub oversampling: i32,
+    /// Its block of automation slots.
+    pub lane: Option<lanes::Block>,
     pub params: Vec<(String, f32)>,
 }
 
-/// One hosted parameter write produced by an assigned automation slot.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct SlotWrite {
-    pub slot: usize,
-    pub plugin: i32,
-    pub channel: i32,
-    pub param: i32,
-    pub value: f32,
+impl From<&LoadedSlot> for ChainPlugin {
+    fn from(slot: &LoadedSlot) -> Self {
+        Self {
+            id: slot.id.clone(),
+            settings: slot.settings.clone(),
+            bypassed: slot.bypassed,
+            layout: slot.layout.clone(),
+            mono_channels: slot.mono,
+            latency: 0,
+            sidechain_disabled: false,
+            oversampling: slot.oversampling as i32,
+            lane: slot.lane,
+            params: Vec::new(),
+        }
+    }
+}
+
+impl From<&ChainPlugin> for LoadedSlot {
+    fn from(plugin: &ChainPlugin) -> Self {
+        Self {
+            name: plugin.id.clone(),
+            id: plugin.id.clone(),
+            settings: plugin.settings.clone(),
+            layout: plugin.layout.clone(),
+            mono: plugin.mono_channels,
+            bypassed: plugin.bypassed,
+            oversampling: plugin.oversampling.max(1) as u32,
+            lane: plugin.lane,
+            ..Default::default()
+        }
+    }
 }
 
 /// One 3-byte MIDI event queued for the next audio block.
@@ -140,18 +178,15 @@ fn slot_index(id: &str) -> Option<usize> {
     (index < AUTOMATION_SLOTS).then_some(index)
 }
 
-#[derive(Clone, Copy)]
-struct AutomationSlot {
-    plugin: i32,
-    channel: i32,
-    param: i32,
-    value: f32,
-    dirty: bool,
+/// Automation slot values, and which of them the host changed since they were last sent.
+struct Slots {
+    value: Box<[f32]>,
+    dirty: Box<[u64]>,
 }
 
-impl AutomationSlot {
-    const fn clear() -> Self {
-        Self { plugin: -1, channel: 0, param: 0, value: 0.0, dirty: false }
+impl Slots {
+    fn new() -> Self {
+        Self { value: vec![0.0; AUTOMATION_SLOTS].into(), dirty: vec![0; AUTOMATION_SLOTS.div_ceil(64)].into() }
     }
 }
 
@@ -181,6 +216,12 @@ impl WetHandle {
 }
 
 const WET_RING: usize = 8193;
+
+/// What may enter delay and filter state, or leave the plug-in: NaN, infinity and
+/// subnormals become silence, and the level stays far inside `f32`.
+fn clean(sample: f32) -> f32 {
+    if sample.is_finite() && sample.abs() >= 1.0e-30 { sample.clamp(-1.0e6, 1.0e6) } else { 0.0 }
+}
 
 struct Delay {
     buffer: Vec<f32>,
@@ -226,8 +267,11 @@ pub struct AudioGridder {
     sm_mix: f32,
     dry: [Delay; 2],
     wet: [Delay; 2],
-    input_vu: [VuMeter; 2],
-    output_vu: [VuMeter; 2],
+    input_vu: [VuIec; 2],
+    output_vu: [VuIec; 2],
+    input_ppm: [Ppm; 2],
+    output_ppm: [Ppm; 2],
+    ppm_on: bool,
     drive_stage: drive::DriveStage,
     drive_env: Vec<f32>,
     in_env: Vec<f32>,
@@ -260,7 +304,7 @@ pub struct AudioGridder {
     underruns: u32,
     wait_timeouts: u8,
     pending: Arc<WetSlot>,
-    slots: [AutomationSlot; AUTOMATION_SLOTS],
+    slots: Slots,
     settings_a: Vec<u8>,
     settings_b: Vec<u8>,
     active_is_b: bool,
@@ -300,8 +344,11 @@ impl AudioGridder {
             sm_mix: 1.0,
             dry: [Delay::new(), Delay::new()],
             wet: [Delay::new(), Delay::new()],
-            input_vu: [VuMeter::new(), VuMeter::new()],
-            output_vu: [VuMeter::new(), VuMeter::new()],
+            input_vu: [VuIec::new(48_000.0), VuIec::new(48_000.0)],
+            output_vu: [VuIec::new(48_000.0), VuIec::new(48_000.0)],
+            input_ppm: [Ppm::new(48_000.0, PpmType::Ebu), Ppm::new(48_000.0, PpmType::Ebu)],
+            output_ppm: [Ppm::new(48_000.0, PpmType::Ebu), Ppm::new(48_000.0, PpmType::Ebu)],
+            ppm_on: false,
             drive_stage: drive::DriveStage::new(),
             drive_env: vec![0.0; 512],
             in_env: vec![0.0; 512],
@@ -332,7 +379,7 @@ impl AudioGridder {
             underruns: 0,
             wait_timeouts: 0,
             pending: Arc::new(WetSlot::new()),
-            slots: [AutomationSlot::clear(); AUTOMATION_SLOTS],
+            slots: Slots::new(),
             settings_a: Vec::new(),
             settings_b: Vec::new(),
             active_is_b: false,
@@ -350,11 +397,33 @@ impl AudioGridder {
     }
 
     pub fn output_vu_db(&self, channel: usize) -> f32 {
-        self.output_vu.get(channel).map(VuMeter::level_db).unwrap_or(-100.0)
+        self.output_vu.get(channel).map(VuIec::level_db).unwrap_or(-100.0)
     }
 
     pub fn input_vu_db(&self, channel: usize) -> f32 {
-        self.input_vu.get(channel).map(VuMeter::level_db).unwrap_or(-100.0)
+        self.input_vu.get(channel).map(VuIec::level_db).unwrap_or(-100.0)
+    }
+
+    /// The PPMs oversample and cost more than the audio path, so they run only while read.
+    pub fn set_ppm(&mut self, on: bool) {
+        if on && !self.ppm_on {
+            for meter in self.input_ppm.iter_mut().chain(self.output_ppm.iter_mut()) {
+                meter.reset();
+            }
+        }
+        self.ppm_on = on;
+    }
+
+    /// Linear meter reading for the editor, scaled so that a steady sine reads its peak:
+    /// IEC VU needle, or EBU PPM when `ppm`.
+    pub fn meter_level(&self, ppm: bool, output: bool, channel: usize) -> f32 {
+        if ppm {
+            let meters = if output { &self.output_ppm } else { &self.input_ppm };
+            return meters.get(channel).map_or(0.0, Ppm::level);
+        }
+        let db = if output { self.output_vu_db(channel) } else { self.input_vu_db(channel) };
+        // VuIec reads a sine's RMS, 3.01 dB under its peak.
+        if db <= -100.0 { 0.0 } else { 10.0f32.powf((db + 3.0103) / 20.0) }
     }
 
     /// Remember `host:port` and make it the active server. A missing or unparsable port uses 55056.
@@ -447,7 +516,8 @@ impl AudioGridder {
     /// The live transport reuses full-capacity buffers; only these frames belong to the block.
     pub fn push_tagged_wet_frames(&mut self, start: u64, block: &[Vec<f32>], frames: usize) {
         let quality = self.values[8].round() as i32;
-        let align = self.latency().saturating_sub(drive::quality_latency(quality)) as u64;
+        // The returned audio is already late by the chain latency, so only the rest is added.
+        let align = self.latency().saturating_sub(self.chain_latency).saturating_sub(drive::quality_latency(quality)) as u64;
         let frames = frames.min(block.iter().map(Vec::len).min().unwrap_or(0));
         let channels = block.len().min(self.wet_ring.len());
         let size = self.wet_tag.len() as u64;
@@ -461,9 +531,9 @@ impl AudioGridder {
             }
             let index = (target % size) as usize;
             self.wet_tag[index] = target;
-            for ch in 0..channels {
-                if n < block[ch].len() {
-                    self.wet_ring[ch][index] = block[ch][n];
+            for (ring, channel) in self.wet_ring.iter_mut().zip(block).take(channels) {
+                if let Some(&sample) = channel.get(n) {
+                    ring[index] = sample;
                 }
             }
         }
@@ -589,22 +659,6 @@ impl AudioGridder {
         self.active_latency
     }
 
-    /// Bind automation slot `slot` to a hosted parameter. A negative plugin clears it.
-    pub fn assign_slot(&mut self, slot: usize, plugin: i32, channel: i32, param: i32) -> bool {
-        let Some(state) = self.slots.get_mut(slot) else {
-            return false;
-        };
-        if plugin < 0 {
-            *state = AutomationSlot::clear();
-            return true;
-        }
-        state.plugin = plugin;
-        state.channel = channel;
-        state.param = param;
-        state.dirty = false;
-        true
-    }
-
     /// Snapshot the console onto side A. `toggle_ab` restores it.
     pub fn store_settings_a(&mut self) {
         self.settings_a = self.save_state().unwrap_or_default();
@@ -631,23 +685,27 @@ impl AudioGridder {
         next.is_empty() || self.load_state(&next)
     }
 
-    /// Hosted writes queued by an assigned slot since the last take.
-    pub fn take_slot_writes(&mut self) -> Vec<SlotWrite> {
-        let mut writes = Vec::new();
-        for (slot, state) in self.slots.iter_mut().enumerate() {
-            if state.plugin < 0 || !state.dirty {
-                continue;
+    /// Move the host's automation changes into `out` and return how many. What does not fit
+    /// waits for the next call. Realtime safe.
+    pub fn drain_slot_writes(&mut self, out: &mut [(u16, f32)]) -> usize {
+        let mut count = 0;
+        for (word, bits) in self.slots.dirty.iter_mut().enumerate() {
+            while *bits != 0 && count < out.len() {
+                let slot = word * 64 + bits.trailing_zeros() as usize;
+                *bits &= *bits - 1;
+                out[count] = (slot as u16, self.slots.value[slot]);
+                count += 1;
             }
-            state.dirty = false;
-            writes.push(SlotWrite {
-                slot,
-                plugin: state.plugin,
-                channel: state.channel,
-                param: state.param,
-                value: state.value,
-            });
         }
-        writes
+        count
+    }
+
+    /// The server reports a slot's value: remember it without sending it back.
+    pub fn note_slot_value(&mut self, slot: usize, value: f32) {
+        if let Some(stored) = self.slots.value.get_mut(slot) {
+            *stored = value;
+            self.slots.dirty[slot / 64] &= !(1 << (slot % 64));
+        }
     }
 
     /// MIDI bound to the audio block most recently processed. The queue is cleared
@@ -803,9 +861,9 @@ impl AudioGridder {
             self.mix_env[index] = self.sm_mix;
         }
 
-        for ch in 0..channels {
-            for i in 0..frames {
-                let input = io[ch][i];
+        for (ch, channel_io) in io.iter_mut().enumerate().take(channels) {
+            for (i, &raw) in channel_io[..frames].iter().enumerate() {
+                let input = clean(raw);
                 let gained = input * self.in_env[i];
                 self.gained_in[i] = gained;
                 self.outbound[ch][i] = gained;
@@ -816,8 +874,10 @@ impl AudioGridder {
                 }
                 let position = self.clock.saturating_add(i as u64);
                 let tagged = self.tagged_sample(ch, position);
+                // The server's samples are untrusted too: clean them like the host's.
+                let tagged = tagged.map(clean);
                 let returned = tagged.unwrap_or_else(|| {
-                    remote.and_then(|block| block.get(ch)).and_then(|channel| channel.get(i).copied()).unwrap_or(gained)
+                    remote.and_then(|block| block.get(ch)).and_then(|channel| channel.get(i).copied()).map_or(gained, clean)
                 });
                 let dry = self.dry[ch].read(gained, align);
                 let feed = if tagged.is_some() { gained } else { returned };
@@ -826,17 +886,27 @@ impl AudioGridder {
                 let mix = self.mix_env[i].clamp(0.0, 1.0);
                 self.scratch_in[i] = wet * mix + dry * (1.0 - mix);
             }
-            self.input_vu[ch].process_samples(&self.gained_in[..frames]);
+            self.input_vu[ch].process(&self.gained_in[..frames]);
+            if self.ppm_on {
+                self.input_ppm[ch].process(&self.gained_in[..frames]);
+            }
             self.apply_drive(ch, frames, bypass, quality, character);
-            for i in 0..frames {
+            for (i, out) in channel_io[..frames].iter_mut().enumerate() {
                 let sample = if bypass { self.scratch_out[i] } else { self.scratch_out[i] * self.out_env[i] };
-                io[ch][i] = sample;
+                let sample = clean(sample);
+                *out = sample;
                 self.scratch_in[i] = sample;
             }
-            self.output_vu[ch].process_samples(&self.scratch_in[..frames]);
+            self.output_vu[ch].process(&self.scratch_in[..frames]);
+            if self.ppm_on {
+                self.output_ppm[ch].process(&self.scratch_in[..frames]);
+            }
         }
         if channels == 1 {
-            self.input_vu[1].process_samples(&self.gained_in[..frames]);
+            self.input_vu[1].process(&self.gained_in[..frames]);
+            if self.ppm_on {
+                self.input_ppm[1].process(&self.gained_in[..frames]);
+            }
         }
         self.clock = self.clock.saturating_add(frames as u64);
     }
@@ -956,10 +1026,11 @@ impl Plugin for AudioGridder {
         for delay in self.dry.iter_mut().chain(self.wet.iter_mut()) {
             delay.clear();
         }
-        for meter in self.input_vu.iter_mut().chain(self.output_vu.iter_mut()) {
-            meter.set_sample_rate(self.sample_rate);
-            meter.reset();
-        }
+        // VuIec fixes its needle filter at construction, so a new rate means new meters.
+        self.input_vu = [VuIec::new(self.sample_rate), VuIec::new(self.sample_rate)];
+        self.output_vu = [VuIec::new(self.sample_rate), VuIec::new(self.sample_rate)];
+        let ppm = || Ppm::new(self.sample_rate, PpmType::Ebu);
+        (self.input_ppm, self.output_ppm) = ([ppm(), ppm()], [ppm(), ppm()]);
         self.drive_stage.set_sample_rate(self.sample_rate);
         self.drive_stage.reset();
         self.clock = 0;
@@ -977,17 +1048,19 @@ impl Plugin for AudioGridder {
         for meter in self.input_vu.iter_mut().chain(self.output_vu.iter_mut()) {
             meter.reset();
         }
+        for meter in self.input_ppm.iter_mut().chain(self.output_ppm.iter_mut()) {
+            meter.reset();
+        }
         self.drive_stage.reset();
     }
 
     fn set_param(&mut self, id: &str, value: f32) -> bool {
         if let Some(slot) = slot_index(id) {
-            let state = &mut self.slots[slot];
-            if state.plugin < 0 || !value.is_finite() {
-                return true;
+            // Only a change is automation: hosts also repeat every value they hold.
+            if value.is_finite() && self.slots.value[slot] != value.clamp(0.0, 1.0) {
+                self.slots.value[slot] = value.clamp(0.0, 1.0);
+                self.slots.dirty[slot / 64] |= 1 << (slot % 64);
             }
-            state.value = value.clamp(0.0, 1.0);
-            state.dirty = true;
             return true;
         }
         let Some(index) = param_index(id) else {
@@ -1009,8 +1082,7 @@ impl Plugin for AudioGridder {
 
     fn param(&self, id: &str) -> Option<f32> {
         if let Some(slot) = slot_index(id) {
-            let state = &self.slots[slot];
-            return Some(if state.plugin < 0 { 0.0 } else { state.value });
+            return Some(self.slots.value[slot]);
         }
         param_index(id).map(|index| self.values[index])
     }
@@ -1122,6 +1194,8 @@ fn chain_to_json(plugin: &ChainPlugin) -> serde_json::Value {
         "",
         plugin.sidechain_disabled,
         plugin.oversampling,
+        plugin.lane.map(|block| block.0),
+        plugin.lane.map(|block| block.1),
     ])
 }
 
@@ -1142,7 +1216,10 @@ fn chain_from_json(item: &serde_json::Value, version: i64) -> Option<ChainPlugin
     let latency = if version >= 4 { row.get(8).and_then(|value| value.as_i64()).unwrap_or(0) as i32 } else { 0 };
     let sidechain_disabled = if version >= 6 { row.get(10).and_then(|value| value.as_bool()).unwrap_or(false) } else { false };
     let oversampling = if version >= 7 { row.get(11).and_then(|value| value.as_i64()).unwrap_or(1) as i32 } else { 1 };
-    Some(ChainPlugin { id, settings, bypassed, layout, mono_channels, latency, sidechain_disabled, oversampling, params: Vec::new() })
+    // Rows written before automation slots stop at 12 fields.
+    let word = |at: usize| row.get(at).and_then(|value| value.as_u64()).and_then(|value| u32::try_from(value).ok());
+    let lane = word(12).zip(word(13));
+    Some(ChainPlugin { id, settings, bypassed, layout, mono_channels, latency, sidechain_disabled, oversampling, lane, params: Vec::new() })
 }
 
 fn console_json_value(key: &str, raw: &serde_json::Value) -> Option<f32> {
@@ -1459,6 +1536,7 @@ mod tests {
             latency: 54,
             sidechain_disabled: true,
             oversampling: 4,
+            lane: None,
             params: Vec::new(),
         });
         let bytes = plugin.save_state().unwrap();
@@ -1599,6 +1677,7 @@ mod tests {
 
     fn chain_with(id: &str, params: Vec<(String, f32)>) -> ChainPlugin {
         ChainPlugin {
+            lane: None,
             id: id.into(),
             settings: String::new(),
             bypassed: false,
@@ -1820,6 +1899,7 @@ mod tests {
             latency: 0,
             sidechain_disabled: false,
             oversampling: 4,
+            lane: None,
             params: Vec::new(),
         });
         let mut list = DrawList::new();
@@ -2031,24 +2111,44 @@ mod tests {
     }
 
     #[test]
-    fn unassigned_automation_slots_stay_zero() {
+    fn server_audio_that_carries_the_chain_latency_lands_at_the_reported_latency() {
         let mut plugin = AudioGridder::new();
-        let slots: Vec<_> = plugin.info().params.iter().filter(|param| param.id.starts_with("slot_")).map(|param| param.id).collect();
-        eprintln!("automation slots {}", slots.len());
-        assert_eq!(slots.len(), 16);
-        assert_eq!(plugin.param("slot_0"), Some(0.0));
-        assert_eq!(plugin.param("slot_15"), Some(0.0));
-        assert!(plugin.set_param("slot_0", 0.75));
-        assert_eq!(plugin.param("slot_0"), Some(0.0), "unassigned slot stored a write");
-        assert!(plugin.assign_slot(0, 1, 2, 3));
-        assert!(plugin.set_param("slot_0", 0.625));
-        assert_eq!(plugin.param("slot_0"), Some(0.625));
-        let writes = plugin.take_slot_writes();
-        assert_eq!(writes.len(), 1);
-        assert_eq!(writes[0].plugin, 1);
-        assert_eq!(writes[0].channel, 2);
-        assert_eq!(writes[0].param, 3);
-        assert!((writes[0].value - 0.625).abs() < 1.0e-6);
+        plugin.set_param("latency_profile", 0.0);
+        plugin.prepare(48_000.0, 512, 1);
+        plugin.note_remote_latency(100);
+        assert_eq!(plugin.latency(), 128 + 100);
+        // An impulse goes out; the server's reply holds it 100 samples late.
+        let mut output = render(&mut plugin, &[0.0; 64]);
+        let mut reply = vec![vec![0.0f32; 256]];
+        reply[0][100] = 0.5;
+        plugin.push_tagged_wet_frames(0, &reply, 256);
+        output.extend(render(&mut plugin, &[0.0; 256]));
+        let peak = (0..output.len()).max_by(|&a, &b| output[a].abs().total_cmp(&output[b].abs())).unwrap();
+        assert!(output[peak].abs() > 0.1 && peak.abs_diff(228) <= 1, "wet impulse at {peak}, reported 228");
+    }
+
+    #[test]
+    fn only_host_changes_to_automation_slots_are_sent() {
+        let mut plugin = AudioGridder::new();
+        let slots = plugin.info().params.iter().filter(|param| param.id.starts_with("slot_")).count();
+        assert_eq!(slots, AUTOMATION_SLOTS);
+        let mut out = [(0u16, 0.0f32); 4];
+        // A host repeating the defaults is not automation.
+        assert!(plugin.set_param("slot_0", 0.0));
+        assert_eq!(plugin.drain_slot_writes(&mut out), 0);
+        for slot in [0, 63, 64, 700, 4095] {
+            assert!(plugin.set_param(&format!("slot_{slot}"), 0.625));
+        }
+        assert_eq!(plugin.drain_slot_writes(&mut out), 4);
+        assert_eq!(out.map(|w| w.0), [0, 63, 64, 700]);
+        assert_eq!(plugin.drain_slot_writes(&mut out), 1);
+        assert_eq!(out[0], (4095, 0.625));
+        // A value reported by the server is stored and not echoed.
+        plugin.note_slot_value(7, 0.5);
+        assert!(plugin.set_param("slot_7", 0.5));
+        assert_eq!(plugin.param("slot_7"), Some(0.5));
+        assert_eq!(plugin.drain_slot_writes(&mut out), 0);
+        assert!(!plugin.set_param("slot_4096", 1.0));
     }
 
     #[test]

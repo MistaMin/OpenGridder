@@ -5,17 +5,15 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 og_root="$(cd "$script_dir/.." && pwd)"
 source "$script_dir/build-info.sh"
 
-echo "=== 1. Building og-formats dylib & server ==="
+echo "=== 1. Building the universal server and plug-in library ==="
 cd "$og_root"
-cargo build --release -p og-formats -p og-server -p og-tray
-
 "$og_root/scripts/build-server-app-macos.sh"
 
 STAGE="$og_root/build/release/OpenGridder_artefacts/Release"
 rm -rf "$STAGE"
 mkdir -p "$STAGE/VST3" "$STAGE/AU" "$STAGE/CLAP" "$STAGE/LV2" "$STAGE/AAX" "$STAGE/Standalone"
 
-DYLIB="$og_root/target/release/libog_formats.dylib"
+DYLIB="$og_root/target/universal/libog_formats.dylib"
 
 echo "=== 2. Assembling Plugin Formats ==="
 
@@ -32,12 +30,15 @@ cp "$DYLIB" "$STAGE/AU/OpenGridder.component/Contents/MacOS/OpenGridder"
 ln -sf "OpenGridder" "$STAGE/AU/OpenGridder.component/Contents/MacOS/AudioGridder"
 
 # CLAP
-cp "$DYLIB" "$STAGE/CLAP/OpenGridder.clap"
+cp -R "$og_root/crates/og-formats/bundle/AudioGridder.clap" "$STAGE/CLAP/OpenGridder.clap"
+mkdir -p "$STAGE/CLAP/OpenGridder.clap/Contents/MacOS"
+cp "$DYLIB" "$STAGE/CLAP/OpenGridder.clap/Contents/MacOS/OpenGridder"
 
 # LV2
-cp -R "$og_root/crates/og-formats/bundle/AudioGridder.lv2" "$STAGE/LV2/OpenGridder.lv2"
+# The Turtle files come from the plug-in itself, so ports always match the binary.
+mkdir -p "$STAGE/LV2/OpenGridder.lv2"
+cargo run --release --locked -p og-insert --bin og-lv2-ttl -- "$STAGE/LV2/OpenGridder.lv2" OpenGridder
 cp "$DYLIB" "$STAGE/LV2/OpenGridder.lv2/OpenGridder.dylib"
-ln -sf "OpenGridder.dylib" "$STAGE/LV2/OpenGridder.lv2/AudioGridder.dylib"
 
 # AAX
 cp -R "$og_root/crates/og-formats/bundle/AudioGridder.aaxplugin" "$STAGE/AAX/OpenGridder.aaxplugin"
@@ -83,10 +84,10 @@ cat << PLIST > "$STAGE/AAX/OpenGridder.aaxplugin/Contents/Info.plist"
 </plist>
 PLIST
 
-# AU and VST3 bundles are copied from templates; stamp the same build identity the
+# AU, VST3 and CLAP bundles are copied from templates; stamp the same build identity the
 # server, AAX and legacy bundles carry so every format reports one release number.
 OG_LABEL="$OG_VERSION build $OG_BUILD_NUMBER $OG_GIT_COMMIT $OG_BUILD_DATE"
-for plist in     "$STAGE/AU/OpenGridder.component/Contents/Info.plist"     "$STAGE/VST3/OpenGridder.vst3/Contents/Info.plist"; do
+for plist in     "$STAGE/AU/OpenGridder.component/Contents/Info.plist"     "$STAGE/VST3/OpenGridder.vst3/Contents/Info.plist" "$STAGE/CLAP/OpenGridder.clap/Contents/Info.plist"; do
   plutil -remove OGBuild "$plist" 2>/dev/null || true
   plutil -insert OGBuild -string "$OG_LABEL" "$plist"
   plutil -remove OGBuildNumber "$plist" 2>/dev/null || true
@@ -99,7 +100,6 @@ done
 
 # Standalone Server App
 cp -R "$og_root/build/OpenGridder Server.app" "$STAGE/Standalone/OpenGridder Server.app"
-cp "$og_root/target/release/og-tray" "$STAGE/Standalone/OpenGridderTray"
 
 echo "=== 3. PACE Eden AAX Signing via physical iLok ==="
 if /Users/marcosdeida/.gemini/config/skills/Make-Plugin-Release/scripts/sign_aax.sh \
@@ -113,10 +113,6 @@ echo "=== 4. Apple Developer ID Signing ==="
 IDENTITY="Developer ID Application: Marcos Deida (ZQYU67JUBH)"
 ENTITLEMENTS="$og_root/package/OpenGridderServer.entitlements"
 
-codesign --force --timestamp --options runtime --sign "$IDENTITY" "$STAGE/Standalone/OpenGridderTray"
-for lib in "$STAGE/Standalone/OpenGridder Server.app/Contents/Frameworks/"*.dylib; do
-    [ -e "$lib" ] && codesign --force --timestamp --options runtime --sign "$IDENTITY" "$lib"
-done
 codesign --force --timestamp --options runtime --entitlements "$ENTITLEMENTS" --sign "$IDENTITY" "$STAGE/Standalone/OpenGridder Server.app/Contents/MacOS/OpenGridderServer-bin"
 codesign --force --timestamp --options runtime --entitlements "$ENTITLEMENTS" --sign "$IDENTITY" "$STAGE/Standalone/OpenGridder Server.app/Contents/MacOS/OpenGridderServer"
 codesign --force --timestamp --options runtime --entitlements "$ENTITLEMENTS" --sign "$IDENTITY" "$STAGE/Standalone/OpenGridder Server.app"

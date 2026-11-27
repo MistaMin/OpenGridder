@@ -42,7 +42,7 @@ jobs:
       # keychain. CI only compiles and uploads the outputs; run the bundle and
       # packaging scripts on the release machine when signing material is ready.
       - name: Build release outputs
-        run: cargo build --release --locked -p og-server -p og-formats -p og-tray
+        run: cargo build --release --locked -p og-server -p og-formats
 
       - name: Record build identity
         run: |
@@ -64,7 +64,6 @@ jobs:
           retention-days: 14
           path: |
             target/release/og-server
-            target/release/og-tray
             target/release/libog_formats.dylib
             dist/BUILD-INFO.txt
             COPYING

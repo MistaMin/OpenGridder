@@ -1,6 +1,6 @@
 //! Use OpenPluginSDK's CLAP bridge, including parameter automation, MIDI,
 //! audio ports, latency, and state. Keep one ABI implementation in the SDK.
-openplugin::targets::export_clap!(og_plugin::AudioGridder);
+openplugin::targets::export_clap!(og_plugin::NetworkInsert);
 
 #[cfg(test)]
 mod tests {
@@ -18,7 +18,7 @@ mod tests {
             let plugin=(*factory).create_plugin.unwrap()(factory,ptr::null(),(*desc).id);
             assert!(!plugin.is_null());assert!((*plugin).init.unwrap()(plugin));
             let params=(*plugin).get_extension.unwrap()(plugin,c"clap.params".as_ptr()) as *const clap_plugin_params;
-            assert!(!params.is_null());assert_eq!((*params).count.unwrap()(plugin),25);
+            assert!(!params.is_null());assert_eq!((*params).count.unwrap()(plugin) as usize,og_plugin::CONSOLE_PARAMS+og_plugin::AUTOMATION_SLOTS);
             let mut info=std::mem::zeroed::<clap_param_info>();
             assert!((*params).get_info.unwrap()(plugin,3,&mut info));
             assert_eq!((info.min_value,info.max_value,info.default_value),(-24.0,24.0,0.0));

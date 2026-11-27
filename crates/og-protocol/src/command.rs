@@ -63,64 +63,6 @@ pub const REQ_FLAG_LOCAL_MODE: u8 = 2;
 pub const REQ_FLAG_STATE_ACK: u8 = 4;
 pub const RESP_FLAG_STATE_ACK: u32 = 1 << 8;
 
-/// AudioGridder JsonMessage payload wrapper (used by PluginTrayMessage and SandboxMessage)
-#[derive(Clone, Debug, PartialEq)]
-pub struct JsonMessage {
-    pub msg_type: u16,
-    pub uuid: String,
-    pub data: serde_json::Value,
-}
-
-impl JsonMessage {
-    pub fn new(msg_type: u16, uuid: impl Into<String>, data: serde_json::Value) -> Self {
-        Self {
-            msg_type,
-            uuid: uuid.into(),
-            data,
-        }
-    }
-
-    pub fn to_bytes(&self) -> Vec<u8> {
-        let val = serde_json::json!({
-            "type": self.msg_type,
-            "uuid": self.uuid,
-            "data": self.data,
-        });
-        serde_json::to_vec(&val).unwrap_or_default()
-    }
-
-    pub fn from_bytes(bytes: &[u8]) -> Option<Self> {
-        let val: serde_json::Value = serde_json::from_slice(bytes).ok()?;
-        let obj = val.as_object()?;
-        let msg_type = obj.get("type")?.as_u64()? as u16;
-        let uuid = obj.get("uuid")?.as_str()?.to_string();
-        let data = obj.get("data")?.clone();
-        Some(Self {
-            msg_type,
-            uuid,
-            data,
-        })
-    }
-}
-
-pub mod plugin_tray {
-    pub const STATUS: u16 = 0;
-    pub const CHANGE_SERVER: u16 = 1;
-    pub const RELOAD: u16 = 2;
-    pub const GET_RECENTS: u16 = 3;
-    pub const UPDATE_RECENTS: u16 = 4;
-    pub const SHOW_MONITOR: u16 = 5;
-    pub const STOP: u16 = 6;
-}
-
-pub mod sandbox_msg {
-    pub const CONFIG: u16 = 0;
-    pub const SANDBOX_PORT: u16 = 1;
-    pub const SHOW_EDITOR: u16 = 2;
-    pub const HIDE_EDITOR: u16 = 3;
-    pub const METRICS: u16 = 4;
-}
-
 pub fn encode(message_type: i32, body: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(CMD_HEADER + body.len());
     out.extend_from_slice(&message_type.to_le_bytes());
@@ -211,14 +153,20 @@ pub fn msgpack_payload(value: &Value) -> Vec<u8> {
 
 /// Decode one msgpack value written by `msgpack_payload`'s inner bytes.
 pub fn decode_msgpack(bytes: &[u8]) -> Option<Value> {
-    let (value, used) = read_msgpack(bytes)?;
+    let (value, used) = read_msgpack(bytes, 0)?;
     if used != bytes.len() {
         return None;
     }
     Some(value)
 }
 
-fn read_msgpack(bytes: &[u8]) -> Option<(Value, usize)> {
+/// Deepest nesting accepted; the server's lists use three levels.
+const MAX_DEPTH: usize = 32;
+
+fn read_msgpack(bytes: &[u8], depth: usize) -> Option<(Value, usize)> {
+    if depth > MAX_DEPTH {
+        return None;
+    }
     let tag = *bytes.first()?;
     match tag {
         0xc0 => Some((Value::Null, 1)),
@@ -276,23 +224,23 @@ fn read_msgpack(bytes: &[u8]) -> Option<(Value, usize)> {
             let len = u32::from_be_bytes(bytes.get(1..5)?.try_into().ok()?) as usize;
             read_msgpack_str(bytes, 5, len)
         }
-        0x90..=0x9f => read_msgpack_array(bytes, 1, (tag & 0x0f) as usize),
+        0x90..=0x9f => read_msgpack_array(bytes, 1, (tag & 0x0f) as usize, depth),
         0xdc => {
             let len = u16::from_be_bytes(bytes.get(1..3)?.try_into().ok()?) as usize;
-            read_msgpack_array(bytes, 3, len)
+            read_msgpack_array(bytes, 3, len, depth)
         }
         0xdd => {
             let len = u32::from_be_bytes(bytes.get(1..5)?.try_into().ok()?) as usize;
-            read_msgpack_array(bytes, 5, len)
+            read_msgpack_array(bytes, 5, len, depth)
         }
-        0x80..=0x8f => read_msgpack_map(bytes, 1, (tag & 0x0f) as usize),
+        0x80..=0x8f => read_msgpack_map(bytes, 1, (tag & 0x0f) as usize, depth),
         0xde => {
             let len = u16::from_be_bytes(bytes.get(1..3)?.try_into().ok()?) as usize;
-            read_msgpack_map(bytes, 3, len)
+            read_msgpack_map(bytes, 3, len, depth)
         }
         0xdf => {
             let len = u32::from_be_bytes(bytes.get(1..5)?.try_into().ok()?) as usize;
-            read_msgpack_map(bytes, 5, len)
+            read_msgpack_map(bytes, 5, len, depth)
         }
         _ => None,
     }
@@ -303,22 +251,23 @@ fn read_msgpack_str(bytes: &[u8], at: usize, len: usize) -> Option<(Value, usize
     Some((Value::String(text.to_string()), at + len))
 }
 
-fn read_msgpack_array(bytes: &[u8], mut at: usize, len: usize) -> Option<(Value, usize)> {
-    let mut items = Vec::with_capacity(len);
+fn read_msgpack_array(bytes: &[u8], mut at: usize, len: usize, depth: usize) -> Option<(Value, usize)> {
+    // Every item takes at least one byte, so a larger count is a lie.
+    let mut items = Vec::with_capacity(len.min(bytes.len()));
     for _ in 0..len {
-        let (value, used) = read_msgpack(bytes.get(at..)?)?;
+        let (value, used) = read_msgpack(bytes.get(at..)?, depth + 1)?;
         items.push(value);
         at += used;
     }
     Some((Value::Array(items), at))
 }
 
-fn read_msgpack_map(bytes: &[u8], mut at: usize, len: usize) -> Option<(Value, usize)> {
+fn read_msgpack_map(bytes: &[u8], mut at: usize, len: usize, depth: usize) -> Option<(Value, usize)> {
     let mut map = serde_json::Map::new();
     for _ in 0..len {
-        let (key, used) = read_msgpack(bytes.get(at..)?)?;
+        let (key, used) = read_msgpack(bytes.get(at..)?, depth + 1)?;
         at += used;
-        let (value, used) = read_msgpack(bytes.get(at..)?)?;
+        let (value, used) = read_msgpack(bytes.get(at..)?, depth + 1)?;
         at += used;
         map.insert(key.as_str()?.to_string(), value);
     }
@@ -380,9 +329,8 @@ fn write_str(out: &mut Vec<u8>, text: &str) {
 }
 
 fn write_int(out: &mut Vec<u8>, value: i64) {
-    if (0..128).contains(&value) {
-        out.push(value as u8);
-    } else if (-32..0).contains(&value) {
+    if (-32..128).contains(&value) {
+        // positive and negative fixint share the byte
         out.push(value as u8);
     } else if (i32::MIN as i64..=i32::MAX as i64).contains(&value) {
         out.push(0xd2);
@@ -580,7 +528,7 @@ mod tests {
     }
 
     #[test]
-    fn opengridder_and_json_messages_roundtrip() {
+    fn opengridder_extension_values() {
         assert_eq!(OG_LATENCY, 140);
         assert_eq!(OG_PLUGIN_LAYOUTS, 141);
         assert_eq!(OG_ALL_PARAMETER_VALUES, 142);
@@ -588,16 +536,18 @@ mod tests {
         assert_eq!(REQ_FLAG_STATE_ACK, 4);
         assert_eq!(RESP_FLAG_STATE_ACK, 256);
 
-        let tray = JsonMessage::new(plugin_tray::STATUS, "test-uuid-1", serde_json::json!({"active": true}));
-        let tray_bytes = tray.to_bytes();
-        let parsed_tray = JsonMessage::from_bytes(&tray_bytes).unwrap();
-        assert_eq!(parsed_tray, tray);
-        assert_eq!(parsed_tray.msg_type, plugin_tray::STATUS);
+    }
+}
 
-        let sandbox = JsonMessage::new(sandbox_msg::CONFIG, "test-uuid-2", serde_json::json!({"port": 55100}));
-        let sandbox_bytes = sandbox.to_bytes();
-        let parsed_sandbox = JsonMessage::from_bytes(&sandbox_bytes).unwrap();
-        assert_eq!(parsed_sandbox, sandbox);
-        assert_eq!(parsed_sandbox.msg_type, sandbox_msg::CONFIG);
+#[cfg(test)]
+mod hostile_msgpack {
+    use super::decode_msgpack;
+
+    #[test]
+    fn huge_counts_and_deep_nesting_are_refused() {
+        assert!(decode_msgpack(&[0xdd, 0xff, 0xff, 0xff, 0xff]).is_none());
+        let mut deep = vec![0x91u8; 100_000];
+        deep.push(0xc0);
+        assert!(decode_msgpack(&deep).is_none());
     }
 }

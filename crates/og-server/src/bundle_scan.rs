@@ -266,7 +266,7 @@ fn progress(current: usize, total: usize, name: &str, format: &str) {
         println!("SCAN_BACKGROUND:{}", json!({"current": current, "total": total, "name": name, "format": format}));
         let _ = std::io::stdout().flush();
     }
-    if current % 100 == 0 || current == total {
+    if current.is_multiple_of(100) || current == total {
         eprintln!("og-server: background plugin scan {current}/{total}");
     }
 }
@@ -409,8 +409,7 @@ fn stop(mut worker: Worker) {
 
 fn worker_thread(queue: Arc<Mutex<VecDeque<PathBuf>>>, results: mpsc::Sender<(PathBuf, Outcome)>) {
     let mut worker: Option<Worker> = None;
-    loop {
-        let Some(bundle) = queue.lock().ok().and_then(|mut q| q.pop_front()) else { break };
+    while let Some(bundle) = queue.lock().ok().and_then(|mut q| q.pop_front()) {
         if worker.is_none() {
             worker = spawn_worker();
         }

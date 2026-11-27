@@ -273,11 +273,11 @@ fn output_vu_settles_on_sine_and_silence() {
     let sine_l = p.output_vu_db(0);
     let sine_r = p.output_vu_db(1);
     assert!(
-        sine_l >= -12.0 && sine_l <= 3.0,
+        (-12.0..=3.0).contains(&sine_l),
         "sine left {sine_l} dB must settle between -12 and +3 dB"
     );
     assert!(
-        sine_r >= -12.0 && sine_r <= 3.0,
+        (-12.0..=3.0).contains(&sine_r),
         "sine right {sine_r} dB must settle between -12 and +3 dB"
     );
 }

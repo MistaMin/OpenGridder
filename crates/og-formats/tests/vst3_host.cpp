@@ -47,7 +47,7 @@ int main(int argc,char** argv){
  IComponent* component=nullptr;check(f->createInstance(info.cid,IComponent::iid,(void**)&component)==kResultOk,"IComponent created");check(component->initialize(nullptr)==kResultOk,"initialize");
  IAudioProcessor* audio=nullptr;IEditController* control=nullptr;
  check(component->queryInterface(IAudioProcessor::iid,(void**)&audio)==kResultOk,"IAudioProcessor available");check(component->queryInterface(IEditController::iid,(void**)&control)==kResultOk,"IEditController available");
- check(component->getBusCount(kEvent,kInput)==1,"MIDI input bus");check(control->getParameterCount()==25,"all 25 parameters visible");ParameterInfo pi{};check(control->getParameterInfo(3,pi)==kResultOk,"input gain parameter");check(std::abs(control->normalizedParamToPlain(3,0.625)-6)<1e-6,"real-unit normalization");
+ check(component->getBusCount(kEvent,kInput)==1,"MIDI input bus");check(control->getParameterCount()==9+4096,"all 25 parameters visible");ParameterInfo pi{};check(control->getParameterInfo(3,pi)==kResultOk,"input gain parameter");check(std::abs(control->normalizedParamToPlain(3,0.625)-6)<1e-6,"real-unit normalization");
  check(control->setParamNormalized(2,0)==kResultOk,"128 profile");check(control->setParamNormalized(3,0.625)==kResultOk,"+6 input gain");check(audio->getLatencySamples()==128,"reported delay");
  SpeakerArrangement arr=count==1?SpeakerArr::kMono:SpeakerArr::kStereo;check(audio->setBusArrangements(&arr,1,&arr,1)==kResultOk,"mono/stereo negotiation");
  ProcessSetup setup{};setup.sampleRate=rate;setup.maxSamplesPerBlock=512;setup.symbolicSampleSize=precision;setup.processMode=kRealtime;

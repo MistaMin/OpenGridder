@@ -46,10 +46,11 @@ fn main() {
         panic!("VST3 SDK header missing at {} (set VST3_SDK_DIR to the vst3sdk folder)", header.display());
     }
     let out = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR"));
+    let arch = if env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("x86_64") { "x86_64" } else { "arm64" };
     let object = out.join("ag_native_host.o");
     let source = manifest.join("native/host.cpp");
     let compiled = Command::new("c++")
-        .args(["-std=c++17", "-DINIT_CLASS_IID", "-O2", "-fPIC", "-c"])
+        .args(["-std=c++17", "-DINIT_CLASS_IID", "-O2", "-fPIC", "-mmacosx-version-min=11.0", "-arch", arch, "-c"])
         .arg(&source)
         .arg("-o")
         .arg(&object)
@@ -70,7 +71,7 @@ fn main() {
     let ui_source = manifest.join("native/ui_mac.mm");
     let ui_object = out.join("ag_ui_mac.o");
     let ui_compiled = Command::new("c++")
-        .args(["-std=c++17", "-fobjc-arc", "-O2", "-fPIC", "-mmacosx-version-min=11.0", "-c"])
+        .args(["-std=c++17", "-fobjc-arc", "-O2", "-fPIC", "-mmacosx-version-min=11.0", "-arch", arch, "-c"])
         .arg(&ui_source)
         .arg("-o")
         .arg(&ui_object)
@@ -92,8 +93,17 @@ fn main() {
     }
     println!("cargo:rustc-link-search=native={}", out.display());
     println!("cargo:rustc-link-lib=static=agnative");
-    println!("cargo:rustc-link-search=native=/opt/homebrew/lib");
-    println!("cargo:rustc-link-lib=dylib=lilv-0");
+    // `scripts/build-lilv.sh` makes a static library per architecture (needed for x86_64 and
+    // for a release that runs without Homebrew); a development build uses Homebrew's.
+    let lilv = manifest.join("../../build/deps").join(arch);
+    println!("cargo:rerun-if-changed={}", lilv.join("liblilv-static.a").display());
+    if lilv.join("liblilv-static.a").is_file() {
+        println!("cargo:rustc-link-search=native={}", lilv.display());
+        println!("cargo:rustc-link-lib=static=lilv-static");
+    } else {
+        println!("cargo:rustc-link-search=native=/opt/homebrew/lib");
+        println!("cargo:rustc-link-lib=dylib=lilv-0");
+    }
     println!("cargo:rustc-link-lib=c++");
     for framework in ["Cocoa", "AudioToolbox", "AudioUnit", "CoreAudioKit", "Carbon", "CoreGraphics", "ImageIO"] {
         println!("cargo:rustc-link-lib=framework={framework}");

@@ -1,0 +1,19 @@
+[package]
+name = "og-insert"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "OpenGridder CLAP, LV2 and VST3 plug-ins through the OpenPluginSDK entries (Windows and Linux)"
+
+[lib]
+# cdylib for CLAP and LV2, staticlib for the SDK's native VST3 shell.
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+og-plugin = { workspace = true }
+openplugin = { workspace = true }
+
+[[bin]]
+name = "og-lv2-ttl"
+path = "src/bin/og-lv2-ttl.rs"

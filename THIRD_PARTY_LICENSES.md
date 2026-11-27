@@ -11,6 +11,9 @@ relicensed or copied into this repository.
 | OpenPluginSDK | Shared plug-in ABI used by the formats | Its own licence; local dependency path |
 | Steinberg VST3 SDK | VST3 interface and host helpers | Steinberg VST3 licence; supplied externally, source not vendored |
 | Apple SDKs and frameworks | macOS builds and system frameworks | Apple SDK licence; used as compiler/linker inputs |
+| lilv, serd, sord, sratom, zix | LV2 hosting, linked statically into the server | ISC (text below); https://drobilla.net |
+| LV2 headers | LV2 hosting | ISC; https://lv2plug.in |
+| CLAP headers | CLAP hosting | MIT; https://github.com/free-audio/clap |
 | Rust crates | Server, plug-in, protocol and tooling | Licences in `Cargo.lock` and the crates' own metadata |
 
 ## RTAS and TDM are freeware, not open source
@@ -31,3 +34,23 @@ GmbH. Audio Units and Apple are trademarks of Apple Inc. All other names belong
 to their owners.
 
 This project is not affiliated with, sponsored by or endorsed by Avid.
+
+## lilv, serd, sord, sratom and zix
+
+    lilv-0.28.0: Copyright 2011-2026 David Robillard <d@drobilla.net>
+    serd-0.32.10: Copyright 2011-2025 David Robillard <d@drobilla.net>
+    sord-0.16.22: Copyright 2011-2026 David Robillard <d@drobilla.net>
+    sratom-0.6.22: Copyright 2012-2026 David Robillard <d@drobilla.net>
+    zix-v0.8.2: Copyright 2011-2022 David Robillard <d@drobilla.net>
+
+    Permission to use, copy, modify, and/or distribute this software for any
+    purpose with or without fee is hereby granted, provided that the above
+    copyright notice and this permission notice appear in all copies.
+    
+    THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+    REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+    FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+    INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+    LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+    OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+    PERFORMANCE OF THIS SOFTWARE.

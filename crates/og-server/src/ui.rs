@@ -75,7 +75,7 @@ pub fn open_target(target: crate::host::EditorTarget, title: &str, x: i32, y: i3
 
 /// Show an AudioUnit's editor (its Cocoa view, AUv3 view controller, or Apple's generic
 /// view). Returns the editor id, 0 when no window can be shown.
-pub fn open_au(unit: *mut c_void, title: &str, x: i32, y: i32) -> u64 {
+fn open_au(unit: *mut c_void, title: &str, x: i32, y: i32) -> u64 {
     if !loop_running() {
         return 0;
     }
@@ -84,7 +84,7 @@ pub fn open_au(unit: *mut c_void, title: &str, x: i32, y: i32) -> u64 {
 }
 
 /// Show a VST3 or CLAP plugin's own editor. Returns 0 when it has none.
-pub fn open_native(native: *mut c_void, title: &str, x: i32, y: i32) -> u64 {
+fn open_native(native: *mut c_void, title: &str, x: i32, y: i32) -> u64 {
     if !loop_running() {
         return 0;
     }

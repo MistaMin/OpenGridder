@@ -1,0 +1,22 @@
+{
+  "plugin": "OpenGridder",
+  "debug_build": false,
+  "iterations": 2000,
+  "cases": [
+    {"sample_rate": 44100, "block": 32, "channels": 2, "layout": "Stereo", "median": 0.001664775, "p99": 0.001722656, "mean": 0.001662131, "min": 0.001550391, "max": 0.001780538},
+    {"sample_rate": 44100, "block": 64, "channels": 2, "layout": "Stereo", "median": 0.001665464, "p99": 0.001751597, "mean": 0.001678295, "min": 0.001636523, "max": 0.003387431},
+    {"sample_rate": 44100, "block": 256, "channels": 2, "layout": "Stereo", "median": 0.001665292, "p99": 0.001715421, "mean": 0.001692937, "min": 0.001650821, "max": 0.050337566},
+    {"sample_rate": 44100, "block": 512, "channels": 2, "layout": "Stereo", "median": 0.001665206, "p99": 0.005817582, "mean": 0.001982921, "min": 0.001654439, "max": 0.037159160},
+    {"sample_rate": 44100, "block": 1024, "channels": 2, "layout": "Stereo", "median": 0.001665249, "p99": 0.005731450, "mean": 0.001928948, "min": 0.001658057, "max": 0.077408291},
+    {"sample_rate": 48000, "block": 32, "channels": 2, "layout": "Stereo", "median": 0.001812000, "p99": 0.001938000, "mean": 0.001816180, "min": 0.001749000, "max": 0.002001000},
+    {"sample_rate": 48000, "block": 64, "channels": 2, "layout": "Stereo", "median": 0.001812750, "p99": 0.001937250, "mean": 0.001885623, "min": 0.001781250, "max": 0.048249750},
+    {"sample_rate": 48000, "block": 256, "channels": 2, "layout": "Stereo", "median": 0.001812563, "p99": 0.004304625, "mean": 0.001902425, "min": 0.001796813, "max": 0.040390688},
+    {"sample_rate": 48000, "block": 512, "channels": 2, "layout": "Stereo", "median": 0.001812469, "p99": 0.004035187, "mean": 0.001919835, "min": 0.001804688, "max": 0.057543000},
+    {"sample_rate": 48000, "block": 1024, "channels": 2, "layout": "Stereo", "median": 0.001812516, "p99": 0.004203094, "mean": 0.001895721, "min": 0.001806609, "max": 0.016679719},
+    {"sample_rate": 96000, "block": 32, "channels": 2, "layout": "Stereo", "median": 0.003624000, "p99": 0.003873000, "mean": 0.003658261, "min": 0.003375000, "max": 0.069627000},
+    {"sample_rate": 96000, "block": 64, "channels": 2, "layout": "Stereo", "median": 0.003625500, "p99": 0.003750000, "mean": 0.003717777, "min": 0.003501000, "max": 0.061875000},
+    {"sample_rate": 96000, "block": 256, "channels": 2, "layout": "Stereo", "median": 0.003625125, "p99": 0.010015500, "mean": 0.003850868, "min": 0.003577875, "max": 0.091015500},
+    {"sample_rate": 96000, "block": 512, "channels": 2, "layout": "Stereo", "median": 0.003624938, "p99": 0.006710812, "mean": 0.003891911, "min": 0.003601500, "max": 0.286875000},
+    {"sample_rate": 96000, "block": 1024, "channels": 2, "layout": "Stereo", "median": 0.003625031, "p99": 0.008828156, "mean": 0.003964500, "min": 0.003609375, "max": 0.116793000}
+  ]
+}

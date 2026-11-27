@@ -18,7 +18,7 @@
 //! editor instead of being sent. JPEG quality is not applied.
 
 use std::io::{Read, Write};
-use std::net::{Shutdown, TcpListener, TcpStream};
+use std::net::{IpAddr, Shutdown, TcpListener, TcpStream};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
@@ -47,6 +47,8 @@ pub fn restart_requested(err: &std::io::Error) -> bool {
 
 struct AcceptedClient {
     worker: TcpListener,
+    /// The address that sent a valid handshake. Only it may open the session sockets.
+    peer: IpAddr,
     request: HandshakeRequest,
 }
 
@@ -71,6 +73,7 @@ fn handshake_client(mut handshake: TcpStream) -> std::io::Result<Option<Accepted
     if validate_handshake(&req).is_err() {
         return Ok(None);
     }
+    let peer = handshake.peer_addr()?.ip();
     let worker = TcpListener::bind((handshake.local_addr()?.ip(), 0))?;
     let port = worker.local_addr()?.port();
     let answer = HandshakeResponse { version: PROTOCOL_VERSION, flags: 0, port: i32::from(port) };
@@ -81,7 +84,7 @@ fn handshake_client(mut handshake: TcpStream) -> std::io::Result<Option<Accepted
         return Err(err);
     }
     drop(handshake);
-    Ok(Some(AcceptedClient { worker, request: req }))
+    Ok(Some(AcceptedClient { worker, peer, request: req }))
 }
 
 /// Connections that have not finished their handshake. Past the cap a new
@@ -161,7 +164,7 @@ fn chain_handshake(mut handshake: TcpStream, children: &Mutex<Vec<SandboxChild>>
             return Err(invalid("too many sandbox children"));
         }
     }
-    let mut child = spawn_chain_child(&req)?;
+    let mut child = spawn_chain_child(&req, handshake.local_addr()?.ip(), handshake.peer_addr()?.ip())?;
     let port = read_child_port(&mut child)?;
     let answer = HandshakeResponse { version: PROTOCOL_VERSION, flags: RESP_SANDBOX, port };
     handshake.write_all(&answer.to_bytes())?;
@@ -178,7 +181,12 @@ pub fn sandbox_chain_child() -> std::io::Result<()> {
     std::io::stdin().read_exact(&mut raw)?;
     let req = HandshakeRequest::from_bytes(&raw).ok_or_else(|| invalid("sandbox handshake"))?;
     validate_handshake(&req).map_err(|_| invalid("sandbox handshake rejected"))?;
-    let worker = TcpListener::bind(("127.0.0.1", 0))?;
+    // `<listen address> <client address>`: where the parent's client connected, and from where.
+    let addresses: Vec<IpAddr> = std::env::args().filter_map(|arg| arg.parse().ok()).collect();
+    let (&[bind, peer], true) = (addresses.as_slice(), addresses.len() == 2) else {
+        return Err(invalid("sandbox addresses"));
+    };
+    let worker = TcpListener::bind((bind, 0))?;
     let port = i32::from(worker.local_addr()?.port());
     let mut out = std::io::stdout();
     out.write_all(&port.to_le_bytes())?;
@@ -188,7 +196,7 @@ pub fn sandbox_chain_child() -> std::io::Result<()> {
         let _ = std::io::stdin().read(&mut byte);
         std::process::exit(0);
     });
-    let result = run_session(AcceptedClient { worker, request: req });
+    let result = run_session(AcceptedClient { worker, peer, request: req });
     if let Err(err) = &result {
         if restart_requested(err) {
             eprintln!("og-server: {err}");
@@ -210,10 +218,12 @@ impl Drop for SandboxChild {
     }
 }
 
-fn spawn_chain_child(request: &HandshakeRequest) -> std::io::Result<SandboxChild> {
+fn spawn_chain_child(request: &HandshakeRequest, bind: IpAddr, peer: IpAddr) -> std::io::Result<SandboxChild> {
     let exe = std::env::current_exe()?;
     let mut child = Command::new(exe)
         .arg("--sandbox-chain-child")
+        .arg(bind.to_string())
+        .arg(peer.to_string())
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::inherit())
@@ -271,9 +281,11 @@ pub fn sandbox_plugin_child() -> std::io::Result<()> {
 
 fn run_plugin_child_session(worker: TcpListener, req: HandshakeRequest) -> std::io::Result<()> {
     worker.set_nonblocking(false)?;
-    let (mut command, _) = accept_timeout(&worker)?;
-    let (mut inbound, _) = accept_timeout(&worker)?;
-    let (audio, _) = accept_timeout(&worker)?;
+    // Only the parent process on this machine connects to a plugin child.
+    let local = IpAddr::from([127, 0, 0, 1]);
+    let mut command = accept_timeout(&worker, local)?;
+    let mut inbound = accept_timeout(&worker, local)?;
+    let audio = accept_timeout(&worker, local)?;
     for sock in [&command, &inbound, &audio] {
         sock.set_read_timeout(Some(IO_TIMEOUT))?;
         sock.set_write_timeout(Some(IO_TIMEOUT))?;
@@ -341,12 +353,12 @@ struct PluginBridge {
 }
 
 fn run_session_isolated(accepted: AcceptedClient) -> std::io::Result<()> {
-    let AcceptedClient { worker, request: req } = accepted;
+    let AcceptedClient { worker, peer, request: req } = accepted;
     let audio_period = og_protocol::realtime::block_period_ms(req.samples_per_block, req.sample_rate);
     worker.set_nonblocking(false)?;
     let mut sockets = Vec::with_capacity(4);
     for _ in 0..4 {
-        let (sock, _) = accept_timeout(&worker)?;
+        let sock = accept_timeout(&worker, peer)?;
         sock.set_read_timeout(Some(IO_TIMEOUT))?;
         sock.set_write_timeout(Some(IO_TIMEOUT))?;
         sockets.push(sock);
@@ -580,6 +592,7 @@ fn push_status(client_in: &Mutex<TcpStream>, ok: bool, err: &str) -> std::io::Re
     write_cmd(&mut socket, command::PLUGIN_STATUS, &body)
 }
 
+#[allow(clippy::type_complexity)] // two reply lists
 fn exchange(bridge: &mut PluginBridge, message_type: i32, body: &[u8]) -> std::io::Result<(Vec<(i32, Vec<u8>)>, Vec<(i32, Vec<u8>)>)> {
     write_cmd(&mut bridge.command, message_type, body)?;
     let replies = read_burst(&mut bridge.command)?;
@@ -768,11 +781,11 @@ pub fn serve_clients(listener: TcpListener) -> std::io::Result<()> {
 }
 
 fn run_session(accepted: AcceptedClient) -> std::io::Result<()> {
-    let AcceptedClient { worker, request: req } = accepted;
+    let AcceptedClient { worker, peer, request: req } = accepted;
     worker.set_nonblocking(false)?;
     let mut sockets = Vec::with_capacity(4);
     for _ in 0..4 {
-        let (sock, _) = accept_timeout(&worker)?;
+        let sock = accept_timeout(&worker, peer)?;
         sock.set_read_timeout(Some(IO_TIMEOUT))?;
         sock.set_write_timeout(Some(IO_TIMEOUT))?;
         sockets.push(sock);
@@ -916,6 +929,12 @@ fn audio_loop(mut socket: TcpStream, chain: Arc<Mutex<PluginChain>>) {
             if !chain.buffer_covers_active_inputs(buffer_channels) {
                 None
             } else {
+                // Automation carried with the block applies before it is processed.
+                for event in &midi {
+                    if let Some((slot, param, value)) = og_protocol::read_param_event(&event.data) {
+                        chain.set_parameter(slot, param, value);
+                    }
+                }
                 let triples = midi_triples(&midi);
                 match &mut samples {
                     Samples::F32(audio) => {
@@ -927,7 +946,8 @@ fn audio_loop(mut socket: TcpStream, chain: Arc<Mutex<PluginChain>>) {
                         chain.process_f64_at(audio, &triples, frames, position);
                     }
                 }
-                let returned = if chain.plugin_replaced_midi() { Vec::new() } else { midi };
+                let mut returned = if chain.plugin_replaced_midi() { Vec::new() } else { midi };
+                returned.retain(|event| og_protocol::read_param_event(&event.data).is_none());
                 // A block late enough to matter: the client gives up on a block after 500 ms.
                 // Says whether the chain itself was slow or the audio waited for the lock.
                 let spent = processing.elapsed();
@@ -953,7 +973,7 @@ fn audio_loop(mut socket: TcpStream, chain: Arc<Mutex<PluginChain>>) {
         };
         blocks += 1;
         if let Some((ms, every)) = slow {
-            if blocks % every == 0 {
+            if blocks.is_multiple_of(every) {
                 thread::sleep(Duration::from_millis(ms));
             }
         }
@@ -1041,6 +1061,14 @@ fn handle_unlocked_inner(chain: &Arc<Mutex<PluginChain>>, message_type: i32, bod
                 crate::ui::close(window);
             }
             chain.lock().expect("chain").handle(message_type, body)
+        }
+        command::SET_PLUGIN_OVERSAMPLING => {
+            let job = chain.lock().expect("chain").oversampling_job(body);
+            if let Some(mut job) = job {
+                let instances = job.instantiate();
+                chain.lock().expect("chain").finish_oversampling(job, instances);
+            }
+            Vec::new()
         }
         command::GET_PLUGIN_SETTINGS => {
             let target = chain.lock().expect("chain").settings_target(body);
@@ -1154,12 +1182,28 @@ impl Drop for StopClip {
 fn watch_clipboard(stop: Arc<AtomicBool>, inbound: Arc<Mutex<TcpStream>>, chain: Arc<Mutex<PluginChain>>) {
     let mut last = String::new();
     let mut armed = false;
+    let mut ticks = 0u32;
     while !stop.load(Ordering::Relaxed) {
-        thread::sleep(Duration::from_millis(200));
+        thread::sleep(Duration::from_millis(50));
         if stop.load(Ordering::Relaxed) {
             break;
         }
-        let open = chain.lock().expect("chain").editor_is_open();
+        // Editor moves become DAW automation, so look often; the pasteboard less so.
+        let (open, moved) = {
+            let mut chain = chain.lock().expect("chain");
+            (chain.editor_is_open(), chain.editor_changes())
+        };
+        if !moved.is_empty() {
+            if let Ok(mut socket) = inbound.lock() {
+                for (message_type, body) in moved {
+                    let _ = write_cmd(&mut socket, message_type, &body);
+                }
+            }
+        }
+        ticks = ticks.wrapping_add(1);
+        if open && !ticks.is_multiple_of(4) {
+            continue;
+        }
         if !open {
             armed = false;
             continue;
@@ -1238,7 +1282,7 @@ struct WireMidi {
 fn midi_triples(midi: &[WireMidi]) -> Vec<[u8; 3]> {
     midi.iter()
         .filter_map(|event| {
-            if event.data.len() < 3 {
+            if event.data.len() < 3 || og_protocol::read_param_event(&event.data).is_some() {
                 return None;
             }
             let mut data = [0u8; 3];
@@ -1338,18 +1382,22 @@ fn write_cmd(socket: &mut TcpStream, message_type: i32, body: &[u8]) -> std::io:
     socket.write_all(&command::encode(message_type, body))
 }
 
-fn accept_timeout(listener: &TcpListener) -> std::io::Result<(TcpStream, std::net::SocketAddr)> {
+/// The next connection from `peer`; anyone else is hung up on.
+fn accept_timeout(listener: &TcpListener, peer: IpAddr) -> std::io::Result<TcpStream> {
     listener.set_nonblocking(true)?;
     let start = std::time::Instant::now();
     loop {
         match listener.accept() {
             Ok((sock, addr)) => {
+                if addr.ip() != peer {
+                    continue;
+                }
                 listener.set_nonblocking(false)?;
                 // A nonblocking listener hands out a nonblocking socket. A read
                 // then returns EAGAIN before the client has written, and the
                 // command loop used to treat that as a disconnect.
                 sock.set_nonblocking(false)?;
-                return Ok((sock, addr));
+                return Ok(sock);
             }
             Err(err) if err.kind() == std::io::ErrorKind::WouldBlock => {
                 if start.elapsed() > IO_TIMEOUT {
@@ -1531,5 +1579,16 @@ mod tests {
         drop(command);
         drop(sockets);
         server.join().unwrap().unwrap();
+    }
+
+    #[test]
+    fn the_worker_port_hangs_up_on_other_addresses() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        let mut stranger = TcpStream::connect(address).unwrap();
+        stranger.set_read_timeout(Some(IO_TIMEOUT)).unwrap();
+        let refused = accept_timeout(&listener, IpAddr::from([10, 0, 0, 1]));
+        assert!(refused.is_err(), "a connection from another address was accepted");
+        assert_eq!(stranger.read(&mut [0u8; 1]).unwrap(), 0);
     }
 }

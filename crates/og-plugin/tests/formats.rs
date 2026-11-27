@@ -28,7 +28,7 @@ fn insert_formats_export_real_entry_points() {
     let root = stage();
     assert_symbol(&root.join("AU/OpenGridder.component/Contents/MacOS/OpenGridder"), "AudioComponentFactoryFunction");
     assert_symbol(&root.join("VST3/OpenGridder.vst3/Contents/MacOS/OpenGridder"), "GetPluginFactory");
-    assert_symbol(&root.join("CLAP/OpenGridder.clap"), "clap_entry");
+    assert_symbol(&root.join("CLAP/OpenGridder.clap/Contents/MacOS/OpenGridder"), "clap_entry");
     assert_symbol(&root.join("LV2/OpenGridder.lv2/OpenGridder.dylib"), "lv2_descriptor");
     assert_symbol(&root.join("AAX/OpenGridder.aaxplugin/Contents/MacOS/OpenGridder"), "GetEffectDescriptions");
 }

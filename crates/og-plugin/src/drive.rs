@@ -1,81 +1,22 @@
-//! Console drive. Quality 0 is residual ADAA and is skipped when drive is off.
-//! 2x and 4x are linear-phase FIRs. Their group delay is 20 and 30 samples.
+//! Console drive. Every quality shapes with fitted-slope Hann-B1 ADAA, at the base rate,
+//! at 2x or at 4x. Quality 0 is a plain one-sample delay when drive is off.
+//! ADAA adds one sample at the base rate (the oversampled paths are padded to
+//! match), and the 2x and 4x linear-phase FIRs add 20 and 30 samples.
 //! The insert removes that delay from the wet/dry alignment, so `latency()`
 //! stays on the profile.
 
-use openplugin::dsp::{SaturationMode, saturate_sample};
+use openplugin::dsp::SaturationMode;
+
+use crate::adaa::HannB1;
 
 const FIR_LEN: usize = 41;
 const DELAY_LEN: usize = 64;
 
 pub fn quality_latency(quality: i32) -> usize {
     match quality {
-        1 => (FIR_LEN - 1) / 2,
-        2 => (FIR_LEN - 1) / 2 + (FIR_LEN - 1) / 4,
-        _ => 0,
-    }
-}
-
-#[derive(Clone)]
-struct ResidualAdaa {
-    x1: f32,
-    f1: f32,
-    r1: f32,
-    apx: f32,
-    apy: f32,
-    primed: bool,
-}
-
-impl ResidualAdaa {
-    fn new() -> Self {
-        Self { x1: 0.0, f1: 0.0, r1: 0.0, apx: 0.0, apy: 0.0, primed: false }
-    }
-
-    fn reset(&mut self) {
-        *self = Self::new();
-    }
-
-    fn step(&mut self, x: f32, f: f32, f_int: f32, slope: f32) -> f32 {
-        let lin_in = slope * x;
-        if !self.primed {
-            self.apx = lin_in;
-            self.apy = lin_in;
-        }
-        let lin = (1.0 / 3.0) * (lin_in - self.apy) + self.apx;
-        self.apx = lin_in;
-        self.apy = lin;
-        let r = f - lin_in;
-        let fr = f_int - 0.5 * slope * x * x;
-        let mut result = lin + r;
-        if self.primed {
-            let dx = x - self.x1;
-            if dx.abs() > 1e-5 {
-                let mut mean_r = (fr - self.f1) / dx;
-                let lo = r.min(self.r1);
-                let hi = r.max(self.r1);
-                let tol = (hi - lo) + 1e-6 * (1.0 + r.abs());
-                if mean_r < lo - tol || mean_r > hi + tol {
-                    mean_r = r;
-                }
-                let c = if x.abs() > 1e-9 && lin_in.abs() > 1e-9 {
-                    (1.0 - f / lin_in).abs()
-                } else {
-                    0.0
-                };
-                let c2 = c * c;
-                let c4 = c2 * c2;
-                let c8 = c4 * c4;
-                const K_KNEE: f32 = 0.3;
-                const K8: f32 = K_KNEE * K_KNEE * K_KNEE * K_KNEE * K_KNEE * K_KNEE * K_KNEE * K_KNEE;
-                let w = c8 / (c8 + K8);
-                result = lin + mean_r + w * (0.5 * slope * (x + self.x1) - lin);
-            }
-        }
-        self.x1 = x;
-        self.f1 = fr;
-        self.r1 = r;
-        self.primed = true;
-        result
+        1 => (FIR_LEN - 1) / 2 + 1,
+        2 => (FIR_LEN - 1) / 2 + (FIR_LEN - 1) / 4 + 1,
+        _ => 1,
     }
 }
 
@@ -135,9 +76,12 @@ impl Resampler2 {
 
 #[derive(Clone)]
 struct Channel {
-    adaa: ResidualAdaa,
+    adaa: HannB1,
     r1: Resampler2,
     r2: Resampler2,
+    /// Delays the oversampled shaper output so that ADAA costs a whole base-rate sample.
+    pad: [f32; 4],
+    pad_pos: usize,
     dc_x1: f32,
     dc_y1: f32,
     lf: f32,
@@ -148,9 +92,11 @@ struct Channel {
 impl Channel {
     fn new() -> Self {
         Self {
-            adaa: ResidualAdaa::new(),
+            adaa: HannB1::new(),
             r1: Resampler2::new(),
             r2: Resampler2::new(),
+            pad: [0.0; 4],
+            pad_pos: 0,
             dc_x1: 0.0,
             dc_y1: 0.0,
             lf: 0.0,
@@ -159,12 +105,41 @@ impl Channel {
         }
     }
 
-    fn reset(&mut self) {
-        *self = Self::new();
+    /// In place: the ADAA buffers must not be freed or allocated on the audio thread.
+    fn reset(&mut self, rate: f64) {
+        self.adaa.restart(rate);
+        self.r1 = Resampler2::new();
+        self.r2 = Resampler2::new();
+        self.pad = [0.0; 4];
+        self.pad_pos = 0;
+        (self.dc_x1, self.dc_y1, self.lf) = (0.0, 0.0, 0.0);
+        self.delay = [0.0; DELAY_LEN];
+        self.delay_pos = 0;
+    }
+
+    fn delayed(&mut self, x: f32, latency: usize) -> f32 {
+        self.delay[self.delay_pos] = x;
+        let read = (self.delay_pos + DELAY_LEN - latency) % DELAY_LEN;
+        self.delay_pos = (self.delay_pos + 1) % DELAY_LEN;
+        self.delay[read]
+    }
+
+    /// One processing-rate sample through the curve, then `pad` samples of delay.
+    fn shaped(&mut self, x: f32, amount: f32, mode: SaturationMode, pad: usize) -> f32 {
+        let k = f64::from(amount);
+        let y = self.adaa.tick(f64::from(x), k, |v| curve(v, k, mode)) as f32;
+        if pad == 0 {
+            return y;
+        }
+        self.pad[self.pad_pos] = y;
+        let read = (self.pad_pos + self.pad.len() - pad) % self.pad.len();
+        self.pad_pos = (self.pad_pos + 1) % self.pad.len();
+        self.pad[read]
     }
 }
 
 pub struct DriveStage {
+    sample_rate: f32,
     taps: [f32; FIR_LEN],
     channels: [Channel; 2],
     dc_r: f32,
@@ -206,27 +181,18 @@ fn design_taps() -> [f32; FIR_LEN] {
     taps
 }
 
-fn log_cosh(u: f32) -> f32 {
-    let magnitude = u.abs();
-    magnitude + (-2.0 * magnitude).exp().ln_1p() - std::f32::consts::LN_2
-}
-
-fn shaper(x: f32, amount: f32, mode: SaturationMode) -> (f32, f32, f32) {
-    let k = amount.max(1.0e-4);
+/// `saturate_sample`'s Tape and Tube curves in `f64`, with their antiderivatives. `k >= 1`.
+fn curve(x: f64, k: f64, mode: SaturationMode) -> (f64, f64) {
+    let driven = k * x;
     match mode {
         SaturationMode::Tube => {
-            let f = saturate_sample(x, k, mode);
-            let antiderivative = if x >= 0.0 {
-                x - (1.0 + k * x).ln() / k
-            } else {
-                let a = 0.6f32;
-                -(1.0 - a * k * x).abs().ln() / (a * a * k) - x / a
-            };
-            (f, antiderivative, k)
+            let a = if x >= 0.0 { 1.0 } else { -0.6 };
+            let f = driven / (1.0 + a * driven);
+            (f, x / a - (a * driven).ln_1p() / (a * a * k))
         }
         _ => {
-            let f = saturate_sample(x, k, mode);
-            (f, log_cosh(k * x) / k, k)
+            let u = driven.abs();
+            (driven.tanh(), (u + (-2.0 * u).exp().ln_1p() - std::f64::consts::LN_2) / k)
         }
     }
 }
@@ -238,9 +204,14 @@ impl DriveStage {
 
     pub fn with_sample_rate(sample_rate: f32) -> Self {
         let sr = sample_rate.max(8000.0);
+        let mut channels = [Channel::new(), Channel::new()];
+        for channel in &mut channels {
+            channel.adaa.restart(f64::from(sr));
+        }
         Self {
+            sample_rate: sr,
             taps: design_taps(),
-            channels: [Channel::new(), Channel::new()],
+            channels,
             dc_r: (-2.0 * std::f32::consts::PI * 8.0 / sr).exp(),
             lf_a: 1.0 - (-2.0 * std::f32::consts::PI * 120.0 / sr).exp(),
         }
@@ -248,13 +219,14 @@ impl DriveStage {
 
     pub fn set_sample_rate(&mut self, sample_rate: f32) {
         let sr = sample_rate.max(8000.0);
+        self.sample_rate = sr;
         self.dc_r = (-2.0 * std::f32::consts::PI * 8.0 / sr).exp();
         self.lf_a = 1.0 - (-2.0 * std::f32::consts::PI * 120.0 / sr).exp();
     }
 
     pub fn reset(&mut self) {
         for channel in &mut self.channels {
-            channel.reset();
+            channel.reset(f64::from(self.sample_rate));
         }
     }
 
@@ -262,55 +234,65 @@ impl DriveStage {
     /// FIR so the alignment buffer does not rewind when the stage turns off.
     pub fn delay_only(&mut self, channel: usize, x: f32, quality: i32) -> f32 {
         let latency = quality_latency(quality);
-        if latency == 0 {
-            return x;
-        }
-        let channel = &mut self.channels[channel.min(1)];
-        channel.delay[channel.delay_pos] = x;
-        let read = (channel.delay_pos + DELAY_LEN - latency) % DELAY_LEN;
-        channel.delay_pos = (channel.delay_pos + 1) % DELAY_LEN;
-        channel.delay[read]
+        self.channels[channel.min(1)].delayed(x, latency)
     }
 
     pub fn process_sample(&mut self, channel: usize, x: f32, drive: f32, quality: i32, character: i32) -> f32 {
         let active = drive > 1.0e-4;
-        if quality <= 0 && !active {
-            return x;
-        }
         let amount = 1.0 + drive.max(0.0) * 0.9;
         let ch = channel.min(1);
         let mode = match character {
             1 => SaturationMode::Tube,
             _ => SaturationMode::Tape,
         };
+        let factor = match quality {
+            1 => 2.0,
+            q if q >= 2 => 4.0,
+            _ => 1.0,
+        };
 
         let lf_a = self.lf_a;
         let dc_r = self.dc_r;
+        let rate = f64::from(self.sample_rate) * factor;
         let c = &mut self.channels[ch];
+        c.adaa.follow(rate);
+        if quality <= 0 && !active {
+            c.adaa.skip(f64::from(x));
+            return c.delayed(x, quality_latency(0));
+        }
 
         // Transformer (character 2): low-frequency-weighted drive (120 Hz pre-emphasis)
         let xs = if character == 2 {
             c.lf += lf_a * (x - c.lf);
+            if c.lf.abs() < 1.0e-30 {
+                c.lf = 0.0;
+            }
             x + 0.8 * c.lf
         } else {
             x
         };
 
+        // ADAA delays one processing-rate sample; the pad rounds that up to one base sample.
         let y = if quality >= 2 {
             let taps = &self.taps;
             let [a, b] = c.r1.upsample(xs, taps);
             let [a0, a1] = c.r2.upsample(a, taps);
-            let shaped_a = c.r2.downsample(saturate_sample(a0, amount, mode), saturate_sample(a1, amount, mode), taps);
+            let s0 = c.shaped(a0, amount, mode, 3);
+            let s1 = c.shaped(a1, amount, mode, 3);
+            let shaped_a = c.r2.downsample(s0, s1, taps);
             let [b0, b1] = c.r2.upsample(b, taps);
-            let shaped_b = c.r2.downsample(saturate_sample(b0, amount, mode), saturate_sample(b1, amount, mode), taps);
+            let s0 = c.shaped(b0, amount, mode, 3);
+            let s1 = c.shaped(b1, amount, mode, 3);
+            let shaped_b = c.r2.downsample(s0, s1, taps);
             c.r1.downsample(shaped_a, shaped_b, taps)
         } else if quality == 1 {
             let taps = &self.taps;
             let [a, b] = c.r1.upsample(xs, taps);
-            c.r1.downsample(saturate_sample(a, amount, mode), saturate_sample(b, amount, mode), taps)
+            let s0 = c.shaped(a, amount, mode, 1);
+            let s1 = c.shaped(b, amount, mode, 1);
+            c.r1.downsample(s0, s1, taps)
         } else {
-            let (f, f_int, slope) = shaper(xs, amount, mode);
-            c.adaa.step(xs, f, f_int, slope)
+            c.shaped(xs, amount, mode, 0)
         };
 
         if character == 0 {
@@ -319,7 +301,7 @@ impl DriveStage {
             // DC blocker (~8 Hz) removes offset created by asymmetric bias / transformer LF saturation
             let out = y - c.dc_x1 + dc_r * c.dc_y1;
             c.dc_x1 = y;
-            c.dc_y1 = out;
+            c.dc_y1 = if out.abs() < 1.0e-30 { 0.0 } else { out };
             out
         }
     }
@@ -332,7 +314,7 @@ mod tests {
     #[test]
     fn impulse_peak_matches_quality_latency() {
         let mut stage = DriveStage::new();
-        for quality in [1, 2] {
+        for quality in [0, 1, 2] {
             stage.reset();
             let mut output = Vec::with_capacity(400);
             for n in 0..400 {
@@ -346,6 +328,46 @@ mod tests {
                 .unwrap()
                 .0;
             assert_eq!(peak, quality_latency(quality), "quality {quality}");
+        }
+    }
+
+    #[test]
+    fn curve_is_the_sdk_saturator_and_its_antiderivative() {
+        for mode in [SaturationMode::Tape, SaturationMode::Tube] {
+            for k in [1.0f64, 3.7, 10.0] {
+                let mut x = -4.0;
+                while x < 4.0 {
+                    let (f, _) = curve(x, k, mode);
+                    let sdk = openplugin::dsp::saturate_sample(x as f32, k as f32, mode);
+                    assert!((f - f64::from(sdk)).abs() < 1e-5, "{mode:?} k={k} x={x}: {f} {sdk}");
+                    let h = 1e-6;
+                    let slope = (curve(x + h, k, mode).1 - curve(x - h, k, mode).1) / (2.0 * h);
+                    assert!((slope - f).abs() < 1e-4, "{mode:?} k={k} x={x}: F' {slope} f {f}");
+                    x += 0.0371;
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn loud_noise_at_full_drive_stays_bounded_at_every_quality() {
+        for quality in 0..3 {
+            for character in 0..3 {
+                let mut stage = DriveStage::new();
+                let mut seed = 7u32;
+                for n in 0..100_000 {
+                    seed ^= seed << 13;
+                    seed ^= seed >> 17;
+                    seed ^= seed << 5;
+                    // switching drive off and on again must not spike either
+                    let drive = if n / 5000 % 2 == 0 { 10.0 } else { 0.0 };
+                    let x = (seed as f32 / u32::MAX as f32 * 2.0 - 1.0) * 15.8;
+                    let y = stage.process_sample(0, x, drive, quality, character);
+                    // Drive off at quality 0 is a delay, so the input level passes.
+                    let limit = if quality == 0 && drive == 0.0 { 16.0 } else { 8.0 };
+                    assert!(y.abs() < limit || n % 5000 < 100, "q{quality} c{character} sample {n}: {y}");
+                }
+            }
         }
     }
 }

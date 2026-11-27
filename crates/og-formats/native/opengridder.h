@@ -12,6 +12,7 @@ int32_t og_native_process(NativePlugin*, const float* const* inputs, float* cons
 void og_native_select(NativePlugin*, uint32_t index);
 void og_native_bypass(NativePlugin*, bool bypass);
 uint32_t og_native_latency(NativePlugin*);
+double og_native_sample_rate(NativePlugin*);
 void og_native_accept_latency(NativePlugin*, uint32_t total);
 void og_native_set_transport_latency(NativePlugin*, uint32_t transport);
 int32_t og_native_status(NativePlugin*);
@@ -51,8 +52,8 @@ void og_native_set_offline(NativePlugin*, bool offline);
 // param_id: 0=Bypass, 1=Selection, 2=LatencyProfile, 3=InputGain, 4=WetDryMix, 5=Drive, 6=OutputGain, 7..22=AutomationSlots 0..15, 23=DriveCharacter (0 Clean, 0.5 Tb, 1 Tr), 24=DriveQuality (0 ADAA, 0.5 2x, 1 4x)
 void og_native_set_param(NativePlugin*, uint32_t param_id, float norm_val);
 float og_native_get_param(NativePlugin*, uint32_t param_id);
-void og_native_get_meters(NativePlugin*, float* left, float* right);
-void og_native_get_input_meters(NativePlugin*, float* left, float* right);
+void og_native_get_meters(NativePlugin*, bool ppm, float* left, float* right);
+void og_native_get_input_meters(NativePlugin*, bool ppm, float* left, float* right);
 
 // --- Chain Reordering, Presets, Remote Parameters, A/B & Server Management (Phase 2) ---
 bool og_native_exchange_plugins(NativePlugin*, uint32_t idx_a, uint32_t idx_b);

@@ -9,7 +9,6 @@ pub mod token;
 
 pub const PROTOCOL_VERSION: i32 = 13;
 pub const SERVER_PORT: u16 = 55056;
-pub const TRAY_PORT: u16 = 55055;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct HandshakeRequest {
@@ -255,6 +254,30 @@ impl PositionInfo {
     }
 }
 
+/// A parameter change carried in the audio request's event list, so it takes effect on exactly
+/// the block it was automated in (offline renders included). It is told apart from MIDI by its
+/// length and marker.
+pub const PARAM_EVENT_SIZE: usize = 16;
+const PARAM_EVENT_MARK: &[u8; 4] = b"OGPV";
+
+pub fn param_event(slot: i32, param: i32, value: f32) -> [u8; PARAM_EVENT_SIZE] {
+    let mut bytes = [0u8; PARAM_EVENT_SIZE];
+    bytes[0..4].copy_from_slice(PARAM_EVENT_MARK);
+    bytes[4..8].copy_from_slice(&slot.to_le_bytes());
+    bytes[8..12].copy_from_slice(&param.to_le_bytes());
+    bytes[12..16].copy_from_slice(&value.to_le_bytes());
+    bytes
+}
+
+/// `(slot, param, value)` when `bytes` is a parameter change.
+pub fn read_param_event(bytes: &[u8]) -> Option<(i32, i32, f32)> {
+    if bytes.len() != PARAM_EVENT_SIZE || &bytes[0..4] != PARAM_EVENT_MARK {
+        return None;
+    }
+    let word = |at: usize| [bytes[at], bytes[at + 1], bytes[at + 2], bytes[at + 3]];
+    Some((i32::from_le_bytes(word(4)), i32::from_le_bytes(word(8)), f32::from_le_bytes(word(12))))
+}
+
 /// Mono or stereo, 1 to 8192 frames. Double precision and MIDI are legal shapes.
 /// The f32 helpers still refuse them because they read 4-byte samples.
 /// Most MIDI events one audio block may carry. The server reads them into memory, so this bounds that.
@@ -458,16 +481,7 @@ mod tests {
     #[test]
     fn audio_block_roundtrip_is_planar_f32() {
         let channels = vec![vec![0.25f32, -0.5], vec![0.0, 1.0]];
-        let mut position = PositionInfo::default();
-        position.playing = true;
-        position.recording = true;
-        position.looping = true;
-        position.bpm = 140.0;
-        position.time_sig_numerator = 3;
-        position.time_sig_denominator = 8;
-        position.time_in_samples = 48000;
-        position.time_in_seconds = 1.0;
-        position.ppq_position = 2.5;
+        let position = PositionInfo { playing: true, recording: true, looping: true, bpm: 140.0, time_sig_numerator: 3, time_sig_denominator: 8, time_in_samples: 48000, time_in_seconds: 1.0, ppq_position: 2.5 };
 
         let bytes = write_audio_request(&channels, &position).unwrap();
         let (header, audio, pos) = read_audio_request(&bytes).unwrap();

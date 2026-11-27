@@ -1,0 +1,70 @@
+# CLAP, LV2 and VST3 for Linux and Windows, from crates/og-insert through the OpenPluginSDK
+# packagers. These plug-ins connect to an OpenGridder Server on a Mac; the server itself is
+# macOS only. Nothing is signed or published: the bundles are workflow artifacts.
+name: OpenGridder Windows and Linux plug-ins
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Must match the `openplugin` rev in Cargo.toml.
+  OPENPLUGINSDK_REF: 19fac89
+  VST3_SDK_REF: v3.7.12_build_20
+
+jobs:
+  linux:
+    name: Linux x86_64
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends cmake ninja-build libxcb1-dev lilv-utils lv2-dev sordi
+      - name: Fetch the SDKs
+        run: |
+          git clone https://github.com/MistaMin/OpenPluginSDK "$RUNNER_TEMP/OpenPluginSDK"
+          git -C "$RUNNER_TEMP/OpenPluginSDK" checkout "$OPENPLUGINSDK_REF"
+          git clone --depth 1 --branch "$VST3_SDK_REF" --recurse-submodules --shallow-submodules https://github.com/steinbergmedia/vst3sdk "$RUNNER_TEMP/vst3sdk"
+      - name: Test the portable crates
+        run: cargo test --release --locked -p og-protocol
+      - name: Build CLAP, LV2 and VST3
+        run: scripts/build-linux.sh "$RUNNER_TEMP/OpenPluginSDK" "$RUNNER_TEMP/vst3sdk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenGridder-linux-x86_64-${{ github.sha }}
+          path: dist/linux/
+          if-no-files-found: error
+
+  windows:
+    name: Windows x64
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Fetch the SDKs
+        shell: bash
+        run: |
+          git clone https://github.com/MistaMin/OpenPluginSDK "$RUNNER_TEMP/OpenPluginSDK"
+          git -C "$RUNNER_TEMP/OpenPluginSDK" checkout "$OPENPLUGINSDK_REF"
+          git clone --depth 1 --branch "$VST3_SDK_REF" --recurse-submodules --shallow-submodules https://github.com/steinbergmedia/vst3sdk "$RUNNER_TEMP/vst3sdk"
+      - name: Test the portable crates
+        run: cargo test --release --locked -p og-protocol
+      - name: Build CLAP, LV2 and VST3
+        shell: powershell
+        run: scripts\build-windows.ps1 -SdkDir "$env:RUNNER_TEMP\OpenPluginSDK" -Vst3Sdk "$env:RUNNER_TEMP\vst3sdk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpenGridder-windows-x64-${{ github.sha }}
+          path: dist/windows/
+          if-no-files-found: error

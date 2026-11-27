@@ -39,7 +39,6 @@ fn spawn_server(args: &[&str]) -> (Child, u16) {
         .recv_timeout(Duration::from_secs(3))
         .unwrap_or_else(|_| panic!("master did not announce a port for args {:?}", args));
     let port_str = line
-        .trim()
         .split_whitespace()
         .last()
         .unwrap_or_else(|| panic!("invalid announcement line: {:?}", line));

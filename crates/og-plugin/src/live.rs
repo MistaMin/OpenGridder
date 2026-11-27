@@ -5,15 +5,15 @@
 use crate::{
     session::{AudioLink, CatalogItem, LoadedSlot, ScreenFrame},
     spsc::{self, Consumer, Producer},
-    AudioGridder, QueuedMidi, RemoteSession,
+    lanes::Lane, AudioGridder, QueuedMidi, RemoteSession,
 };
 use og_protocol::{HandshakeRequest, PositionInfo};
-use openplugin::prelude::{ChannelsMut, Plugin};
+use openplugin::prelude::{ChannelsMut, Plugin, PluginInfo};
 use std::{
     collections::VecDeque,
     net::{Shutdown, TcpStream},
     sync::{
-        atomic::{AtomicBool, AtomicI32, AtomicU64, AtomicUsize, Ordering},
+        atomic::{AtomicBool, AtomicI32, AtomicPtr, AtomicU64, AtomicUsize, Ordering},
         mpsc::{self, SyncSender},
         Arc, Mutex,
     },
@@ -21,6 +21,8 @@ use std::{
     time::{Duration, Instant},
 };
 const POOL: usize = 8;
+/// Automation changes one block can carry; the rest ride the next one.
+const WRITES: usize = 256;
 const FRAMES: usize = 8192;
 
 struct Packet {
@@ -30,8 +32,12 @@ struct Packet {
     start: u64,
     epoch: u64,
     valid: bool,
+    /// An offline render: wait for this block however long it takes (within `LATE_LIMIT`).
+    offline: bool,
     midi: [QueuedMidi; 256],
     midi_count: usize,
+    writes: [(u16, f32); WRITES],
+    write_count: usize,
     position: PositionInfo,
 }
 impl Packet {
@@ -43,11 +49,14 @@ impl Packet {
             start: 0,
             epoch: 0,
             valid: false,
+            offline: false,
             midi: [QueuedMidi {
                 sample_offset: 0,
                 data: [0; 3],
             }; 256],
             midi_count: 0,
+            writes: [(0, 0.0); WRITES],
+            write_count: 0,
             position: PositionInfo::default(),
         }
     }
@@ -58,9 +67,59 @@ pub struct LiveInfo {
     pub endpoint: String,
     pub catalog: Vec<CatalogItem>,
     pub slots: Vec<LoadedSlot>,
+    /// The chain a DAW save should hold, `None` before there is anything to say. It keeps
+    /// plug-ins the server refused, and survives a disconnect.
+    pub chain: Option<Vec<LoadedSlot>>,
+    /// Restores queued but not yet taken by the network worker; until then `chain` is theirs.
+    restoring: usize,
     pub error: Option<String>,
     pub cpu: Option<f32>,
     pub screen: Option<ScreenFrame>,
+}
+/// The automation slots of the connected chain.
+#[derive(Default)]
+struct Lanes {
+    table: Vec<Option<Lane>>,
+    /// The value last seen on the server or sent to it, per slot.
+    values: Vec<f32>,
+    /// Server values the DAW has not been told yet, oldest first.
+    feedback: VecDeque<(u16, f32)>,
+}
+impl Lanes {
+    fn target(&self, lane: usize) -> Option<&Lane> {
+        self.table.get(lane).and_then(Option::as_ref)
+    }
+    /// A value read from the server: queue it for the DAW if it moved.
+    fn report(&mut self, lane: usize, value: f32) {
+        if let Some(stored) = self.values.get_mut(lane) {
+            if (*stored - value).abs() > 1.0e-6 || stored.is_nan() {
+                *stored = value;
+                self.feedback.retain(|item| usize::from(item.0) != lane);
+                self.feedback.push_back((lane as u16, value));
+            }
+        }
+    }
+    /// Take the chain's slots after it changed or was read again. `true` when names changed.
+    fn update(&mut self, loaded: &[LoadedSlot]) -> bool {
+        let table = crate::lanes::table(loaded);
+        let renamed = table != self.table;
+        if renamed {
+            // NaN: every slot of a new table reports its value.
+            self.values = vec![f32::NAN; table.len()];
+            self.feedback.clear();
+            self.table = table;
+        }
+        for lane in 0..self.table.len() {
+            let current = self.table[lane].as_ref().and_then(|target| {
+                let slot = loaded.get(target.slot as usize)?;
+                slot.params.iter().find(|param| param.idx == target.param).map(|param| param.current)
+            });
+            if let Some(current) = current {
+                self.report(lane, current);
+            }
+        }
+        renamed
+    }
 }
 struct Shared {
     stop: AtomicBool,
@@ -70,12 +129,20 @@ struct Shared {
     latency: AtomicUsize,
     selection: AtomicI32,
     info: Mutex<LiveInfo>,
+    lanes: Mutex<Lanes>,
+    /// Advances when slot names change.
+    lane_revision: AtomicU64,
+    /// Keep a parameter table with the slot names (for the SDK entries).
+    naming: AtomicBool,
+    named_info: AtomicPtr<PluginInfo>,
     sockets: Mutex<Vec<TcpStream>>,
     /// Editor frames from the screen socket, oldest first. They are PNG deltas over the
     /// previous frame (AudioGridder's diff detection), so they are applied in order.
     screen: Mutex<VecDeque<ScreenFrame>>,
     /// A remote editor is open: set on edit, cleared on hide, a server-side close, or disconnect.
     editor_open: AtomicBool,
+    /// The session should have remote plug-ins, so an offline render without them is wrong.
+    wants_chain: AtomicBool,
     /// The connected session's audio socket, used only by the audio thread, tagged with a
     /// generation so a late failure of an old link cannot drop a newer session.
     audio_link: Mutex<Option<(u64, AudioLink)>>,
@@ -152,6 +219,33 @@ impl Drop for Owner {
 #[derive(Clone)]
 pub struct LiveController(Arc<Owner>);
 impl LiveController {
+    /// Advances whenever an automation slot gets another parameter.
+    pub fn lane_revision(&self) -> u64 {
+        self.0.shared.lane_revision.load(Ordering::Acquire)
+    }
+    /// "Plug-in: Parameter" for an automation slot in use.
+    pub fn lane_name(&self, lane: usize) -> Option<String> {
+        let lanes = self.0.shared.lanes.lock().unwrap_or_else(|p| p.into_inner());
+        lanes.target(lane).map(|target| target.name.clone())
+    }
+    /// Build `named_info` whenever the slot names change.
+    pub(crate) fn name_parameters(&self) {
+        self.0.shared.naming.store(true, Ordering::Release);
+    }
+    /// The parameter table with the current slot names, once there is one. Realtime safe.
+    pub(crate) fn named_info(&self) -> Option<&'static PluginInfo> {
+        // SAFETY: only leaked `'static` tables are ever stored.
+        unsafe { self.0.shared.named_info.load(Ordering::Acquire).as_ref() }
+    }
+    /// `take_slot_value` that gives up instead of waiting, for the audio thread.
+    pub(crate) fn try_take_slot_value(&self) -> Option<(u16, f32)> {
+        self.0.shared.lanes.try_lock().ok()?.feedback.pop_front()
+    }
+    /// The oldest slot value the server changed (the remote editor, a preset, a restore),
+    /// for the format shell to show and record in the DAW.
+    pub fn take_slot_value(&self) -> Option<(u16, f32)> {
+        self.0.shared.lanes.lock().unwrap_or_else(|p| p.into_inner()).feedback.pop_front()
+    }
     /// Bounded control queue; the UI can report backpressure instead of blocking.
     pub fn send(&self, command: LiveCommand) -> bool {
         self.0.sender.try_send(command).is_ok()
@@ -165,7 +259,17 @@ impl LiveController {
     }
     /// Rebuild `saved` on the server, now if connected (by reconnecting) or once a server answers.
     pub fn restore(&self, saved: Vec<LoadedSlot>) -> bool {
-        self.send(LiveCommand::Restore(saved))
+        // Recorded now, so a save right after a load writes the loaded chain.
+        let mut info = self.0.shared.info.lock().unwrap_or_else(|p| p.into_inner());
+        let previous = info.chain.replace(saved.clone());
+        self.0.shared.wants_chain.store(!saved.is_empty(), Ordering::Release);
+        info.restoring += 1;
+        let sent = self.send(LiveCommand::Restore(saved));
+        if !sent {
+            info.restoring -= 1;
+            info.chain = previous;
+        }
+        sent
     }
     pub fn with_info<R>(&self, f: impl FnOnce(&LiveInfo) -> R) -> R {
         let info = self.0.shared.info.lock().unwrap_or_else(|p| p.into_inner());
@@ -206,6 +310,7 @@ pub struct LiveAudio {
     shared: Arc<Shared>,
     requests: Producer<Box<Packet>>,
     returns: Consumer<Box<Packet>>,
+    #[allow(clippy::vec_box)] // packets move through the queues by pointer, never by copy
     free: Vec<Box<Packet>>,
     epoch: u64,
 }
@@ -222,9 +327,14 @@ impl LiveAudio {
             latency: AtomicUsize::new(0),
             selection: AtomicI32::new(0),
             info: Mutex::new(LiveInfo::default()),
+            lanes: Mutex::new(Lanes::default()),
+            lane_revision: AtomicU64::new(0),
+            naming: AtomicBool::new(false),
+            named_info: AtomicPtr::new(std::ptr::null_mut()),
             sockets: Mutex::new(Vec::new()),
             screen: Mutex::new(VecDeque::new()),
             editor_open: AtomicBool::new(false),
+            wants_chain: AtomicBool::new(false),
             audio_link: Mutex::new(None),
             audio_generation: AtomicU64::new(0),
             audio_lost: AtomicU64::new(0),
@@ -283,22 +393,21 @@ impl LiveAudio {
         plugin.note_remote_latency(self.shared.latency.load(Ordering::Acquire));
         self.receive(plugin, None);
     }
-    fn after(&mut self, plugin: &AudioGridder, start: u64, position: PositionInfo) -> Option<u64> {
+    fn after(&mut self, plugin: &mut AudioGridder, start: u64, position: PositionInfo, offline: bool) -> Option<u64> {
         self.shared
             .selection
             .store(plugin.values[1].round() as i32, Ordering::Release);
         if !self.shared.connected.load(Ordering::Acquire) || plugin.outbound_frames == 0 {
             return None;
         }
-        let Some(mut packet) = self.free.pop() else {
-            return None;
-        };
+        let mut packet = self.free.pop()?;
         packet.frames = plugin.outbound_frames.min(FRAMES);
         packet.channels = plugin.outbound_channels.min(2);
         packet.start = start;
         packet.position = position;
         packet.epoch = self.epoch;
         packet.valid = false;
+        packet.offline = offline;
         for ch in 0..packet.channels {
             packet.audio[ch][..packet.frames]
                 .copy_from_slice(&plugin.outbound[ch][..packet.frames]);
@@ -306,6 +415,7 @@ impl LiveAudio {
         let midi = plugin.block_midi();
         packet.midi_count = midi.len().min(256);
         packet.midi[..packet.midi_count].copy_from_slice(&midi[..packet.midi_count]);
+        packet.write_count = plugin.drain_slot_writes(&mut packet.writes);
         match self.requests.push(packet) {
             Ok(()) => Some(start),
             Err(packet) => {
@@ -321,14 +431,14 @@ impl LiveAudio {
         frames: usize,
         position: PositionInfo,
         offline: bool,
-    ) {
+    ) -> bool {
         self.before(plugin);
         let start = plugin.clock;
         plugin.set_offline(false);
         // Waiting belongs to this tagged transport, not the older untagged offline mailbox.
         plugin.process(&mut ChannelsMut::new(io), frames);
-        let sent = self.after(plugin, start, position);
-        self.offline_wait(plugin, sent, offline);
+        let sent = self.after(plugin, start, position, offline);
+        self.offline_wait(plugin, sent, offline)
     }
     pub fn process_f64(
         &mut self,
@@ -337,27 +447,39 @@ impl LiveAudio {
         frames: usize,
         position: PositionInfo,
         offline: bool,
-    ) {
+    ) -> bool {
         self.before(plugin);
         let start = plugin.clock;
         plugin.set_offline(false);
         plugin.process_f64(io, frames);
-        let sent = self.after(plugin, start, position);
-        self.offline_wait(plugin, sent, offline);
+        let sent = self.after(plugin, start, position, offline);
+        self.offline_wait(plugin, sent, offline)
     }
-    fn offline_wait(&mut self, plugin: &mut AudioGridder, sent: Option<u64>, offline: bool) {
-        if !offline || sent.is_none() {
-            return;
+    /// Offline, wait for this block. `false`: it never came and the render holds
+    /// unprocessed audio, which the format shell reports to the host as a failed block.
+    fn offline_wait(&mut self, plugin: &mut AudioGridder, sent: Option<u64>, offline: bool) -> bool {
+        if !offline || plugin.values[0] >= 0.5 {
+            return true;
         }
-        let deadline = Instant::now() + Duration::from_millis(250);
-        while !self.receive(plugin, sent)
-            && Instant::now() < deadline
-            && self.shared.connected.load(Ordering::Acquire)
-        {
+        let wanted = self.shared.wants_chain.load(Ordering::Acquire);
+        if sent.is_none() {
+            return !wanted || plugin.outbound_frames == 0;
+        }
+        // The audio thread gives up first (`LATE_LIMIT` per outstanding reply).
+        let deadline = Instant::now() + OFFLINE_LIMIT;
+        loop {
+            if self.receive(plugin, sent) {
+                return true;
+            }
+            let failed = !self.shared.connected.load(Ordering::Acquire) || self.free.len() == POOL;
+            if failed || Instant::now() >= deadline {
+                return !wanted;
+            }
             thread::sleep(Duration::from_micros(200));
         }
     }
 }
+const OFFLINE_LIMIT: Duration = Duration::from_secs(11);
 const RETRY_INTERVAL: Duration = Duration::from_secs(2);
 /// How often loaded plugins' settings are re-read for state saves and reconnect replays.
 // The plugin's full state comes with the settings (it can be large): every 10 s, plus a
@@ -371,7 +493,7 @@ struct Target {
 /// Keep the chain of a session that just died so the reconnect restores the same plugins.
 fn remember_chain(target: &mut Option<Target>, session: &RemoteSession) {
     if let Some(t) = target.as_mut() {
-        t.saved = session.loaded().to_vec();
+        t.saved = session.chain();
     }
 }
 /// Socket errors that mean the server went away (restart, rescan, crash), not a refused command.
@@ -385,7 +507,12 @@ fn is_connection_lost(e: &std::io::Error) -> bool {
     use std::io::ErrorKind::*;
     matches!(e.kind(), BrokenPipe | ConnectionReset | ConnectionAborted | NotConnected | UnexpectedEof)
 }
-fn snapshot(shared: &Shared, session: &RemoteSession) {
+fn snapshot(shared: &Shared, session: &mut RemoteSession) {
+    let missing = session.assign_lanes();
+    if missing > 0 {
+        shared.info.lock().unwrap_or_else(|p| p.into_inner()).error =
+            Some(format!("No automation slot left for {missing} parameters"));
+    }
     shared
         .latency
         .store(session.latency_samples().max(0) as usize, Ordering::Release);
@@ -397,6 +524,22 @@ fn snapshot(shared: &Shared, session: &RemoteSession) {
     // The error is cleared where things recover (connect, a successful add), not here:
     // this runs after a refused command too, and would hide its message.
     info.slots = session.loaded().to_vec();
+    let renamed = {
+        let mut lanes = shared.lanes.lock().unwrap_or_else(|p| p.into_inner());
+        lanes.update(session.loaded()).then(|| lanes.table.clone())
+    };
+    if let Some(table) = renamed {
+        if shared.naming.load(Ordering::Acquire) {
+            let info = crate::named_info(&table);
+            shared.named_info.store(std::ptr::from_ref(info).cast_mut(), Ordering::Release);
+        }
+        shared.lane_revision.fetch_add(1, Ordering::AcqRel);
+    }
+    if info.restoring == 0 {
+        let chain = session.chain();
+        shared.wants_chain.store(!chain.is_empty(), Ordering::Release);
+        info.chain = Some(chain);
+    }
 }
 /// Drain command-in pushes and screen frames on their own threads (blocking reads), so a
 /// busy UI or worker never leaves the server's writes stuck. Both end when the sockets
@@ -424,6 +567,16 @@ fn spawn_readers(shared: &Arc<Shared>, mut inbound: TcpStream, mut screen: TcpSt
             // The editor was closed on the server (`Worker::sendHideEditor`).
             Ok(Some((og_protocol::command::HIDE_PLUGIN, _))) => {
                 inbound_shared.editor_open.store(false, Ordering::Release);
+            }
+            // A parameter moved in the remote editor.
+            Ok(Some((og_protocol::command::PARAMETER_VALUE, body))) => {
+                if let Some((slot, param, value, _)) = og_protocol::command::read_parameter_value(&body) {
+                    let mut lanes = inbound_shared.lanes.lock().unwrap_or_else(|p| p.into_inner());
+                    let lane = lanes.table.iter().position(|t| t.as_ref().is_some_and(|t| t.slot == slot && t.param == param));
+                    if let Some(lane) = lane {
+                        lanes.report(lane, value);
+                    }
+                }
             }
             Ok(_) => {}
             Err(_) => break,
@@ -472,7 +625,7 @@ fn run(shared: Arc<Shared>, commands: mpsc::Receiver<LiveCommand>) {
                 let saved = if !saved.is_empty() {
                     saved
                 } else if let Some(s) = session.as_ref() {
-                    s.loaded().to_vec()
+                    s.chain()
                 } else {
                     target.take().map(|t| t.saved).unwrap_or_default()
                 };
@@ -483,6 +636,10 @@ fn run(shared: Arc<Shared>, commands: mpsc::Receiver<LiveCommand>) {
                 continue;
             }
             if let LiveCommand::Restore(saved) = command {
+                {
+                    let mut info = shared.info.lock().unwrap_or_else(|p| p.into_inner());
+                    info.restoring = info.restoring.saturating_sub(1);
+                }
                 match target.as_mut() {
                     Some(t) => t.saved = saved,
                     None => {
@@ -576,7 +733,7 @@ fn run(shared: Arc<Shared>, commands: mpsc::Receiver<LiveCommand>) {
                     let skipped = s.replay(&t.saved)?;
                     Ok((s, skipped))
                 }) {
-                    Ok((s, skipped)) => {
+                    Ok((mut s, skipped)) => {
                         shared.info.lock().unwrap_or_else(|p| p.into_inner()).error =
                             (!skipped.is_empty()).then(|| format!("Not on this server: {}", skipped.join(", ")));
                         *shared.sockets.lock().unwrap_or_else(|p| p.into_inner()) =
@@ -595,7 +752,7 @@ fn run(shared: Arc<Shared>, commands: mpsc::Receiver<LiveCommand>) {
                             .lock()
                             .unwrap_or_else(|p| p.into_inner())
                             .catalog = s.catalog_items().to_vec();
-                        snapshot(&shared, &s);
+                        snapshot(&shared, &mut s);
                         shared.connected.store(true, Ordering::Release);
                         session = Some(s);
                         // A replayed chain already holds the selected plugin; do not add it again.
@@ -691,7 +848,27 @@ fn audio_thread(shared: Arc<Shared>, mut requests: Consumer<Box<Packet>>, mut re
             let mut link = shared.audio_link.lock().unwrap_or_else(|p| p.into_inner());
             if let Some((generation, audio)) = link.as_mut() {
                 let input: Vec<Vec<f32>> = packet.audio[..packet.channels].iter().map(|ch| ch[..packet.frames].to_vec()).collect();
-                match audio.exchange(&input, &packet.midi[..packet.midi_count], packet.position.clone()) {
+                let midi = &packet.midi[..packet.midi_count];
+                let writes: Vec<(i32, i32, f32)> = {
+                    let mut lanes = shared.lanes.lock().unwrap_or_else(|p| p.into_inner());
+                    packet.writes[..packet.write_count]
+                        .iter()
+                        .filter_map(|&(lane, value)| {
+                            let target = lanes.target(usize::from(lane))?;
+                            let write = (target.slot, target.param, value);
+                            if let Some(stored) = lanes.values.get_mut(usize::from(lane)) {
+                                *stored = value;
+                            }
+                            Some(write)
+                        })
+                        .collect()
+                };
+                let reply = if packet.offline {
+                    exchange_offline(audio, &input, midi, &writes, packet.position, &shared.stop)
+                } else {
+                    audio.exchange(&input, midi, &writes, packet.position)
+                };
+                match reply {
                     Ok(Some(output)) => {
                         for (ch, src) in output.iter().take(packet.channels).enumerate() {
                             packet.audio[ch][..packet.frames].copy_from_slice(&src[..packet.frames]);
@@ -718,6 +895,30 @@ fn audio_thread(shared: Arc<Shared>, mut requests: Consumer<Box<Packet>>, mut re
     }
 }
 
+/// One block of an offline render: first drain a reply left over from real-time playback,
+/// then send this block and wait for its own answer.
+fn exchange_offline(
+    audio: &mut AudioLink,
+    input: &[Vec<f32>],
+    midi: &[QueuedMidi],
+    writes: &[(i32, i32, f32)],
+    position: PositionInfo,
+    stop: &AtomicBool,
+) -> std::io::Result<Option<Vec<Vec<f32>>>> {
+    while audio.is_late() && !stop.load(Ordering::Acquire) {
+        audio.finish()?;
+    }
+    if let Some(output) = audio.exchange(input, midi, writes, position)? {
+        return Ok(Some(output));
+    }
+    while audio.is_late() && !stop.load(Ordering::Acquire) {
+        if let Some(output) = audio.finish()? {
+            return Ok(Some(output));
+        }
+    }
+    Ok(None)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -741,6 +942,7 @@ mod tests {
                 mono: 0,
                 bypassed: false,
                 oversampling: 1,
+                lane: None,
                 params: Vec::new(),
                 presets: Vec::new(),
             }]

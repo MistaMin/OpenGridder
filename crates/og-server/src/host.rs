@@ -42,10 +42,9 @@ pub trait Hosted: Send {
     fn supports_double(&self) -> bool;
     fn latency(&self) -> i32;
     fn parameters(&self) -> Value;
+    fn parameter_count(&self) -> usize;
     fn set_param(&mut self, index: i32, normalized: f32) -> bool;
     fn param(&self, index: i32) -> f32;
-    fn set_oversampling(&mut self, factor: i32);
-    fn oversampling_latency(&self) -> i32;
     fn process_f32(&mut self, audio: &mut [Vec<f32>], midi: &[[u8; 3]], frames: usize);
     fn process_f64(&mut self, audio: &mut [Vec<f64>], midi: &[[u8; 3]], frames: usize);
     fn show_editor(&mut self);
@@ -56,6 +55,7 @@ pub trait Hosted: Send {
     }
     fn hide_editor(&mut self);
     fn editor_frame(&mut self) -> Option<EditorFrame>;
+    #[allow(clippy::too_many_arguments)] // the editor event as it arrives on the wire
     fn mouse(&mut self, kind: u8, x: f32, y: f32, shift: bool, ctrl: bool, alt: bool, delta_x: f32, delta_y: f32);
     fn key(&mut self, codes: &[u16]);
     fn preset_names(&self) -> Vec<String> {
@@ -213,7 +213,8 @@ fn instantiate_here(id: &str, sample_rate: f32, max_block: usize, channels: usiz
         return None;
     }
     let channels = channels.clamp(1, 2);
-    let max_block = max_block.clamp(1, 8192);
+    // 8192 host samples, times four when oversampled.
+    let max_block = max_block.clamp(1, 32_768);
     let sample_rate = if sample_rate.is_finite() { sample_rate.max(8_000.0) } else { 48_000.0 };
     let input = Box::new(InputView { ptrs: [ptr::null(); 2], frames: 0, channels: 0 });
     let input_ptr = &*input as *const InputView as *mut c_void;
@@ -238,7 +239,6 @@ fn instantiate_here(id: &str, sample_rate: f32, max_block: usize, channels: usiz
         max_block,
         channels,
         editor: false,
-        oversampling: 1,
         latency,
         render_stamp: 0,
         playhead: Box::new(AuPlayhead::new(f64::from(sample_rate))),
@@ -278,7 +278,6 @@ struct AuPlugin {
     max_block: usize,
     channels: usize,
     editor: bool,
-    oversampling: i32,
     latency: i32,
     render_stamp: i64,
     /// Heap address stays put when this plugin moves. The AudioUnit callbacks read it.
@@ -322,6 +321,7 @@ impl AuPlayhead {
 
 struct AuParam {
     id: u32,
+    writable: bool,
     name: String,
     min: f32,
     max: f32,
@@ -371,6 +371,10 @@ impl Hosted for AuPlugin {
         self.latency
     }
 
+    fn parameter_count(&self) -> usize {
+        self.params.len()
+    }
+
     fn parameters(&self) -> Value {
         let list: Vec<Value> = self.params.iter().enumerate().map(|(index, param)| {
             json!({
@@ -383,6 +387,7 @@ impl Hosted for AuPlugin {
                 "numSteps": 0x7fff_ffff_u32,
                 "isBoolean": false,
                 "isDiscrete": false,
+                "isAutomatable": param.writable,
                 "isMeta": false,
                 "isOrientInv": false,
                 "minValue": param.min,
@@ -413,19 +418,6 @@ impl Hosted for AuPlugin {
         norm(param, raw)
     }
 
-    fn set_oversampling(&mut self, factor: i32) {
-        self.oversampling = match factor {
-            2 => 2,
-            4 => 4,
-            _ => 1,
-        };
-    }
-
-    fn oversampling_latency(&self) -> i32 {
-        let _ = self.oversampling;
-        0
-    }
-
     fn process_f32(&mut self, audio: &mut [Vec<f32>], midi: &[[u8; 3]], frames: usize) {
         if self.unit.is_null() || frames == 0 || audio.is_empty() {
             return;
@@ -438,6 +430,7 @@ impl Hosted for AuPlugin {
         if self.scratch.len() < channels || self.scratch.iter().any(|channel| channel.len() < frames) {
             self.scratch = vec![vec![0.0; frames.max(self.max_block)]; channels];
         }
+        #[allow(clippy::needless_range_loop)] // one index over parallel buffers
         for channel in 0..channels {
             self.scratch[channel][..frames].copy_from_slice(&audio[channel][..frames]);
         }
@@ -458,17 +451,16 @@ impl Hosted for AuPlugin {
             mNumberBuffers: channels as u32,
             mBuffers: [AudioBuffer { mNumberChannels: 1, mDataByteSize: 0, mData: ptr::null_mut() }; 2],
         };
+        #[allow(clippy::needless_range_loop)] // one index over parallel buffers
         for channel in 0..channels {
             buffers.mBuffers[channel].mDataByteSize = (frames * 4) as u32;
             buffers.mBuffers[channel].mData = audio[channel].as_mut_ptr() as *mut c_void;
         }
         let mut flags = 0u32;
-        let mut time = AudioTimeStamp::default();
-        time.mSampleTime = self.render_stamp as f64;
-        time.mFlags = 1;
-        time.mRateScalar = 1.0;
+        let time = AudioTimeStamp { mSampleTime: self.render_stamp as f64, mFlags: 1, mRateScalar: 1.0, ..Default::default() };
         let status = unsafe { AudioUnitRender(self.unit, &mut flags, &time, 0, frames as u32, &mut buffers) };
         if status != 0 {
+            #[allow(clippy::needless_range_loop)] // one index over parallel buffers
             for channel in 0..channels {
                 audio[channel][..frames].copy_from_slice(&self.scratch[channel][..frames]);
             }
@@ -651,11 +643,11 @@ fn norm_current(plugin: &AuPlugin, param: &AuParam) -> f32 {
 }
 
 fn prepare_unit(unit: AudioUnit, sample_rate: f32, max_block: usize, channels: usize, input_ptr: *mut c_void) -> bool {
-    let mut max_frames = max_block as u32;
+    let max_frames = max_block as u32;
     if unsafe { AudioUnitSetProperty(unit, PROP_MAX_FRAMES, SCOPE_GLOBAL, 0, &max_frames as *const u32 as *const c_void, 4) } != 0 {
         return false;
     }
-    let mut rate = f64::from(sample_rate);
+    let rate = f64::from(sample_rate);
     unsafe {
         AudioUnitSetProperty(unit, PROP_SAMPLE_RATE, SCOPE_GLOBAL, 0, &rate as *const f64 as *const c_void, 8);
         let _ = rate;
@@ -697,7 +689,7 @@ fn read_parameters(unit: AudioUnit) -> Vec<AuParam> {
         let Some(param) = read_one_parameter(unit, id) else {
             continue;
         };
-        let is_writable = param.writable;
+        let is_writable = param.param.writable;
         if is_writable {
             writable.push(param.param);
         } else {
@@ -710,7 +702,6 @@ fn read_parameters(unit: AudioUnit) -> Vec<AuParam> {
 
 struct ReadParam {
     param: AuParam,
-    writable: bool,
 }
 
 fn read_one_parameter(unit: AudioUnit, id: u32) -> Option<ReadParam> {
@@ -723,8 +714,7 @@ fn read_one_parameter(unit: AudioUnit, id: u32) -> Option<ReadParam> {
     let name = parameter_name(&info);
     let default_norm = norm_range(info.min_value, info.max_value, info.default_value);
     Some(ReadParam {
-        writable: info.flags & PARAM_WRITABLE != 0,
-        param: AuParam { id, name, min: info.min_value, max: info.max_value, default_norm },
+        param: AuParam { id, writable: info.flags & PARAM_WRITABLE != 0, name, min: info.min_value, max: info.max_value, default_norm },
     })
 }
 
@@ -759,7 +749,7 @@ fn describe(kind: u32, subtype: u32, maker: u32, instrument: bool, fallback: &st
 }
 
 fn collect_type(kind: u32, instrument: bool, found: &mut Vec<CatalogPlugin>) {
-    let mut description = AudioComponentDescription {
+    let description = AudioComponentDescription {
         componentType: kind,
         componentSubType: 0,
         componentManufacturer: 0,
@@ -1138,8 +1128,10 @@ const CF_UTF8: u32 = 0x0800_0100;
 type AudioComponent = *mut c_void;
 type AudioUnit = *mut c_void;
 
+#[allow(non_snake_case)] // mirrors the CoreAudio field names
 #[repr(C)]
 #[derive(Clone, Copy)]
+#[derive(Default)]
 struct AudioComponentDescription {
     componentType: u32,
     componentSubType: u32,
@@ -1148,12 +1140,8 @@ struct AudioComponentDescription {
     componentFlagsMask: u32,
 }
 
-impl Default for AudioComponentDescription {
-    fn default() -> Self {
-        Self { componentType: 0, componentSubType: 0, componentManufacturer: 0, componentFlags: 0, componentFlagsMask: 0 }
-    }
-}
 
+#[allow(non_snake_case)] // mirrors the CoreAudio field names
 #[repr(C)]
 struct AudioStreamBasicDescription {
     mSampleRate: f64,
@@ -1167,6 +1155,7 @@ struct AudioStreamBasicDescription {
     mReserved: u32,
 }
 
+#[allow(non_snake_case)] // mirrors the CoreAudio field names
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct AudioBuffer {
@@ -1175,12 +1164,14 @@ struct AudioBuffer {
     mData: *mut c_void,
 }
 
+#[allow(non_snake_case)] // mirrors the CoreAudio field names
 #[repr(C)]
 struct AudioBufferList {
     mNumberBuffers: u32,
     mBuffers: [AudioBuffer; 2],
 }
 
+#[allow(non_snake_case)] // mirrors the CoreAudio field names
 #[repr(C)]
 struct AudioTimeStamp {
     mSampleTime: f64,
@@ -1206,6 +1197,7 @@ impl Default for AudioTimeStamp {
     }
 }
 
+#[allow(non_snake_case)] // mirrors the CoreAudio field names
 #[repr(C)]
 struct RenderCallback {
     inputProc: unsafe extern "C" fn(*mut c_void, *mut u32, *const AudioTimeStamp, u32, u32, *mut AudioBufferList) -> i32,
@@ -1256,6 +1248,7 @@ struct HostCallbackInfo {
     transport2: Option<unsafe extern "C" fn(*mut c_void, *mut u8, *mut u8, *mut u8, *mut f64, *mut u8, *mut f64, *mut f64) -> i32>,
 }
 
+#[allow(clippy::duplicated_attributes)] // one #[link] per framework
 #[link(name = "AudioToolbox", kind = "framework")]
 #[link(name = "CoreFoundation", kind = "framework")]
 unsafe extern "C" {
@@ -1348,11 +1341,7 @@ mod tests {
     fn apple_effect_host_callbacks_report_the_block_position() {
         let id = effect_id();
         let mut plugin = instantiate(&id, 48_000.0, 64, 2).unwrap_or_else(|| panic!("instantiate {id}"));
-        let mut position = PositionInfo::default();
-        position.bpm = 173.0;
-        position.ppq_position = 3.25;
-        position.time_in_samples = 999;
-        position.playing = true;
+        let position = PositionInfo { bpm: 173.0, ppq_position: 3.25, time_in_samples: 999, playing: true, ..Default::default() };
         plugin.set_transport(&position);
         let mut audio = vec![vec![0.0f32; 64], vec![0.0; 64]];
         plugin.process_f32(&mut audio, &[], 64);

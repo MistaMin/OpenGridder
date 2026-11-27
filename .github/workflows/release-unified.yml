@@ -32,7 +32,7 @@ concurrency:
 
 jobs:
   release:
-    name: Modern macOS release (ARM64)
+    name: Modern macOS release (universal)
     runs-on: [self-hosted, macOS, ARM64, opengridder-aax-release]
     timeout-minutes: 90
     env:
@@ -80,6 +80,13 @@ jobs:
             echo "- commit: \`$OG_GIT_COMMIT\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Prepare the universal toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          brew list --versions lilv serd sord sratom zix lv2
+
       - name: Build, stage and sign modern macOS bundles
         shell: bash
         run: |
@@ -102,7 +109,7 @@ jobs:
       - name: Upload modern release bundles
         uses: actions/upload-artifact@v4
         with:
-          name: OpenGridder-${{ inputs.version }}-macos-arm64-build-${{ inputs.build_number }}
+          name: OpenGridder-${{ inputs.version }}-macos-universal-build-${{ inputs.build_number }}
           path: build/release/OpenGridder_artefacts/Release/
           if-no-files-found: error
           retention-days: 14

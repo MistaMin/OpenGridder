@@ -5,7 +5,7 @@
 //! uses `pbcopy` and `pbpaste`, which are the same pasteboard
 //! `SystemClipboard` writes.
 
-use std::io::{Error, ErrorKind, Write};
+use std::io::{Error, Write};
 use std::process::{Command, Stdio};
 
 pub fn set_text(text: &str) -> std::io::Result<()> {
@@ -17,14 +17,14 @@ pub fn set_text(text: &str) -> std::io::Result<()> {
     if status.success() {
         Ok(())
     } else {
-        Err(Error::new(ErrorKind::Other, "pbcopy"))
+        Err(Error::other("pbcopy"))
     }
 }
 
 pub fn get_text() -> std::io::Result<String> {
     let output = Command::new("pbpaste").stdin(Stdio::null()).output()?;
     if !output.status.success() {
-        return Err(Error::new(ErrorKind::Other, "pbpaste"));
+        return Err(Error::other("pbpaste"));
     }
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
 }

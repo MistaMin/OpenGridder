@@ -165,6 +165,33 @@ void OpenGridder_Parameters::PublishLatency() {
     }
 }
 
+// Automation slots follow the remote plug-ins: new names, and the values their editors move.
+void OpenGridder_Parameters::PublishSlots() {
+    if (!mProcessor || !Controller()) return;
+    const uint64_t revision = ag_insert_names_revision(mProcessor);
+    if (revision != mNamesRevision) {
+        mNamesRevision = revision;
+        for (uint32_t i = 0; i < mIds.size(); ++i) {
+            if (i == kOpenGridder_BypassIndex) continue;
+            AAX_IParameter* param = mParameterManager.GetParameterByID(IdForIndex(i));
+            char name[128] = {};
+            if (!param || !ag_insert_param_name(mProcessor, i, name, sizeof name) || std::strcmp(param->Name().CString(), name) == 0) continue;
+            param->SetName(AAX_CString(name));
+            Controller()->SendNotification(AAX_eNotificationEvent_ParameterNameChanged, IdForIndex(i), (uint32_t)mIds[i].size() + 1);
+        }
+    }
+    uint32_t index = 0;
+    double value = 0;
+    // shortcut: 256 per wakeup (about 30 ms) so a large preset change cannot stall the host.
+    for (int n = 0; n < 256 && ag_insert_poll_param(mProcessor, &index, &value); ++n) {
+        const char* id = IdForIndex(index);
+        if (!id) continue;
+        TouchParameter(id);
+        SetParameterNormalizedValue(id, value);
+        ReleaseParameter(id);
+    }
+}
+
 AAX_Result OpenGridder_Parameters::UpdateParameterNormalizedValue(AAX_CParamID iParameterID, double iValue,
                                                                   AAX_EUpdateSource iSource) {
     const AAX_Result result = AAX_CEffectParameters::UpdateParameterNormalizedValue(iParameterID, iValue, iSource);
@@ -199,6 +226,7 @@ AAX_Result OpenGridder_Parameters::NotificationReceived(AAX_CTypeID inNotificati
 
 AAX_Result OpenGridder_Parameters::TimerWakeup() {
     PublishLatency();  // the latency profile is applied on the audio thread, then reported here
+    PublishSlots();
     return AAX_CEffectParameters::TimerWakeup();
 }
 

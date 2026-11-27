@@ -1,0 +1,3 @@
+# og-plugin
+
+@AGENTS.md

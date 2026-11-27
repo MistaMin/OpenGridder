@@ -8,6 +8,7 @@ use og_server::host::instantiate;
 
 fn generate_test_signal(frames: usize, sample_rate: f32) -> Vec<Vec<f32>> {
     let mut sig = vec![vec![0.0f32; frames]; 2];
+    #[allow(clippy::needless_range_loop)] // `i` is the sample time for both channels
     for i in 0..frames {
         let t = i as f32 / sample_rate;
         // Rich harmonic signal: 220Hz fundamental + 880Hz + 2500Hz + 8000Hz + impulsive burst

@@ -28,14 +28,7 @@ pub use worker::{restart_requested, sandbox_chain_child, sandbox_plugin_child, s
 #[cfg(test)]
 mod feature_tests;
 
-use std::io::{Read, Write};
-use std::net::TcpListener;
-use std::time::Duration;
-
-use og_protocol::{
-    audio_shape_ok, read_audio_request, write_audio_response, AudioRequestHeader, HandshakeRequest,
-    HandshakeResponse, PositionInfo, PROTOCOL_VERSION,
-};
+use og_protocol::{HandshakeRequest, PositionInfo, PROTOCOL_VERSION};
 use openplugin::prelude::*;
 
 /// Release version (the VERSION file), stamped at build time.
@@ -51,8 +44,6 @@ pub const BUILD_DATE: &str = env!("OG_BUILD_DATE");
 pub fn build_label() -> String {
     format!("{VERSION} build {BUILD_NUMBER} ({GIT_COMMIT}) {BUILD_DATE}")
 }
-
-const IO_TIMEOUT: Duration = Duration::from_secs(2);
 
 static GAIN_PARAMS: [ParamInfo; 1] = [ParamInfo::new("gain", "Gain", -24.0, 24.0, 0.0, Unit::Db)];
 
@@ -161,12 +152,6 @@ pub enum RejectReason {
     Token,
 }
 
-#[derive(Clone, Debug, PartialEq)]
-pub enum SessionKind {
-    Rejected(RejectReason),
-    Processed { latency: i32, first_sample: f32, playing: bool, tempo: f64 },
-}
-
 static REQUIRED_TOKEN: std::sync::OnceLock<u64> = std::sync::OnceLock::new();
 
 /// Make every handshake carry `token`. `main` calls this; tests and sandbox children do not,
@@ -210,80 +195,14 @@ pub(crate) fn transport_from(position: &PositionInfo) -> Transport {
     transport
 }
 
-/// Accept one client on `listener`, answer the handshake with that listen
-/// port, run one audio block through `plugin`, and write the response.
-pub fn serve_one(listener: TcpListener, plugin: &mut HostedGain) -> std::io::Result<SessionKind> {
-    listener.set_nonblocking(false)?;
-    let (mut stream, _) = listener.accept()?;
-    stream.set_read_timeout(Some(IO_TIMEOUT))?;
-    stream.set_write_timeout(Some(IO_TIMEOUT))?;
-    let listen_port = listener.local_addr()?.port();
-
-    let mut raw = [0u8; HandshakeRequest::WIRE_SIZE];
-    if stream.read_exact(&mut raw).is_err() {
-        return Ok(SessionKind::Rejected(RejectReason::Version));
-    }
-    let Some(req) = HandshakeRequest::from_bytes(&raw) else {
-        return Ok(SessionKind::Rejected(RejectReason::Version));
-    };
-    if let Err(reason) = validate_handshake(&req) {
-        let _ = stream.shutdown(std::net::Shutdown::Both);
-        return Ok(SessionKind::Rejected(reason));
-    }
-
-    let response = HandshakeResponse {
-        version: PROTOCOL_VERSION,
-        flags: 0,
-        port: i32::from(listen_port),
-    };
-    stream.write_all(&response.to_bytes())?;
-
-    let mut header_raw = [0u8; AudioRequestHeader::WIRE_SIZE];
-    stream.read_exact(&mut header_raw)?;
-    let Some(header) = AudioRequestHeader::from_bytes(&header_raw) else {
-        return Ok(SessionKind::Rejected(RejectReason::AudioShape));
-    };
-    if header.is_double
-        || header.midi_events != 0
-        || !audio_shape_ok(header.channels, header.samples, header.midi_events, false)
-        || header.channels != req.channels_in
-    {
-        let _ = stream.shutdown(std::net::Shutdown::Both);
-        return Ok(SessionKind::Rejected(RejectReason::AudioShape));
-    }
-
-    let body = header.channels as usize * header.samples as usize * 4 + PositionInfo::WIRE_SIZE;
-    let mut message = Vec::with_capacity(AudioRequestHeader::WIRE_SIZE + body);
-    message.extend_from_slice(&header_raw);
-    message.resize(message.capacity(), 0);
-    stream.read_exact(&mut message[AudioRequestHeader::WIRE_SIZE..])?;
-    let Some((_header, mut audio, position)) = read_audio_request(&message) else {
-        return Ok(SessionKind::Rejected(RejectReason::AudioShape));
-    };
-
-    plugin.prepare(req.sample_rate as f32, req.samples_per_block as usize, req.channels_in as usize);
-    let transport = transport_from(&position);
-    plugin.set_transport(&transport);
-    let frames = header.samples as usize;
-    plugin.process(&mut ChannelsMut::new(&mut audio), frames);
-    let latency = plugin.latency() as i32;
-    let bytes = write_audio_response(&audio, latency).ok_or_else(|| {
-        std::io::Error::new(std::io::ErrorKind::InvalidData, "hosted plugin returned a shape this alpha cannot answer")
-    })?;
-    stream.write_all(&bytes)?;
-    let first_sample = audio.first().and_then(|c| c.first().copied()).unwrap_or(0.0);
-    Ok(SessionKind::Processed {
-        latency,
-        first_sample,
-        playing: transport.playing,
-        tempo: transport.tempo,
-    })
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use og_protocol::{read_audio_response, write_audio_request, AudioResponseHeader, HandshakeResponse, PositionInfo, PROTOCOL_VERSION};
+    use std::io::{Read, Write};
+    use std::net::TcpListener;
+    use std::time::Duration;
+    const IO_TIMEOUT: Duration = Duration::from_secs(2);
+    use og_protocol::{HandshakeResponse, PROTOCOL_VERSION};
     use std::net::TcpStream;
     use std::thread;
 
@@ -314,54 +233,7 @@ mod tests {
     }
 
     #[test]
-    fn one_socket_session_vs_worker_port_mode() {
-        // Mode 1: One-socket session (serve_one)
-        // Handshake answer carries listen_port and audio flows on the SAME socket connection.
-        {
-            let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-            let listen_port = listener.local_addr().unwrap().port();
-            let server = thread::spawn(move || {
-                let mut plugin = HostedGain::new();
-                plugin.set_gain_db(-6.0);
-                serve_one(listener, &mut plugin).unwrap()
-            });
-
-            let mut stream = TcpStream::connect(("127.0.0.1", listen_port)).unwrap();
-            stream.set_read_timeout(Some(IO_TIMEOUT)).unwrap();
-            stream.set_write_timeout(Some(IO_TIMEOUT)).unwrap();
-            stream.write_all(&handshake(2, 0).to_bytes()).unwrap();
-            let mut raw = [0u8; HandshakeResponse::WIRE_SIZE];
-            stream.read_exact(&mut raw).unwrap();
-            let answer = HandshakeResponse::from_bytes(&raw).unwrap();
-            assert_eq!(answer.version, PROTOCOL_VERSION);
-            assert_eq!(answer.flags, 0);
-            assert_eq!(answer.port, i32::from(listen_port), "serve_one answers with the listen port on the same socket");
-
-            let mut position = PositionInfo::default();
-            position.playing = true;
-            position.bpm = 128.0;
-            let request = write_audio_request(&[vec![0.5; 64], vec![0.25; 64]], &position).unwrap();
-            stream.write_all(&request).unwrap();
-            let mut response = vec![0u8; AudioResponseHeader::WIRE_SIZE + 2 * 64 * 4];
-            stream.read_exact(&mut response).unwrap();
-            let (header, audio) = read_audio_response(&response).unwrap();
-            let expected = 0.5 * expected_linear(-6.0);
-            assert_eq!(header.latency_samples, 0);
-            assert_eq!(header.channels, 2);
-            assert!((audio[0][10] - expected).abs() < 1.0e-5, "{}", audio[0][10]);
-            assert!((audio[1][10] - 0.25 * expected_linear(-6.0)).abs() < 1.0e-5);
-
-            match server.join().unwrap() {
-                SessionKind::Processed { playing, tempo, first_sample, .. } => {
-                    assert!(playing);
-                    assert!((tempo - 128.0).abs() < 1.0e-9);
-                    assert!((first_sample - expected).abs() < 1.0e-5);
-                }
-                other => panic!("expected a processed block, got {other:?}"),
-            }
-        }
-
-        // Mode 2: Worker port mode (serve_clients / serve_worker)
+    fn the_handshake_moves_the_client_to_a_worker_port() {
         // Handshake answer moves client to a distinct worker port (answer.port != listen_port).
         {
             let listener = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -404,21 +276,8 @@ mod tests {
 
     #[test]
     fn sidechain_and_wide_layouts_close_without_an_answer() {
-        // Assert rejection on both serve_one (one-socket path) and serve_clients / serve_worker (worker port path)
         for (channels, sidechain, reason) in [(2, -1, RejectReason::Sidechain), (128, 0, RejectReason::Channels)] {
-            // 1. One-socket path: serve_one
-            let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-            let port = listener.local_addr().unwrap().port();
-            let server = thread::spawn(move || serve_one(listener, &mut HostedGain::new()).unwrap());
-            let mut stream = TcpStream::connect(("127.0.0.1", port)).unwrap();
-            stream.set_read_timeout(Some(IO_TIMEOUT)).unwrap();
-            stream.write_all(&handshake(channels, sidechain).to_bytes()).unwrap();
-            let mut raw = [0u8; 8];
-            let err = stream.read_exact(&mut raw).unwrap_err();
-            assert_eq!(err.kind(), std::io::ErrorKind::UnexpectedEof);
-            assert_eq!(server.join().unwrap(), SessionKind::Rejected(reason));
-
-            // 2. Worker port path: serve_worker (rejects handshake and drops stream without answering)
+            assert_eq!(validate_handshake(&handshake(channels, sidechain)), Err(reason));
             let listener_worker = TcpListener::bind("127.0.0.1:0").unwrap();
             let worker_listen_port = listener_worker.local_addr().unwrap().port();
             let worker_thread = thread::spawn(move || serve_worker(listener_worker));

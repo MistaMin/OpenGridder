@@ -10,10 +10,17 @@ bool ag_insert_param_info(uint32_t,char*,double*,double*,double*,int32_t*);
 bool ag_insert_param_id(uint32_t,char*,uint32_t);
 bool ag_insert_param_text(uint32_t,double,char*,uint32_t);
 double ag_insert_get(void*,uint32_t);
+double ag_insert_rate(void*);
+float ag_insert_meter(void*,bool ppm,bool output,uint32_t channel);
 bool ag_insert_set(void*,uint32_t,double);
 bool ag_insert_toggle_ab(void*);
 bool ag_insert_is_b(void*);
 uint32_t ag_insert_latency(void*);
+// Automation slots: names follow the loaded remote plug-ins, and values the server changes
+// (its editor, a preset) are polled on the main thread.
+bool ag_insert_param_name(void*,uint32_t,char*,uint32_t);
+uint64_t ag_insert_names_revision(void*);
+bool ag_insert_poll_param(void*,uint32_t* index,double* normalized);
 bool ag_insert_process(void*,const float*const*,float*const*,uint32_t,uint32_t,bool);
 bool ag_insert_process64(void*,const double*const*,double*const*,uint32_t,uint32_t,bool);
 uint32_t ag_insert_save(void*,uint8_t*,uint32_t);

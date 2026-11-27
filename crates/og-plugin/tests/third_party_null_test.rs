@@ -41,6 +41,7 @@ fn third_party_plugin_remote_vs_local_null_test() {
 
         let frames = 256;
         let mut test_signal = vec![vec![0.0f32; frames]; 2];
+        #[allow(clippy::needless_range_loop)] // `i` is the sample time for both channels
         for i in 0..frames {
             let t = i as f32 / 48000.0;
             let s = (2.0 * std::f32::consts::PI * 220.0 * t).sin() * 0.4

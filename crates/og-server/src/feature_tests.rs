@@ -748,6 +748,7 @@ fn processed_midi_returns_on_the_audio_response() {
     session.finish();
 }
 
+#[allow(clippy::type_complexity)]
 fn exchange_f32_midi(
     session: &mut Session,
     channels: &[Vec<f32>],
@@ -1778,11 +1779,7 @@ fn worker_playhead_follows_each_audio_block() {
     assert_eq!(initial, (120.0, false, 0, 0.0), "playhead before audio was {initial:?}");
 
     let ones = vec![vec![1.0f32; 64], vec![1.0; 64]];
-    let mut first = PositionInfo::default();
-    first.bpm = 173.0;
-    first.playing = true;
-    first.time_in_samples = 999;
-    first.ppq_position = 3.25;
+    let first = PositionInfo { bpm: 173.0, playing: true, time_in_samples: 999, ppq_position: 3.25, ..Default::default() };
     let (_header, audio) = exchange_f32_at(&mut session, &ones, &[], first);
     assert!((audio[0][0] - 1.0).abs() < 1.0e-4, "playhead changed unity gain to {}", audio[0][0]);
     let got = plugin_settings(&mut session, 0);
@@ -1792,11 +1789,7 @@ fn worker_playhead_follows_each_audio_block() {
     assert_eq!(parsed["v"], 1);
     assert!((parsed["params"][0].as_f64().unwrap() - 0.5).abs() < 1.0e-4, "gain chunk changed");
 
-    let mut second = PositionInfo::default();
-    second.bpm = 90.0;
-    second.playing = false;
-    second.time_in_samples = 10;
-    second.ppq_position = 0.5;
+    let second = PositionInfo { bpm: 90.0, playing: false, time_in_samples: 10, ppq_position: 0.5, ..Default::default() };
     let (_header, audio) = exchange_f32_at(&mut session, &ones, &[], second);
     assert!((audio[0][0] - 1.0).abs() < 1.0e-4, "second playhead changed unity gain to {}", audio[0][0]);
     let got = plugin_settings(&mut session, 0);
@@ -1935,11 +1928,8 @@ fn key_codes(codes: &[u16]) -> Vec<u8> {
 
 fn drain_inbound(session: &mut Session) {
     session.inbound.set_read_timeout(Some(Duration::from_millis(200))).unwrap();
-    loop {
-        match read_cmd_result(&mut session.inbound) {
-            Ok((ty, _)) => assert_eq!(ty, PLUGIN_STATUS, "unexpected command-in message {ty} while draining"),
-            Err(_) => break,
-        }
+    while let Ok((ty, _)) = read_cmd_result(&mut session.inbound) {
+        assert_eq!(ty, PLUGIN_STATUS, "unexpected command-in message {ty} while draining");
     }
     session.inbound.set_read_timeout(Some(COMMAND_WAIT)).unwrap();
 }

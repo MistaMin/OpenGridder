@@ -42,7 +42,6 @@ cp -R "$STAGE/CLAP/OpenGridder.clap" "$PKG_STAGE/clap/Library/Audio/Plug-Ins/CLA
 cp -R "$STAGE/LV2/OpenGridder.lv2" "$PKG_STAGE/lv2/Library/Audio/Plug-Ins/LV2/"
 cp -R "$STAGE/AAX/OpenGridder.aaxplugin" "$PKG_STAGE/aax/Library/Application Support/Avid/Audio/Plug-Ins/"
 cp -R "$STAGE/Standalone/OpenGridder Server.app" "$PKG_STAGE/app/Applications/"
-cp "$STAGE/Standalone/OpenGridderTray" "$PKG_STAGE/app/Applications/"
 
 # Strip extended attributes and AppleDouble files
 xattr -cr "$PKG_STAGE" 2>/dev/null || true
@@ -129,9 +128,38 @@ cat << 'PLIST' > "$PKG_STAGE/aax-components.plist"
 </plist>
 PLIST
 
+cat << 'PLIST' > "$PKG_STAGE/clap-components.plist"
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<array>
+	<dict>
+		<key>BundleIsRelocatable</key>
+		<false/>
+		<key>BundleIsVersionChecked</key>
+		<false/>
+		<key>BundleOverwriteAction</key>
+		<string>upgrade</string>
+		<key>RootRelativeBundlePath</key>
+		<string>Library/Audio/Plug-Ins/CLAP/OpenGridder.clap</string>
+	</dict>
+</array>
+</plist>
+PLIST
+
+# Releases up to 0.1.1-alpha installed the CLAP as a flat file; clear it before the bundle lands.
+mkdir -p "$PKG_STAGE/clap-scripts"
+cat << 'SCRIPT' > "$PKG_STAGE/clap-scripts/preinstall"
+#!/bin/sh
+old="$3/Library/Audio/Plug-Ins/CLAP/OpenGridder.clap"
+if [ -f "$old" ]; then rm -f "$old"; fi
+exit 0
+SCRIPT
+chmod +x "$PKG_STAGE/clap-scripts/preinstall"
+
 pkgbuild --root "$PKG_STAGE/vst3" --component-plist "$PKG_STAGE/vst3-components.plist" --install-location "/" --identifier com.opengrid.opengridder.pkg.vst3 --version "$VER" "$PKG_STAGE/pkgs/vst3.pkg"
 pkgbuild --root "$PKG_STAGE/au" --component-plist "$PKG_STAGE/au-components.plist" --install-location "/" --identifier com.opengrid.opengridder.pkg.au --version "$VER" "$PKG_STAGE/pkgs/au.pkg"
-pkgbuild --root "$PKG_STAGE/clap" --install-location "/" --identifier com.opengrid.opengridder.pkg.clap --version "$VER" "$PKG_STAGE/pkgs/clap.pkg"
+pkgbuild --root "$PKG_STAGE/clap" --component-plist "$PKG_STAGE/clap-components.plist" --scripts "$PKG_STAGE/clap-scripts" --install-location "/" --identifier com.opengrid.opengridder.pkg.clap --version "$VER" "$PKG_STAGE/pkgs/clap.pkg"
 pkgbuild --root "$PKG_STAGE/lv2" --install-location "/" --identifier com.opengrid.opengridder.pkg.lv2 --version "$VER" "$PKG_STAGE/pkgs/lv2.pkg"
 pkgbuild --root "$PKG_STAGE/aax" --component-plist "$PKG_STAGE/aax-components.plist" --install-location "/" --identifier com.opengrid.opengridder.pkg.aax --version "$VER" "$PKG_STAGE/pkgs/aax.pkg"
 pkgbuild --root "$PKG_STAGE/app" --component-plist "$PKG_STAGE/app-components.plist" --install-location "/" --identifier com.opengrid.opengridder.pkg.app --version "$VER" "$PKG_STAGE/pkgs/app.pkg"
@@ -141,7 +169,7 @@ cat << XML > "$PKG_STAGE/distribution.xml"
 <?xml version="1.0" encoding="utf-8"?>
 <installer-gui-script minSpecVersion="2">
     <title>OpenGridder $VER</title>
-    <options customize="always" require-scripts="false"/>
+    <options customize="always" require-scripts="false" hostArchitectures="arm64,x86_64"/>
     <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
     <choices-outline>
         <line choice="choice_app"/>
@@ -151,7 +179,7 @@ cat << XML > "$PKG_STAGE/distribution.xml"
         <line choice="choice_lv2"/>
         <line choice="choice_aax"/>
     </choices-outline>
-    <choice id="choice_app" title="OpenGridder Server &amp; Tray">
+    <choice id="choice_app" title="OpenGridder Server">
         <pkg-ref id="com.opengrid.opengridder.pkg.app"/>
     </choice>
     <choice id="choice_vst3" title="VST3 Plugin">
@@ -251,16 +279,19 @@ cat << MANIFEST > "$OGPM_TARGET/opengrid-manifest.json"
   "version": "$VER",
   "released": "$RELEASE_DATE",
   "highlights": [
-    "OpenGridder $VER for current Macs: server, tray, Audio Unit, VST3, CLAP, LV2, and 64-bit AAX",
+    "OpenGridder $VER for current Macs: server, Audio Unit, VST3, CLAP, LV2, and 64-bit AAX (macOS 11 or later)",
     "The disk image also carries the OG-RTAS beta and OG-TDM alpha for Pro Tools 8, 9, and 10",
-    "Oversampling on a light plug-in adds 2 samples at 2x and 3 samples at 4x",
+    "Every parameter a remote plug-in lets a host automate can be automated from the DAW",
+    "Oversampling a remote plug-in adds a few samples of delay, reported to the DAW",
+    "Runs on Apple silicon and Intel Macs",
     "Signed with Developer ID and notarized by Apple"
   ],
   "archives": [
     {
       "os": "macos",
       "arch": [
-        "universal"
+        "arm64",
+        "x86_64"
       ],
       "min_os": "11.0",
       "build_class": "modern",
@@ -291,10 +322,6 @@ cat << MANIFEST > "$OGPM_TARGET/opengrid-manifest.json"
         {
           "format": "standalone",
           "path": "Applications/OpenGridder Server.app"
-        },
-        {
-          "format": "standalone",
-          "path": "Applications/OpenGridderTray"
         }
       ]
     },

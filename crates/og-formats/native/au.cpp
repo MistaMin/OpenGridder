@@ -5,6 +5,7 @@
 #include <AudioToolbox/AudioToolbox.h>
 #include <AudioUnit/AudioUnit.h>
 #include <CoreFoundation/CoreFoundation.h>
+#include "ticker.h"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -27,12 +28,28 @@ struct Au {
  std::vector<Listener> listeners;
  std::vector<Notify> notifies;
  float input[2][8192]{};float output[2][8192]{};
+ // Main-thread timer: the host hears about latency, slot names and values the server changed.
+ AgTicker timer;uint32_t told_latency=0;uint64_t told_names=0;
+ void tell();
  Au(){format.mSampleRate=48000;format.mFormatID=kAudioFormatLinearPCM;format.mFormatFlags=kAudioFormatFlagsNativeFloatPacked|kAudioFormatFlagIsNonInterleaved;format.mBytesPerPacket=format.mBytesPerFrame=4;format.mFramesPerPacket=1;format.mChannelsPerFrame=2;format.mBitsPerChannel=32;}
- ~Au(){ag_insert_destroy(processor);}
+ ~Au(){timer.stop();ag_insert_destroy(processor);}
  void changed(UInt32 id,UInt32 scope=0,UInt32 element=0){for(const auto& l:listeners)if(l.id==id&&l.proc)l.proc(l.data,component,id,scope,element);}
 };
 Au* au(void* self){return static_cast<Au*>(self);}
-OSStatus open(void* self,AudioComponentInstance instance){au(self)->component=instance;return OK;}
+void Au::tell(){
+ const uint32_t latency=ag_insert_latency(processor);
+ if(latency!=told_latency){told_latency=latency;changed(kAudioUnitProperty_Latency);}
+ const uint64_t names=ag_insert_names_revision(processor);
+ if(names!=told_names){told_names=names;changed(kAudioUnitProperty_ParameterList);for(UInt32 i=0;i<ag_insert_param_count();++i)changed(kAudioUnitProperty_ParameterInfo,kAudioUnitScope_Global,i);}
+ uint32_t index=0;double normalized=0;
+ // shortcut: 256 per tick so a large preset change cannot stall the host.
+ for(int n=0;n<256&&ag_insert_poll_param(processor,&index,&normalized);++n){
+  AudioUnitEvent event{};event.mArgument.mParameter={component,index,kAudioUnitScope_Global,0};
+  for(auto type:{kAudioUnitEvent_BeginParameterChangeGesture,kAudioUnitEvent_ParameterValueChange,kAudioUnitEvent_EndParameterChangeGesture}){event.mEventType=type;AUEventListenerNotify(nullptr,nullptr,&event);}
+ }
+}
+void au_tick(void* self){static_cast<Au*>(self)->tell();}
+OSStatus open(void* self,AudioComponentInstance instance){auto* a=au(self);a->component=instance;a->timer.start(a,au_tick);return OK;}
 OSStatus close(void* self){delete au(self);return OK;}
 OSStatus initialize(void* self){auto* a=au(self);if(a->initialized)return OK;if(!ag_insert_prepare(a->processor,a->format.mSampleRate,a->maximum,a->format.mChannelsPerFrame))return kAudioUnitErr_FormatNotSupported;a->initialized=true;return OK;}
 OSStatus uninitialize(void* self){au(self)->initialized=false;ag_insert_reset(au(self)->processor);return OK;}
@@ -94,7 +111,7 @@ OSStatus get_property(void* self,AudioUnitPropertyID id,AudioUnitScope scope,Aud
  case kAudioUnitProperty_MakeConnection:*(AudioUnitConnection*)out=a->connection;break;
  case kAudioUnitProperty_SupportedNumChannels:{auto* list=(AUChannelInfo*)out;list[0]={1,1};list[1]={2,2};break;}
  case kAudioUnitProperty_ParameterList:{auto* list=(AudioUnitParameterID*)out;for(UInt32 i=0;i<ag_insert_param_count();++i)list[i]=i;break;}
- case kAudioUnitProperty_ParameterInfo:{auto* p=(AudioUnitParameterInfo*)out;std::memset(p,0,sizeof(*p));char name[128];double lo,hi,def;int32_t steps;ag_insert_param_info(element,name,&lo,&hi,&def,&steps);std::strncpy(p->name,name,sizeof(p->name)-1);p->cfNameString=CFStringCreateWithCString(nullptr,name,kCFStringEncodingUTF8);p->flags=kAudioUnitParameterFlag_IsReadable|kAudioUnitParameterFlag_IsWritable|kAudioUnitParameterFlag_HasCFNameString|kAudioUnitParameterFlag_CFNameRelease;p->minValue=lo;p->maxValue=hi;p->defaultValue=lo+def*(hi-lo);p->unit=steps?kAudioUnitParameterUnit_Indexed:kAudioUnitParameterUnit_Generic;if(element==3||element==6)p->unit=kAudioUnitParameterUnit_Decibels;if(element==4)p->unit=kAudioUnitParameterUnit_Percent;if(element==0)p->unit=kAudioUnitParameterUnit_Boolean;break;}
+ case kAudioUnitProperty_ParameterInfo:{auto* p=(AudioUnitParameterInfo*)out;std::memset(p,0,sizeof(*p));char name[128]={};double lo,hi,def;int32_t steps;ag_insert_param_info(element,nullptr,&lo,&hi,&def,&steps);ag_insert_param_name(a->processor,element,name,sizeof(name));std::strncpy(p->name,name,sizeof(p->name)-1);p->cfNameString=CFStringCreateWithCString(nullptr,name,kCFStringEncodingUTF8);p->flags=kAudioUnitParameterFlag_IsReadable|kAudioUnitParameterFlag_IsWritable|kAudioUnitParameterFlag_HasCFNameString|kAudioUnitParameterFlag_CFNameRelease;p->minValue=lo;p->maxValue=hi;p->defaultValue=lo+def*(hi-lo);p->unit=steps?kAudioUnitParameterUnit_Indexed:kAudioUnitParameterUnit_Generic;if(element==3||element==6)p->unit=kAudioUnitParameterUnit_Decibels;if(element==4)p->unit=kAudioUnitParameterUnit_Percent;if(element==0)p->unit=kAudioUnitParameterUnit_Boolean;break;}
  default:return kAudioUnitErr_InvalidProperty;
  }return OK;
 }

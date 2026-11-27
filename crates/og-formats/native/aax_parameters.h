@@ -35,6 +35,7 @@ public:
 
 private:
     void PublishLatency();
+    void PublishSlots();
     void PushProcessorValuesToHost();
     std::vector<uint8_t> SaveState() const;
     const char* IdForIndex(uint32_t index) const;
@@ -44,6 +45,7 @@ private:
     bool mPrepared = false;
     std::atomic<bool> mOffline{false};
     int32_t mReportedLatency = -1;
+    uint64_t mNamesRevision = 0;
     int64_t mFallbackSample = 0;
     std::vector<std::string> mIds;               // ag index -> AAX parameter id
     std::map<std::string, uint32_t> mIndexOfId;  // AAX parameter id -> ag index

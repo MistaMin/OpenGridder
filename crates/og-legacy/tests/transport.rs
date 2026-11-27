@@ -204,26 +204,20 @@ fn core_sharing_four_stereo_streams_isolation_and_stress() {
     // Stream 1: slots [2, 3]
     // Stream 2: slots [4, 5]
     // Stream 3: slots [6, 7]
-    let slots = vec![
-        Timeslots::new(16, vec![0, 1]).unwrap(),
+    let slots = [Timeslots::new(16, vec![0, 1]).unwrap(),
         Timeslots::new(16, vec![2, 3]).unwrap(),
         Timeslots::new(16, vec![4, 5]).unwrap(),
-        Timeslots::new(16, vec![6, 7]).unwrap(),
-    ];
-    let mut transports = vec![
+        Timeslots::new(16, vec![6, 7]).unwrap()];
+    let mut transports = [Transport::new(4, 16, 2).unwrap(),
         Transport::new(4, 16, 2).unwrap(),
         Transport::new(4, 16, 2).unwrap(),
-        Transport::new(4, 16, 2).unwrap(),
-        Transport::new(4, 16, 2).unwrap(),
-    ];
+        Transport::new(4, 16, 2).unwrap()];
 
     // 4 distinct signal patterns
-    let audios = vec![
-        fixture(32),
+    let audios = [fixture(32),
         vec![Pcm24::from_i32(0x112233).unwrap(); 32],
         vec![Pcm24::from_i32(0x445566).unwrap(); 32],
-        vec![Pcm24::from_i32(0x778899).unwrap(); 32],
-    ];
+        vec![Pcm24::from_i32(0x778899).unwrap(); 32]];
 
     // Render all 4 streams into the shared 16-slot bus
     let mut combined_bus = vec![Pcm24::ZERO; 16 * 16]; // 16 frames of 16 slots

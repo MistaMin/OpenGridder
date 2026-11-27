@@ -129,6 +129,24 @@ pub extern "C" fn og_legacy_pcm_api_version() -> u32 {
     API_VERSION
 }
 
+/// Deterministic fixed-point fixtures: signed edges followed by xorshift noise.
+pub fn fixture(words: usize) -> Vec<Pcm24> {
+    let edges = [-8388608, 8388607, -1, 0, 1, -3, 3, 4194304];
+    let mut seed = 0x56300321u32;
+    (0..words)
+        .map(|i| {
+            seed ^= seed << 13;
+            seed ^= seed >> 17;
+            seed ^= seed << 5;
+            Pcm24::from_word(if i < edges.len() {
+                edges[i] as u32
+            } else {
+                seed
+            })
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -190,22 +208,4 @@ mod tests {
         assert_eq!(SLOT_COUNT, 32);
         assert_eq!(FRAME_COUNT, 64);
     }
-}
-
-/// Deterministic fixed-point fixtures: signed edges followed by xorshift noise.
-pub fn fixture(words: usize) -> Vec<Pcm24> {
-    let edges = [-8388608, 8388607, -1, 0, 1, -3, 3, 4194304];
-    let mut seed = 0x56300321u32;
-    (0..words)
-        .map(|i| {
-            seed ^= seed << 13;
-            seed ^= seed >> 17;
-            seed ^= seed << 5;
-            Pcm24::from_word(if i < edges.len() {
-                edges[i] as u32
-            } else {
-                seed
-            })
-        })
-        .collect()
 }
