@@ -78,7 +78,7 @@ impl DeadmanScanner {
     /// Process scan results / startup check:
     /// If deadman file still exists (meaning a crash occurred while scanning),
     /// read the culprit plugin ID, add it to blacklist, and delete deadman file.
-    pub fn process_crash_deadman(&self) -> Vec<String> {
+    pub fn recover_crash_deadman(&self) -> Vec<String> {
         let mut blacklisted = Vec::new();
         if self.deadman_file.exists() {
             if let Ok(file) = File::open(&self.deadman_file) {
@@ -139,7 +139,7 @@ mod tests {
         assert!(deadman.exists(), "deadman file must exist during scan");
 
         // 3. Next startup / scanner recovery processes deadman crash file
-        let recovered = scanner.process_crash_deadman();
+        let recovered = scanner.recover_crash_deadman();
         assert_eq!(recovered, vec!["bad-plugin-crash".to_string()]);
         assert!(!deadman.exists(), "deadman file must be removed after crash processing");
         assert!(scanner.read_blacklist().contains("bad-plugin-crash"), "culprit must be added to blacklist");
