@@ -326,14 +326,15 @@ impl PluginChain {
         let count = if layout == "Multi-Mono" { self.channels.max(1) } else { 1 };
         let bus_channels = if layout == "Mono" || layout == "Multi-Mono" { 1 } else { self.channels };
         let settings = json.get("settings").and_then(|v| v.as_str()).unwrap_or("").to_string();
-        Some(LoadRequest { id, settings, sample_rate: self.sample_rate, max_block: self.max_block, bus_channels, count })
+        Some(LoadRequest { id, settings, sample_rate: self.sample_rate, max_block: self.max_block, bus_channels, count, ranges: Vec::new() })
     }
 
     pub fn instantiate_for(request: &LoadRequest) -> Vec<Box<dyn host::Hosted>> {
         let mut instances = Vec::with_capacity(request.count);
         for _ in 0..request.count {
             match host::instantiate(&request.id, request.sample_rate, request.max_block, request.bus_channels) {
-                Some(plugin) => {
+                Some(mut plugin) => {
+                    plugin.set_ranges(&request.ranges);
                     // All of the set-up runs on the main thread, where the plug-in was created,
                     // as in AudioGridder (JUCE's message thread). A JUCE plug-in that sets up
                     // lazily (Acustica's NUW) makes the first thread that touches its runtime
@@ -418,6 +419,7 @@ impl PluginChain {
             // state per instance if a client ever edits them separately.
             bus_channels: if slot.layout == "Mono" || slot.layout == "Multi-Mono" { 1 } else { channels },
             count: 1 + slot.more.len(),
+            ranges: plugin.ranges(),
         };
         Some(OversamplingJob { index, factor, target: plugin.editor_target(), request })
     }
@@ -1447,6 +1449,8 @@ pub struct LoadRequest {
     pub max_block: usize,
     pub bus_channels: usize,
     pub count: usize,
+    /// Parameter ranges to keep (see `Hosted::set_ranges`); empty for a new plug-in.
+    pub ranges: Vec<(f32, f32)>,
 }
 
 impl Drop for PluginChain {
@@ -1770,6 +1774,26 @@ mod tests {
     }
 
     use super::*;
+
+    /// Apple's low-pass has a cutoff range that ends at half the sample rate.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn oversampling_keeps_a_rate_dependent_parameter_where_it_was() {
+        let mut chain = PluginChain::new(2);
+        let body = command::json_payload(&serde_json::json!({"id": "au:aufx:lpas:appl"}));
+        chain.handle(og_protocol::command::ADD_PLUGIN, &body);
+        let cutoff = chain.slots[0].param(0);
+        for factor in [2i32, 4, 1] {
+            let body = [0i32.to_le_bytes(), factor.to_le_bytes()].concat();
+            let mut job = chain.oversampling_job(&body).expect("a hosted plug-in is reloaded");
+            let instances = job.instantiate();
+            chain.finish_oversampling(job, instances);
+            assert_eq!(chain.slots[0].oversampling, factor);
+            let now = chain.slots[0].param(0);
+            assert!((now - cutoff).abs() < 1.0e-4, "x{factor}: cutoff moved from {cutoff} to {now}");
+        }
+    }
+
     use og_protocol::command::{ADD_PLUGIN, ADD_PLUGIN_RESULT, PARAMETERS, PRESETS, SET_MONO_CHANNELS};
 
     #[test]

@@ -45,6 +45,14 @@ pub trait Hosted: Send {
     fn parameter_count(&self) -> usize;
     fn set_param(&mut self, index: i32, normalized: f32) -> bool;
     fn param(&self, index: i32) -> f32;
+    /// The plain range behind each parameter's 0..1 value, where this host does the scaling
+    /// (Audio Units). A range may follow the sample rate (AULowpass's cutoff).
+    fn ranges(&self) -> Vec<(f32, f32)> {
+        Vec::new()
+    }
+    /// Keep 0..1 meaning the same plain value in an instance opened at another rate.
+    /// shortcut: VST3, CLAP and LV2 are left as they are; add this if one scales with the rate.
+    fn set_ranges(&mut self, _ranges: &[(f32, f32)]) {}
     fn process_f32(&mut self, audio: &mut [Vec<f32>], midi: &[[u8; 3]], frames: usize);
     fn process_f64(&mut self, audio: &mut [Vec<f64>], midi: &[[u8; 3]], frames: usize);
     fn show_editor(&mut self);
@@ -396,6 +404,18 @@ impl Hosted for AuPlugin {
             })
         }).collect();
         Value::Array(list)
+    }
+
+    fn ranges(&self) -> Vec<(f32, f32)> {
+        self.params.iter().map(|param| (param.min, param.max)).collect()
+    }
+
+    fn set_ranges(&mut self, ranges: &[(f32, f32)]) {
+        for (param, &(min, max)) in self.params.iter_mut().zip(ranges) {
+            let default = denorm(param, param.default_norm);
+            (param.min, param.max) = (min, max);
+            param.default_norm = norm(param, default);
+        }
     }
 
     fn set_param(&mut self, index: i32, normalized: f32) -> bool {
