@@ -6,6 +6,8 @@ their audio and editors back into the DAW. The current pre-release is
 
 ## Download
 
+**Not published yet:** these links work once 0.3.0-alpha is released.
+
 Files are on the [0.3.0-alpha release page](https://github.com/MistaMin/OpenGridder/releases/tag/v0.3.0-alpha):
 
 - [macOS installer](https://github.com/MistaMin/OpenGridder/releases/download/v0.3.0-alpha/OpenGridder-0.3.0-alpha-macos.pkg) (server, AU, VST3, CLAP, LV2, AAX; signed and notarized)
