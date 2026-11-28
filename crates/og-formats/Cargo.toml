@@ -12,6 +12,6 @@ crate-type = ["cdylib"]
 [dependencies]
 og-plugin = { workspace = true }
 openplugin = { workspace = true }
-goodlookindri-shell = { git = "https://github.com/MistaMin/OpenPluginSDK", rev = "19fac89" }
+goodlookindri-shell = { git = "https://github.com/MistaMin/OpenPluginSDK", rev = "247999b" }
 
 og-protocol = { workspace = true }

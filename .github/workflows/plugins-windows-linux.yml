@@ -11,7 +11,7 @@ permissions:
 
 env:
   # Must match the `openplugin` rev in Cargo.toml.
-  OPENPLUGINSDK_REF: 19fac89
+  OPENPLUGINSDK_REF: 247999b
   VST3_SDK_REF: v3.7.12_build_20
 
 jobs:

@@ -9,7 +9,7 @@ license = "MIT"
 publish = false
 
 [workspace.dependencies]
-openplugin = { git = "https://github.com/MistaMin/OpenPluginSDK", rev = "19fac89" }
+openplugin = { git = "https://github.com/MistaMin/OpenPluginSDK", rev = "247999b" }
 og-protocol = { path = "crates/og-protocol" }
 og-plugin = { path = "crates/og-plugin" }
 og-legacy = { path = "crates/og-legacy" }
