@@ -33,5 +33,6 @@ Automated tests and format validators on macOS; build checks on Windows and Linu
 - No DAW testing on any system. `auval` was not run.
 - Windows and Linux plug-ins have never been run in a host or against a server.
 - Intel Mac binaries have not run on Intel hardware.
+- Windows and Linux: the plug-in's network audio thread runs at normal priority, so dropouts are more likely under load.
 - LV2: a value changed while no audio runs may not be in a saved project.
 - There is no user manual yet.

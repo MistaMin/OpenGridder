@@ -74,6 +74,7 @@ mod tests {
         assert_eq!(block_period_ms(512, 48_000.0), 10.0);
         assert_eq!(block_period_ms(32, 48_000.0), 1.0);
         let granted = std::thread::spawn(|| make_current_thread_realtime(block_period_ms(256, 48_000.0))).join().unwrap();
-        assert!(granted, "thread_policy_set refused the time-constraint policy");
+        // Only macOS has the policy; elsewhere the thread keeps its normal priority.
+        assert_eq!(granted, cfg!(target_os = "macos"), "time-constraint policy");
     }
 }
