@@ -90,7 +90,15 @@ impl Plugin for NetworkInsert {
     }
 
     fn set_param(&mut self, id: &str, value: f32) -> bool {
-        self.plugin.set_param(id, value)
+        let before = self.plugin.param(id);
+        let known = self.plugin.set_param(id, value);
+        // Only a change is automation: hosts also repeat every value they hold.
+        if let (Some(slot), Some(now)) = (crate::slot_index(id), self.plugin.param(id)) {
+            if before != Some(now) {
+                self.control.host_write(slot, now);
+            }
+        }
+        known
     }
 
     fn param(&self, id: &str) -> Option<f32> {
@@ -229,6 +237,13 @@ mod tests {
         let quiet = render(&mut insert);
         assert!((quiet - 10f32.powf(-6.0 / 20.0)).abs() < 1.0e-4, "automated gain {quiet}");
         let saved = insert.save_state().unwrap();
-        assert!(String::from_utf8(saved).unwrap().contains("Builtin-gain"));
+        assert!(String::from_utf8(saved.clone()).unwrap().contains("Builtin-gain"));
+        // A save with no audio block after the change must still hold it.
+        let settings = |bytes: &[u8]| serde_json::from_slice::<serde_json::Value>(bytes).unwrap()["loadedPlugins"][0][2].clone();
+        insert.set_param("slot_0", 0.25);
+        let immediate = settings(&insert.save_state().unwrap());
+        assert_ne!(immediate, settings(&saved), "the change was not saved");
+        render(&mut insert);
+        assert_eq!(immediate, settings(&insert.save_state().unwrap()));
     }
 }

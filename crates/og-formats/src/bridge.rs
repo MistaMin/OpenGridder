@@ -316,6 +316,12 @@ pub unsafe extern "C" fn ag_insert_set(p: *mut c_void, i: u32, normalized: f64) 
     let value = plain.to_bits();
     if n.values[i as usize].swap(value, Ordering::Relaxed) != value {
         n.revision.fetch_add(1, Ordering::Relaxed);
+        // A host repeating the value the server just reported is not a change to send.
+        if let Some(slot) = (i as usize).checked_sub(CONSOLE_PARAMS) {
+            if n.echoes[slot].load(Ordering::Acquire) != value {
+                n.live_ctrl.host_write(slot, plain);
+            }
+        }
     }
     if i == LATENCY_PARAM {
         let profile = og_plugin::profile_samples(plain.round() as i32);
@@ -1115,6 +1121,40 @@ pub unsafe extern "C" fn ag_insert_endpoint(p: *mut c_void, buf: *mut c_char, ca
 mod review_tests {
     use super::*;
     use openplugin::prelude::ChannelsMut;
+    /// VST3, AU and AAX hosts may save right after a change, before any audio block.
+    #[test]
+    fn a_save_holds_a_slot_change_no_audio_block_has_carried() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        std::thread::spawn(move || og_server::serve_worker(listener));
+        let state = format!(
+            r#"{{"version":7,"activeServer":"127.0.0.1:{port}","loadedPlugins":[["Builtin-gain","Builtin-gain","6",null,[],false,"Stereo",0]]}}"#
+        );
+        unsafe {
+            let raw = ag_insert_create();
+            assert!(ag_insert_prepare(raw, 48_000.0, 64, 2));
+            assert!(ag_insert_load(raw, state.as_ptr(), state.len() as u32));
+            let n = native(raw).unwrap();
+            let limit = std::time::Instant::now() + std::time::Duration::from_secs(10);
+            while (!n.live_ctrl.connected() || n.live_ctrl.lane_name(0).is_none()) && std::time::Instant::now() < limit {
+                std::thread::sleep(std::time::Duration::from_millis(2));
+            }
+            assert!(n.live_ctrl.lane_name(0).is_some(), "no automation slot");
+            let (mut index, mut value) = (0, 0.0);
+            while ag_insert_poll_param(raw, &mut index, &mut value) {}
+            let settings = || {
+                let mut bytes = vec![0u8; 1 << 20];
+                let length = ag_insert_save(raw, bytes.as_mut_ptr(), bytes.len() as u32) as usize;
+                bytes.truncate(length);
+                String::from_utf8(bytes).unwrap()
+            };
+            let before = settings();
+            assert!(ag_insert_set(raw, CONSOLE_PARAMS as u32, 0.25));
+            assert_ne!(settings(), before, "the change was not saved");
+            ag_insert_destroy(raw);
+        }
+    }
+
     #[test]
     fn midi_and_full_position_reach_the_audio_owned_instance() {
         unsafe {

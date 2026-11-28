@@ -13,7 +13,7 @@ use std::{
     collections::VecDeque,
     net::{Shutdown, TcpStream},
     sync::{
-        atomic::{AtomicBool, AtomicI32, AtomicPtr, AtomicU64, AtomicUsize, Ordering},
+        atomic::{AtomicBool, AtomicI32, AtomicPtr, AtomicU32, AtomicU64, AtomicUsize, Ordering},
         mpsc::{self, SyncSender},
         Arc, Mutex,
     },
@@ -24,6 +24,8 @@ const POOL: usize = 8;
 /// Automation changes one block can carry; the rest ride the next one.
 const WRITES: usize = 256;
 const FRAMES: usize = 8192;
+/// No host write is waiting (the bits of a NaN, which a slot value never is).
+const NO_WRITE: u32 = u32::MAX;
 
 struct Packet {
     audio: Vec<Vec<f32>>,
@@ -89,18 +91,22 @@ impl Lanes {
     fn target(&self, lane: usize) -> Option<&Lane> {
         self.table.get(lane).and_then(Option::as_ref)
     }
-    /// A value read from the server: queue it for the DAW if it moved.
-    fn report(&mut self, lane: usize, value: f32) {
+    /// A value read from the server: queue it for the DAW if it moved. A moved value is
+    /// newer than a host write still waiting for that slot, which is dropped.
+    fn report(&mut self, lane: usize, value: f32, host_writes: &[AtomicU32]) {
         if let Some(stored) = self.values.get_mut(lane) {
             if (*stored - value).abs() > 1.0e-6 || stored.is_nan() {
                 *stored = value;
+                if let Some(write) = host_writes.get(lane) {
+                    write.store(NO_WRITE, Ordering::Release);
+                }
                 self.feedback.retain(|item| usize::from(item.0) != lane);
                 self.feedback.push_back((lane as u16, value));
             }
         }
     }
     /// Take the chain's slots after it changed or was read again. `true` when names changed.
-    fn update(&mut self, loaded: &[LoadedSlot]) -> bool {
+    fn update(&mut self, loaded: &[LoadedSlot], host_writes: &[AtomicU32]) -> bool {
         let table = crate::lanes::table(loaded);
         let renamed = table != self.table;
         if renamed {
@@ -115,7 +121,7 @@ impl Lanes {
                 slot.params.iter().find(|param| param.idx == target.param).map(|param| param.current)
             });
             if let Some(current) = current {
-                self.report(lane, current);
+                self.report(lane, current, host_writes);
             }
         }
         renamed
@@ -130,6 +136,9 @@ struct Shared {
     selection: AtomicI32,
     info: Mutex<LiveInfo>,
     lanes: Mutex<Lanes>,
+    /// Per slot, the host's value the server has not confirmed yet, as `f32` bits. Audio
+    /// blocks deliver these; a save sends the rest.
+    host_writes: Box<[AtomicU32]>,
     /// Advances when slot names change.
     lane_revision: AtomicU64,
     /// Keep a parameter table with the slot names (for the SDK entries).
@@ -237,6 +246,12 @@ impl LiveController {
         // SAFETY: only leaked `'static` tables are ever stored.
         unsafe { self.0.shared.named_info.load(Ordering::Acquire).as_ref() }
     }
+    /// The host changed an automation slot. Realtime safe.
+    pub fn host_write(&self, lane: usize, value: f32) {
+        if let Some(write) = self.0.shared.host_writes.get(lane) {
+            write.store(value.to_bits(), Ordering::Release);
+        }
+    }
     /// `take_slot_value` that gives up instead of waiting, for the audio thread.
     pub(crate) fn try_take_slot_value(&self) -> Option<(u16, f32)> {
         self.0.shared.lanes.try_lock().ok()?.feedback.pop_front()
@@ -328,6 +343,7 @@ impl LiveAudio {
             selection: AtomicI32::new(0),
             info: Mutex::new(LiveInfo::default()),
             lanes: Mutex::new(Lanes::default()),
+            host_writes: (0..crate::AUTOMATION_SLOTS).map(|_| AtomicU32::new(NO_WRITE)).collect(),
             lane_revision: AtomicU64::new(0),
             naming: AtomicBool::new(false),
             named_info: AtomicPtr::new(std::ptr::null_mut()),
@@ -526,7 +542,7 @@ fn snapshot(shared: &Shared, session: &mut RemoteSession) {
     info.slots = session.loaded().to_vec();
     let renamed = {
         let mut lanes = shared.lanes.lock().unwrap_or_else(|p| p.into_inner());
-        lanes.update(session.loaded()).then(|| lanes.table.clone())
+        lanes.update(session.loaded(), &shared.host_writes).then(|| lanes.table.clone())
     };
     if let Some(table) = renamed {
         if shared.naming.load(Ordering::Acquire) {
@@ -574,7 +590,7 @@ fn spawn_readers(shared: &Arc<Shared>, mut inbound: TcpStream, mut screen: TcpSt
                     let mut lanes = inbound_shared.lanes.lock().unwrap_or_else(|p| p.into_inner());
                     let lane = lanes.table.iter().position(|t| t.as_ref().is_some_and(|t| t.slot == slot && t.param == param));
                     if let Some(lane) = lane {
-                        lanes.report(lane, value);
+                        lanes.report(lane, value, &inbound_shared.host_writes);
                     }
                 }
             }
@@ -601,6 +617,29 @@ fn disconnect(shared: &Shared, error: Option<String>) {
     info.connected = false;
     info.error = error;
     info.screen = None;
+}
+/// Send the host's slot changes no audio block has delivered, so the settings read next
+/// hold them (a DAW may save without processing).
+fn send_host_writes(shared: &Shared, session: &mut RemoteSession) -> std::io::Result<()> {
+    for (lane, write) in shared.host_writes.iter().enumerate() {
+        let bits = write.swap(NO_WRITE, Ordering::AcqRel);
+        if bits == NO_WRITE {
+            continue;
+        }
+        let value = f32::from_bits(bits);
+        let target = {
+            let mut lanes = shared.lanes.lock().unwrap_or_else(|p| p.into_inner());
+            let target = lanes.target(lane).map(|t| (t.slot, t.param));
+            if let (Some(_), Some(stored)) = (target, lanes.values.get_mut(lane)) {
+                *stored = value;
+            }
+            target
+        };
+        if let Some((slot, param)) = target {
+            session.set_parameter(slot, param, value)?;
+        }
+    }
+    Ok(())
 }
 fn run(shared: Arc<Shared>, commands: mpsc::Receiver<LiveCommand>) {
     let mut session: Option<RemoteSession> = None;
@@ -694,7 +733,7 @@ fn run(shared: Arc<Shared>, commands: mpsc::Receiver<LiveCommand>) {
                 }
                 LiveCommand::Key(codes) => s.send_key(&codes),
                 LiveCommand::SyncSettings(done) => {
-                    let result = s.refresh_settings();
+                    let result = send_host_writes(&shared, s).and_then(|()| s.refresh_settings());
                     if result.is_ok() {
                         snapshot(&shared, s); // the saving thread reads these slots next
                     }
@@ -849,6 +888,7 @@ fn audio_thread(shared: Arc<Shared>, mut requests: Consumer<Box<Packet>>, mut re
             if let Some((generation, audio)) = link.as_mut() {
                 let input: Vec<Vec<f32>> = packet.audio[..packet.channels].iter().map(|ch| ch[..packet.frames].to_vec()).collect();
                 let midi = &packet.midi[..packet.midi_count];
+                let mut sent: Vec<(usize, u32)> = Vec::new();
                 let writes: Vec<(i32, i32, f32)> = {
                     let mut lanes = shared.lanes.lock().unwrap_or_else(|p| p.into_inner());
                     packet.writes[..packet.write_count]
@@ -856,6 +896,7 @@ fn audio_thread(shared: Arc<Shared>, mut requests: Consumer<Box<Packet>>, mut re
                         .filter_map(|&(lane, value)| {
                             let target = lanes.target(usize::from(lane))?;
                             let write = (target.slot, target.param, value);
+                            sent.push((usize::from(lane), value.to_bits()));
                             if let Some(stored) = lanes.values.get_mut(usize::from(lane)) {
                                 *stored = value;
                             }
@@ -874,6 +915,12 @@ fn audio_thread(shared: Arc<Shared>, mut requests: Consumer<Box<Packet>>, mut re
                             packet.audio[ch][..packet.frames].copy_from_slice(&src[..packet.frames]);
                         }
                         packet.valid = true;
+                        // The server has these now; a newer value stays waiting.
+                        for &(lane, bits) in &sent {
+                            if let Some(write) = shared.host_writes.get(lane) {
+                                let _ = write.compare_exchange(bits, NO_WRITE, Ordering::AcqRel, Ordering::Relaxed);
+                            }
+                        }
                         shared.latency.store(audio.latency_samples().max(0) as usize, Ordering::Release);
                     }
                     // The server is late (overloaded): this block stays dry, the link stays.

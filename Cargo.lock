@@ -156,6 +156,7 @@ dependencies = [
  "goodlookindri-shell",
  "og-plugin",
  "og-protocol",
+ "og-server",
  "openplugin",
 ]
 

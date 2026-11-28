@@ -15,3 +15,6 @@ openplugin = { workspace = true }
 goodlookindri-shell = { git = "https://github.com/MistaMin/OpenPluginSDK", rev = "247999b" }
 
 og-protocol = { workspace = true }
+
+[dev-dependencies]
+og-server = { path = "../og-server" }
