@@ -151,7 +151,7 @@ dependencies = [
 
 [[package]]
 name = "og-formats"
-version = "0.1.1-alpha"
+version = "0.3.0-alpha"
 dependencies = [
  "goodlookindri-shell",
  "og-plugin",
@@ -162,7 +162,7 @@ dependencies = [
 
 [[package]]
 name = "og-insert"
-version = "0.1.1-alpha"
+version = "0.3.0-alpha"
 dependencies = [
  "og-plugin",
  "openplugin",
@@ -170,11 +170,11 @@ dependencies = [
 
 [[package]]
 name = "og-legacy"
-version = "0.1.1-alpha"
+version = "0.3.0-alpha"
 
 [[package]]
 name = "og-plugin"
-version = "0.1.1-alpha"
+version = "0.3.0-alpha"
 dependencies = [
  "og-protocol",
  "og-server",
@@ -184,14 +184,14 @@ dependencies = [
 
 [[package]]
 name = "og-protocol"
-version = "0.1.1-alpha"
+version = "0.3.0-alpha"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "og-server"
-version = "0.1.1-alpha"
+version = "0.3.0-alpha"
 dependencies = [
  "og-protocol",
  "openplugin",

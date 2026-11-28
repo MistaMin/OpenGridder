@@ -1,0 +1,20 @@
+OpenGridder 0.3.0-alpha for Windows and Linux (ALPHA, untested in any DAW)
+
+These are the CLAP, LV2 and VST3 plug-ins only. They send audio to an
+OpenGridder Server running on a Mac. There is no server for Windows or Linux.
+
+INSTALL
+Windows: run the setup .exe. It is not code signed, so Windows shows a warning.
+Linux:   sudo tar -C / -xzf OpenGridder-0.3.0-alpha-linux-x86_64.tar.gz
+
+SERVER AND TOKEN
+1. Copy the token file from the server Mac
+     ~/Library/Application Support/OpenGridder/token
+   to  %APPDATA%\OpenGridder\token       (Windows)
+   or  ~/.config/OpenGridder/token       (Linux)
+   or set OG_TOKEN to its contents.
+2. Set OG_SERVER to the Mac, for example OG_SERVER=192.168.1.10:55056, before
+   starting the DAW, or open a session saved on a Mac.
+
+The plug-ins have no editor of their own. Use the DAW's parameter list; load the
+remote plug-in chain by opening a session saved with it.

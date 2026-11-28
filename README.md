@@ -2,7 +2,17 @@
 
 OpenGridder offloads audio plug-ins to another Mac on the network and carries
 their audio and editors back into the DAW. The current pre-release is
-**0.1.1-alpha**.
+**0.3.0-alpha** (not yet tested in any DAW).
+
+## Download
+
+Files are on the [0.3.0-alpha release page](https://github.com/MistaMin/OpenGridder/releases/tag/v0.3.0-alpha):
+
+- [macOS installer](https://github.com/MistaMin/OpenGridder/releases/download/v0.3.0-alpha/OpenGridder-0.3.0-alpha-macos.pkg) (server, AU, VST3, CLAP, LV2, AAX; signed and notarized)
+- [Windows installer](https://github.com/MistaMin/OpenGridder/releases/download/v0.3.0-alpha/OpenGridder-0.3.0-alpha-windows-x64-setup.exe) (CLAP, LV2, VST3; not code signed)
+- [Linux archive](https://github.com/MistaMin/OpenGridder/releases/download/v0.3.0-alpha/OpenGridder-0.3.0-alpha-linux-x86_64.tar.gz) (CLAP, LV2, VST3)
+
+See [the release notes](RELEASE_NOTES.md) and [changelog](CHANGELOG.md).
 
 Server, plug-in formats and the legacy RTAS/TDM bundles are stamped with the
 same product version and build number so a release is identifiable across every
@@ -96,7 +106,7 @@ Windows and Linux plug-ins build on those systems with `scripts/build-windows.ps
 
 AAX is 64-bit only. No 32-bit AAX is built for Pro Tools 10; Pro Tools 10 uses
 the experimental RTAS beta described below. AAX, AU and VST3
-loading in real hosts is still being qualified; this is a BETA.
+loading in real hosts has not been tested; this is an ALPHA.
 
 ## Legacy RTAS/TDM
 
@@ -120,7 +130,7 @@ values as this project so every format shows one release identity.
 
 ## Status
 
-- BETA, not qualified by Avid or by any DAW vendor.
+- ALPHA, not tested in any DAW and not qualified by Avid or any DAW vendor.
 - Pro Tools AAX loading, PowerPC/Leopard execution and HD Accel DMA/timing are
   not yet verified on hardware.
 - No 32-bit AAX; no RTAS/TDM source in this repository.

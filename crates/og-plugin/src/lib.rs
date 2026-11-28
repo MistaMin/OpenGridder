@@ -74,7 +74,7 @@ fn named_info(table: &[Option<lanes::Lane>]) -> &'static PluginInfo {
 }
 
 fn plugin_info(params: &'static [ParamInfo]) -> PluginInfo {
-    PluginInfo::new("com.opengrid.audiogridder", "OpenGridder", "OpenGrid", "0.1.1-alpha", Category::Utility, params)
+    PluginInfo::new("com.opengrid.audiogridder", "OpenGridder", "OpenGrid", "0.3.0-alpha", Category::Utility, params)
         .with_url("https://opengrid.studio")
         .with_email("contact@mistamin.com")
         .with_editor(true)

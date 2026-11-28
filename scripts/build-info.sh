@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build identity shared by every build script. Source it; values already set in the
 # environment are kept so one build stamps the same identity everywhere.
-#   OG_VERSION       release version from the VERSION file (e.g. 0.1.1-alpha)
+#   OG_VERSION       release version from the VERSION file (e.g. 0.3.0-alpha)
 #   OG_BUILD_NUMBER  number of commits on HEAD (rises with every commit)
 #   OG_GIT_COMMIT    short commit hash, with "+dirty" when the tree has uncommitted changes
 #   OG_BUILD_DATE    local build time, e.g. "2026-11-08 15:42 CET"

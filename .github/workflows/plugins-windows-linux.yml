@@ -1,6 +1,7 @@
 # CLAP, LV2 and VST3 for Linux and Windows, from crates/og-insert through the OpenPluginSDK
 # packagers. These plug-ins connect to an OpenGridder Server on a Mac; the server itself is
-# macOS only. Nothing is signed or published: the bundles are workflow artifacts.
+# macOS only. Produces a Linux .tar.gz and an unsigned Windows installer as workflow
+# artifacts; nothing is published.
 name: OpenGridder Windows and Linux plug-ins
 
 on:
@@ -37,10 +38,26 @@ jobs:
         run: cargo test --release --locked -p og-protocol
       - name: Build CLAP, LV2 and VST3
         run: scripts/build-linux.sh "$RUNNER_TEMP/OpenPluginSDK" "$RUNNER_TEMP/vst3sdk"
+      - name: Package the .tar.gz
+        run: |
+          set -euo pipefail
+          version="$(tr -d '[:space:]' < VERSION)"
+          root="$RUNNER_TEMP/pkg"
+          mkdir -p "$root/usr/lib/vst3" "$root/usr/lib/clap" "$root/usr/lib/lv2" "$root/usr/share/doc/opengridder" dist/release
+          cp -R dist/linux/OpenGridder.vst3 "$root/usr/lib/vst3/"
+          cp -R dist/linux/OpenGridder.clap "$root/usr/lib/clap/"
+          cp -R dist/linux/OpenGridder.lv2 "$root/usr/lib/lv2/"
+          cp dist/linux/LICENSE dist/linux/COPYING dist/linux/THIRD_PARTY_LICENSES.md dist/linux/Install.txt "$root/usr/share/doc/opengridder/"
+          name="OpenGridder-$version-linux-x86_64.tar.gz"
+          tar -C "$root" --owner=0 --group=0 -czf "dist/release/$name" usr
+          (cd dist/release && sha256sum "$name" > "$name.sha256")
+          tar -tzf "dist/release/$name"
+      - name: Check the LV2 files
+        run: lv2_validate dist/linux/OpenGridder.lv2/*.ttl
       - uses: actions/upload-artifact@v4
         with:
           name: OpenGridder-linux-x86_64-${{ github.sha }}
-          path: dist/linux/
+          path: dist/release/
           if-no-files-found: error
 
   windows:
@@ -63,8 +80,31 @@ jobs:
       - name: Build CLAP, LV2 and VST3
         shell: powershell
         run: scripts\build-windows.ps1 -SdkDir "$env:RUNNER_TEMP\OpenPluginSDK" -Vst3Sdk "$env:RUNNER_TEMP\vst3sdk"
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = (Get-Content VERSION -Raw).Trim()
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y; if ($LASTEXITCODE) { exit $LASTEXITCODE } }
+          New-Item -ItemType Directory -Force dist\release | Out-Null
+          & $iscc "/DAppVersion=$version" "/DSource=$PWD\dist\windows" "/O$PWD\dist\release" package\windows\OpenGridder.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Install it and check the files
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = (Get-ChildItem dist\release\*-setup.exe)[0]
+          $p = Start-Process $setup.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          if ($p.ExitCode) { throw "installer exited $($p.ExitCode)" }
+          $common = ${env:CommonProgramFiles}
+          foreach ($f in "VST3\OpenGridder.vst3\Contents\x86_64-win\OpenGridder.vst3", "CLAP\OpenGridder.clap", "LV2\OpenGridder.lv2\OpenGridder.dll") {
+            if (-not (Test-Path (Join-Path $common $f))) { throw "missing $f" }
+          }
+          $hash = (Get-FileHash $setup.FullName -Algorithm SHA256).Hash.ToLower()
+          "$hash  $($setup.Name)" | Set-Content -Encoding ascii "$($setup.FullName).sha256"
       - uses: actions/upload-artifact@v4
         with:
           name: OpenGridder-windows-x64-${{ github.sha }}
-          path: dist/windows/
+          path: dist/release/
           if-no-files-found: error

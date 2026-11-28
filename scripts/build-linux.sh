@@ -14,3 +14,4 @@ source "$og_root/scripts/build-info.sh"
     --manufacturer OpenGrid --ttl-bin og-lv2-ttl --formats clap,lv2,vst3 --vst3-sdk "$vst3" \
     --out "$og_root/dist/linux"
 cp "$og_root/LICENSE" "$og_root/COPYING" "$og_root/THIRD_PARTY_LICENSES.md" "$og_root/dist/linux/"
+cp "$og_root/Documentation/Install-Windows-Linux.txt" "$og_root/dist/linux/Install.txt"

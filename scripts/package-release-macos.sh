@@ -147,7 +147,7 @@ cat << 'PLIST' > "$PKG_STAGE/clap-components.plist"
 </plist>
 PLIST
 
-# Releases up to 0.1.1-alpha installed the CLAP as a flat file; clear it before the bundle lands.
+# Releases up to 0.3.0-alpha installed the CLAP as a flat file; clear it before the bundle lands.
 mkdir -p "$PKG_STAGE/clap-scripts"
 cat << 'SCRIPT' > "$PKG_STAGE/clap-scripts/preinstall"
 #!/bin/sh
@@ -208,7 +208,6 @@ XML
 
 FINAL_PKG="$DIST_DIR/OpenGridder-$VER-macos.pkg"
 FINAL_DMG="$DIST_DIR/OpenGridder-$VER-macos.dmg"
-FINAL_ZIP="$DIST_DIR/OpenGridder-$VER-macos-bundles.zip"
 
 echo "=== Step 6: Assembling & Signing Installer Package ==="
 productbuild --distribution "$PKG_STAGE/distribution.xml" --package-path "$PKG_STAGE/pkgs" "$DIST_DIR/OpenGridder-unsigned.pkg"
@@ -229,39 +228,20 @@ mkdir -p "$DMG_STAGE/Documentation"
 cp "$og_root/README.md" "$DMG_STAGE/Documentation/README.md"
 cp "$og_root/Documentation/Install.txt" "$DMG_STAGE/Documentation/Install.txt"
 cp "$og_root/THIRD_PARTY_LICENSES.md" "$DMG_STAGE/Documentation/THIRD_PARTY_LICENSES.md"
-cp "$og_root/qa/2026-11-12-comparison/OpenGridder-vs-AudioGridder.pdf" "$DMG_STAGE/Documentation/OpenGridder and AudioGridder.pdf"
-# OG-RTAS and OG-TDM are built for Mac OS X 10.6. Apple rejects a notarized
-# disk that contains them, so they ship as their own disk image.
-LEGACY_DMG="$og_root/dist/OpenGridder-Legacy-$VER.dmg"
-if [ -f "$LEGACY_DMG" ]; then
-  LEGACY_MOUNT=$(mktemp -d /tmp/og_legacy_mount_XXXXXX)
-  hdiutil attach -readonly -nobrowse -mountpoint "$LEGACY_MOUNT" "$LEGACY_DMG"
-  cp "$LEGACY_MOUNT/READ ME FIRST.txt" "$DMG_STAGE/Documentation/Legacy - Read Me First.txt"
-  hdiutil detach "$LEGACY_MOUNT"
-  rmdir "$LEGACY_MOUNT"
-fi
 "$SKILL_DIR/scripts/build_notarized_dmg.sh" \
   "OpenGridder $VER" \
   "$DMG_STAGE" \
   "$FINAL_DMG"
 rm -rf "$DMG_STAGE"
 
-echo "=== Step 9: Creating Raw Mach-O Bundles Archive (.zip) ==="
-rm -f "$FINAL_ZIP"
-(cd "$STAGE" && zip -r -y "$FINAL_ZIP" .)
-
 echo "=== Step 10: Generating Checksums ==="
 cd "$DIST_DIR"
-shasum -a 256 "OpenGridder-$VER-macos.pkg" "OpenGridder-$VER-macos.dmg" "OpenGridder-$VER-macos-bundles.zip" > "OpenGridder-$VER-macos.sha256"
+shasum -a 256 "OpenGridder-$VER-macos.pkg" "OpenGridder-$VER-macos.dmg" > "OpenGridder-$VER-macos.sha256"
 
 PKG_SIZE=$(stat -f%z "$FINAL_PKG")
 PKG_SHA=$(shasum -a 256 "$FINAL_PKG" | awk '{print $1}')
 DMG_SIZE=$(stat -f%z "$FINAL_DMG")
 DMG_SHA=$(shasum -a 256 "$FINAL_DMG" | awk '{print $1}')
-LEGACY_DMG="$og_root/dist/OpenGridder-Legacy-$VER.dmg"
-LEGACY_SIZE=$(stat -f%z "$LEGACY_DMG")
-LEGACY_SHA=$(shasum -a 256 "$LEGACY_DMG" | awk '{print $1}')
-
 echo "=== Step 11: Staging to OpenGrid Plugin Manager (OGPM) ==="
 OGPM_TARGET="/Volumes/Developer/OpenGrid/Release Binaries/MistaMin/OpenGridder/$VER"
 rm -rf "$OGPM_TARGET"
@@ -269,8 +249,6 @@ mkdir -p "$OGPM_TARGET"
 
 cp "$FINAL_PKG" "$OGPM_TARGET/"
 cp "$FINAL_DMG" "$OGPM_TARGET/"
-cp "$FINAL_ZIP" "$OGPM_TARGET/"
-cp "$LEGACY_DMG" "$OGPM_TARGET/OpenGridder-Legacy-$VER.dmg"
 
 cat << MANIFEST > "$OGPM_TARGET/opengrid-manifest.json"
 {
@@ -279,12 +257,10 @@ cat << MANIFEST > "$OGPM_TARGET/opengrid-manifest.json"
   "version": "$VER",
   "released": "$RELEASE_DATE",
   "highlights": [
-    "OpenGridder $VER for current Macs: server, Audio Unit, VST3, CLAP, LV2, and 64-bit AAX (macOS 11 or later)",
-    "The disk image also carries the OG-RTAS beta and OG-TDM alpha for Pro Tools 8, 9, and 10",
+    "Alpha: not yet tested in any DAW",
     "Every parameter a remote plug-in lets a host automate can be automated from the DAW",
-    "Oversampling a remote plug-in adds a few samples of delay, reported to the DAW",
-    "Runs on Apple silicon and Intel Macs",
-    "Signed with Developer ID and notarized by Apple"
+    "The server now requires its access token; older plug-ins cannot connect",
+    "Plug-ins for Windows x64 and Linux x86_64 that use a server on a Mac"
   ],
   "archives": [
     {
@@ -324,21 +300,10 @@ cat << MANIFEST > "$OGPM_TARGET/opengrid-manifest.json"
           "path": "Applications/OpenGridder Server.app"
         }
       ]
-    },
-    {
-      "os": "macos",
-      "arch": ["x86_64"],
-      "min_os": "10.6",
-      "build_class": "legacy",
-      "name": "OpenGridder-Legacy-$VER.dmg",
-      "size": $LEGACY_SIZE,
-      "sha256": "$LEGACY_SHA"
     }
   ]
 }
 MANIFEST
-
-touch "$OGPM_TARGET/RELEASE-READY"
 
 echo "=========================================================="
 echo "SUCCESS: OpenGridder $VER Release Built, Signed, Notarized, and Staged!"

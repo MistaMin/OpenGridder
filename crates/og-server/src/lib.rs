@@ -40,7 +40,7 @@ pub const GIT_COMMIT: &str = env!("OG_GIT_COMMIT");
 /// Local time the build ran.
 pub const BUILD_DATE: &str = env!("OG_BUILD_DATE");
 
-/// "0.1.1-alpha build 16 (a44b7bb) 2026-11-08 15:42 CET"
+/// "0.3.0-alpha build 16 (a44b7bb) 2026-11-08 15:42 CET"
 pub fn build_label() -> String {
     format!("{VERSION} build {BUILD_NUMBER} ({GIT_COMMIT}) {BUILD_DATE}")
 }

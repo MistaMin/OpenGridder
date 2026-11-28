@@ -55,7 +55,7 @@ cat << PLIST > "$STAGE/AAX/OpenGridder.aaxplugin/Contents/Info.plist"
     <key>CFBundleExecutable</key>
     <string>OpenGridder</string>
     <key>CFBundleGetInfoString</key>
-    <string>OpenGridder AAX Plugin 0.1.1-alpha</string>
+    <string>OpenGridder AAX Plugin 0.3.0-alpha</string>
     <key>CFBundleIdentifier</key>
     <string>com.opengrid.opengridder.aax</string>
     <key>CFBundleInfoDictionaryVersion</key>
@@ -67,9 +67,9 @@ cat << PLIST > "$STAGE/AAX/OpenGridder.aaxplugin/Contents/Info.plist"
     <key>CFBundleSignature</key>
     <string>PTul</string>
     <key>CFBundleShortVersionString</key>
-    <string>0.1.1-alpha</string>
+    <string>0.3.0-alpha</string>
     <key>CFBundleVersion</key>
-    <string>0.1.1-alpha</string>
+    <string>0.3.0-alpha</string>
     <key>OGBuild</key>
     <string>${OG_VERSION} build ${OG_BUILD_NUMBER} ${OG_GIT_COMMIT} ${OG_BUILD_DATE}</string>
     <key>OGBuildNumber</key>

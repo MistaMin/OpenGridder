@@ -1,4 +1,4 @@
-OpenGridder 0.1.1-alpha
+OpenGridder 0.3.0-alpha
 =======================
 
 For Macs with Apple silicon or Intel processors, macOS 11 or later.
@@ -28,7 +28,7 @@ first start to ~/Library/Application Support/OpenGridder/token. Plug-ins on the
 same Mac find it by themselves. For another computer, copy that file to the same
 place there, or set the OG_TOKEN environment variable to its contents.
 
-AAX is 64-bit. This is an alpha. It is not a qualification from Avid or from
+AAX is 64-bit. This is an alpha that has not been tested in any DAW. It is not a qualification from Avid or from
 any DAW maker.
 
 THE PLUG-IN
@@ -52,14 +52,9 @@ their chain by opening a session saved with it.
 
 OLDER PRO TOOLS
 ---------------
-OG-RTAS (beta) and OG-TDM (alpha) are a separate disk image, shipped next
-to this one, not inside it. Apple will not notarize a disk that contains
-those plug-ins, because they are built for Mac OS X 10.6.
-
-Open OpenGridder-Legacy-0.1.1-alpha.dmg and follow its own Read Me.
-OG-RTAS is a beta for Pro Tools 8, 9, and 10. OG-TDM is an alpha and has
-not been run on a real HD Accel card. Do not use OG-TDM on a session you
-need to keep.
+The RTAS and TDM plug-ins for older Macs are a separate download. Plug-ins from
+releases before 0.3.0-alpha cannot connect to this server, which now requires
+its access token. Copy the token file to the old Mac as described above.
 
 WINDOWS AND LINUX
 -----------------

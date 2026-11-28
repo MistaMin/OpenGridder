@@ -30,7 +30,7 @@ source**.
 ## Release identity
 
 OpenGridder server, plug-in formats and the RTAS/TDM bundles are stamped with
-the same product version and build number (`0.1.1-alpha`, build N) so a release
+the same product version and build number (`0.3.0-alpha`, build N) so a release
 is identifiable across all formats. The main build supplies
 `OG_VERSION`, `OG_BUILD_NUMBER`, `OG_GIT_COMMIT` and `OG_BUILD_DATE`; the
 wrappers build consumes the same values.

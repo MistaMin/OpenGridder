@@ -36,7 +36,7 @@ mod tests {
             uuid: "12345678-1234-1234-1234-123456789abc".to_string(),
             local_mode: false,
             load: 15.5,
-            version: "0.1.1-alpha".to_string(),
+            version: "0.3.0-alpha".to_string(),
             port: 55057,
             hostname: "Studio-Mini".to_string(),
         };
@@ -47,6 +47,6 @@ mod tests {
         assert!(txt.contains("\"UUID\":\"12345678-1234-1234-1234-123456789abc\""));
         assert!(txt.contains("\"LM\":false"));
         assert!(txt.contains("\"LOAD\":15.5"));
-        assert!(txt.contains("\"V\":\"0.1.1-alpha\""));
+        assert!(txt.contains("\"V\":\"0.3.0-alpha\""));
     }
 }

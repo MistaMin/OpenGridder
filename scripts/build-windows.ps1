@@ -14,4 +14,5 @@ $out = Join-Path $root 'dist\windows'
     -ManifestPath (Join-Path $root 'crates\og-insert\Cargo.toml') -Name OpenGridder -Version $version `
     -Manufacturer OpenGrid -TtlBin og-lv2-ttl -Formats 'clap,lv2,vst3' -Vst3Sdk $Vst3Sdk -Out $out
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-Copy-Item (Join-Path $root 'LICENSE'), (Join-Path $root 'COPYING'), (Join-Path $root 'THIRD_PARTY_LICENSES.md') $out
+Copy-Item (Join-Path $root 'LICENSE'), (Join-Path $root 'COPYING'), (Join-Path $root 'THIRD_PARTY_LICENSES.md'), (Join-Path $root 'Documentation\Install-Windows-Linux.txt') $out
+Move-Item -Force (Join-Path $out 'Install-Windows-Linux.txt') (Join-Path $out 'Install.txt')
