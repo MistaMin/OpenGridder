@@ -604,9 +604,9 @@ fn apply_side(n: &Native, data: &[u8]) -> bool {
 fn publish_meters(n: &Native, p: &mut AudioGridder, frames: u32) {
     let left = n.ppm_hold.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |h| Some(h.saturating_sub(frames)));
     p.set_ppm(left.is_ok_and(|held| held > 0));
-    for (i, meter) in n.editor_meters.iter().enumerate() {
-        let level = p.meter_level(i >= 4, i & 2 != 0, i & 1);
-        meter.store(level.to_bits(), Ordering::Relaxed);
+    // The VU readings for the editor are worked out from `meters` when it reads them (ag_insert_meter).
+    for (i, meter) in n.editor_meters[4..].iter().enumerate() {
+        meter.store(p.meter_level(true, i & 2 != 0, i & 1).to_bits(), Ordering::Relaxed);
     }
     let levels = [
         p.input_vu_db(0),
@@ -634,8 +634,9 @@ pub unsafe extern "C" fn ag_insert_meter(p: *mut c_void, ppm: bool, output: bool
             // One second of audio at the prepared rate.
             let second = f64::from_bits(n.prepared_rate.load(Ordering::Relaxed)) as u32;
             n.ppm_hold.store(second, Ordering::Relaxed);
+            return f32::from_bits(n.editor_meters[index].load(Ordering::Relaxed));
         }
-        f32::from_bits(n.editor_meters[index].load(Ordering::Relaxed))
+        AudioGridder::vu_level(f32::from_bits(n.meters[index].load(Ordering::Relaxed)))
     })
 }
 #[no_mangle]
@@ -1213,6 +1214,36 @@ mod review_tests {
             assert!(ag_insert_set(raw, 6, 1.0), "output gain knob");
             for (i, level) in run(0.0, 750).into_iter().enumerate() {
                 assert!(level < 0.001, "meter {i} reads {level} in silence");
+            }
+            ag_insert_destroy(raw);
+        }
+    }
+
+    /// The VU readings worked out when the editor reads them have the bits of the plug-in's meter_level,
+    /// which publish_meters used to store, for silence, subnormal, quiet, full-scale and decaying input.
+    #[test]
+    fn editor_vu_reads_match_meter_level_bits() {
+        unsafe {
+            let raw = ag_insert_create();
+            assert!(ag_insert_prepare(raw, 48_000.0, 64, 2));
+            let n = native(raw).unwrap();
+            for amp in [0.0f32, 1e-40, 1e-3, 0.125, 1.0, 0.0] {
+                for block in 0..400u32 {
+                    let input: Vec<f32> = (0..64).map(|i| amp * ((block * 64 + i) as f32 * 0.13).sin()).collect();
+                    let mut out = [vec![0.0f32; 64], vec![0.0f32; 64]];
+                    let inputs = [input.as_ptr(), std::ptr::null()];
+                    let outputs = [out[0].as_mut_ptr(), out[1].as_mut_ptr()];
+                    assert!(ag_insert_process(raw, inputs.as_ptr(), outputs.as_ptr(), 2, 64, false));
+                    let a = &*n.audio.get();
+                    for i in 0..4 {
+                        let (output, channel) = (i & 2 != 0, i & 1);
+                        assert_eq!(
+                            ag_insert_meter(raw, false, output, channel as u32).to_bits(),
+                            a.plugin.meter_level(false, output, channel).to_bits(),
+                            "amp {amp} block {block} meter {i}"
+                        );
+                    }
+                }
             }
             ag_insert_destroy(raw);
         }
