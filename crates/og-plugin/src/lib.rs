@@ -421,8 +421,11 @@ impl AudioGridder {
             let meters = if output { &self.output_ppm } else { &self.input_ppm };
             return meters.get(channel).map_or(0.0, Ppm::level);
         }
-        let db = if output { self.output_vu_db(channel) } else { self.input_vu_db(channel) };
-        // VuIec reads a sine's RMS, 3.01 dB under its peak.
+        Self::vu_level(if output { self.output_vu_db(channel) } else { self.input_vu_db(channel) })
+    }
+
+    /// The editor's linear VU reading for a VU dB value: VuIec reads a sine's RMS, 3.01 dB under its peak.
+    pub fn vu_level(db: f32) -> f32 {
         if db <= -100.0 { 0.0 } else { 10.0f32.powf((db + 3.0103) / 20.0) }
     }
 
