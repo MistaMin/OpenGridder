@@ -542,6 +542,43 @@ mod tests {
     }
 
     #[test]
+    fn reusable_codec_buffers_keep_wire_and_sample_bits() {
+        let special = [0.0f32, -0.0, 1.0, -2.5, f32::from_bits(1), f32::from_bits(0x7fc0_1234), f32::MIN_POSITIVE, -f32::MAX];
+        let position = PositionInfo { playing: true, bpm: 128.5, ..PositionInfo::default() };
+        let mut out = Vec::new();
+        let mut planes = Vec::new();
+        for channels in [2usize, 1] {
+            for samples in [1usize, special.len(), 64] {
+                let input: Vec<Vec<f32>> =
+                    (0..channels).map(|c| (0..samples).map(|i| special[(i + c) % special.len()]).collect()).collect();
+                assert!(write_audio_request_into(&input, &position, &mut out).is_some());
+                assert_eq!(out, write_audio_request(&input, &position).unwrap());
+                let (header, pos) = read_audio_request_into(&out, &mut planes).unwrap();
+                assert_eq!((header.channels, header.samples), (channels as i32, samples as i32));
+                assert_eq!(pos, position);
+                let check = |planes: &[Vec<f32>]| {
+                    assert_eq!(planes.len(), input.len());
+                    for (got, want) in planes.iter().zip(&input) {
+                        let got: Vec<u32> = got.iter().map(|s| s.to_bits()).collect();
+                        let want: Vec<u32> = want.iter().map(|s| s.to_bits()).collect();
+                        assert_eq!(got, want);
+                    }
+                };
+                check(&planes);
+
+                assert!(write_audio_response_into(&input, 7, &mut out).is_some());
+                assert_eq!(out, write_audio_response(&input, 7).unwrap());
+                assert_eq!(read_audio_response_into(&out, &mut planes).unwrap().latency_samples, 7);
+                check(&planes);
+            }
+        }
+        let before = out.clone();
+        assert!(write_audio_response_into(&[vec![0.0; 3], vec![0.0; 4]], 0, &mut out).is_none());
+        assert_eq!(out, before);
+        assert!(read_audio_response_into(&out[..8], &mut planes).is_none());
+    }
+
+    #[test]
     fn sidechain_and_wide_layouts_are_refused() {
         assert!(audio_shape_ok(2, 64, 0, true));
         assert!(audio_shape_ok(2, 64, 1, false));
