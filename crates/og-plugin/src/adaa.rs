@@ -14,37 +14,55 @@ fn ftz(v: f64) -> f64 {
     if v.abs() < 1e-30 { 0.0 } else { v }
 }
 
-/// A trailing moving sum with a fixed capacity and an active length; re-added from its buffer at
-/// every wrap so rounding left by loud values never outlives them.
+/// Four trailing moving sums in lockstep, one row per sample: dx^2 and its moving sum, dx*df and
+/// its moving sum (two cascades, about 4 ms of triangular weight). Each column is re-added from
+/// its buffer at every wrap so rounding left by loud values never outlives them.
 #[derive(Clone)]
-struct MovSum {
-    buf: Vec<f64>,
+struct MovSums {
+    rows: Vec<[f64; 4]>,
     len: usize,
     pos: usize,
-    sum: f64,
+    sum: [f64; 4],
 }
 
-impl MovSum {
+impl MovSums {
     fn new(cap: usize) -> Self {
-        Self { buf: vec![0.0; cap], len: 1, pos: 0, sum: 0.0 }
+        Self { rows: vec![[0.0; 4]; cap], len: 1, pos: 0, sum: [0.0; 4] }
     }
 
     fn restart(&mut self, len: usize) {
-        self.len = len.clamp(1, self.buf.len());
-        self.buf[..self.len].fill(0.0);
+        self.len = len.clamp(1, self.rows.len());
+        self.rows[..self.len].fill([0.0; 4]);
         self.pos = 0;
-        self.sum = 0.0;
+        self.sum = [0.0; 4];
     }
 
-    fn push(&mut self, v: f64) -> f64 {
-        self.sum += v - self.buf[self.pos];
-        self.buf[self.pos] = v;
-        self.pos += 1;
-        if self.pos >= self.len {
-            self.pos = 0;
-            self.sum = self.buf[..self.len].iter().sum();
+    /// Pushes dx^2 and dx*df and returns the second-stage sums of each.
+    fn push(&mut self, p: f64, c: f64) -> (f64, f64) {
+        let rows = &mut self.rows[..self.len];
+        let pos = self.pos;
+        let wrap = pos + 1 >= rows.len();
+        self.pos = if wrap { 0 } else { pos + 1 };
+        let s = &mut self.sum;
+        let row = &mut rows[pos];
+        s[0] += p - row[0];
+        row[0] = p;
+        s[2] += c - row[2];
+        row[2] = c;
+        if wrap {
+            s[0] = rows.iter().map(|r| r[0]).sum();
+            s[2] = rows.iter().map(|r| r[2]).sum();
         }
-        self.sum
+        let row = &mut rows[pos];
+        s[1] += s[0] - row[1];
+        row[1] = s[0];
+        s[3] += s[2] - row[3];
+        row[3] = s[2];
+        if wrap {
+            s[1] = rows.iter().map(|r| r[1]).sum();
+            s[3] = rows.iter().map(|r| r[3]).sum();
+        }
+        (s[1], s[3])
     }
 }
 
@@ -56,9 +74,7 @@ pub struct HannB1 {
     seg1: f64,
     /// `seg1` belongs to `x1`, `x2`; false after samples went by without the curve.
     seg_current: bool,
-    /// Two cascaded moving sums each (about 4 ms of triangular weight) of dx^2 and dx*df.
-    p: [MovSum; 2],
-    c: [MovSum; 2],
+    sums: MovSums,
     window: usize,
     /// Rate `window` was sized for; `follow` skips the rounding while it holds.
     rate: f64,
@@ -68,8 +84,8 @@ pub struct HannB1 {
 
 impl HannB1 {
     pub fn new() -> Self {
-        let sum = || MovSum::new((MAX_RATE * 2e-3) as usize + 1);
-        Self { x1: 0.0, x2: 0.0, seg1: 0.0, seg_current: true, p: [sum(), sum()], c: [sum(), sum()], window: 0, rate: f64::NAN, memo: None }
+        let sums = MovSums::new((MAX_RATE * 2e-3) as usize + 1);
+        Self { x1: 0.0, x2: 0.0, seg1: 0.0, seg_current: true, sums, window: 0, rate: f64::NAN, memo: None }
     }
 
     /// Clears the state and sizes the slope window for `rate`.
@@ -77,9 +93,7 @@ impl HannB1 {
         self.window = Self::window_for(rate);
         self.rate = rate;
         self.memo = None;
-        for s in self.p.iter_mut().chain(self.c.iter_mut()) {
-            s.restart(self.window);
-        }
+        self.sums.restart(self.window);
         (self.x1, self.x2, self.seg1, self.seg_current) = (0.0, 0.0, 0.0, true);
     }
 
@@ -127,10 +141,7 @@ impl HannB1 {
         }
         let d = x0 - x1;
         let m = mean(x0, x1, big0, big1);
-        let pw = self.p[0].push(d * d);
-        let pw = self.p[1].push(pw);
-        let cw = self.c[0].push(d * (f0 - f1));
-        let cw = self.c[1].push(cw);
+        let (pw, cw) = self.sums.push(d * d, d * (f0 - f1));
         let k = ((cw + EPS * max_slope) / (pw + EPS)).clamp(0.0, max_slope);
         let y = 0.5 * (m + self.seg1) - 0.25 * k * (x0 - 2.0 * x1 + x2);
         (self.x2, self.x1, self.seg1) = (x1, x0, m);
