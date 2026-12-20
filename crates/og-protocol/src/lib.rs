@@ -291,7 +291,52 @@ fn f32_audio_shape(channels: i32, samples: i32, midi_events: i32, is_double: boo
     audio_shape_ok(channels, samples, midi_events, is_double) && midi_events == 0 && !is_double
 }
 
+fn write_audio_samples(out: &mut Vec<u8>, channels: &[Vec<f32>]) {
+    for channel in channels {
+        #[cfg(target_endian = "little")]
+        {
+            // SAFETY: Every byte of the initialized f32 slice is readable as u8.
+            let bytes = unsafe {
+                std::slice::from_raw_parts(channel.as_ptr().cast::<u8>(), std::mem::size_of_val(channel.as_slice()))
+            };
+            out.extend_from_slice(bytes);
+        }
+        #[cfg(target_endian = "big")]
+        for sample in channel {
+            out.extend_from_slice(&sample.to_le_bytes());
+        }
+    }
+}
+
+fn read_audio_samples(bytes: &[u8], channels: usize, samples: usize, out: &mut Vec<Vec<f32>>) {
+    debug_assert_eq!(bytes.len(), channels * samples * 4);
+    out.resize_with(channels, Vec::new);
+    for (wire, channel) in bytes.chunks_exact(samples * 4).zip(out) {
+        channel.clear();
+        channel.reserve_exact(samples);
+        #[cfg(target_endian = "little")]
+        {
+            let spare = &mut channel.spare_capacity_mut()[..samples];
+            // SAFETY: The slices are disjoint, the byte copy permits unaligned input,
+            // and it initializes every byte of samples valid f32 values.
+            unsafe {
+                std::ptr::copy_nonoverlapping(wire.as_ptr(), spare.as_mut_ptr().cast::<u8>(), wire.len());
+                channel.set_len(samples);
+            }
+        }
+        #[cfg(target_endian = "big")]
+        channel.extend(wire.chunks_exact(4).map(|sample| f32::from_le_bytes(sample.try_into().unwrap())));
+    }
+}
+
 pub fn write_audio_request(channels: &[Vec<f32>], position: &PositionInfo) -> Option<Vec<u8>> {
+    let mut out = Vec::new();
+    write_audio_request_into(channels, position, &mut out)?;
+    Some(out)
+}
+
+/// Replaces the request in `out` and allocates only if its capacity is too small.
+pub fn write_audio_request_into(channels: &[Vec<f32>], position: &PositionInfo, out: &mut Vec<u8>) -> Option<()> {
     let count = channels.len() as i32;
     let samples = channels.first().map(|c| c.len()).unwrap_or(0) as i32;
     if !f32_audio_shape(count, samples, 0, false) || channels.iter().any(|c| c.len() != samples as usize) {
@@ -306,42 +351,44 @@ pub fn write_audio_request(channels: &[Vec<f32>], position: &PositionInfo) -> Op
         is_double: false,
         trace_id: [0; 16],
     };
-    let mut out = Vec::with_capacity(AudioRequestHeader::WIRE_SIZE + channels.len() * samples as usize * 4 + PositionInfo::WIRE_SIZE);
+    out.clear();
+    out.reserve_exact(AudioRequestHeader::WIRE_SIZE + channels.len() * samples as usize * 4 + PositionInfo::WIRE_SIZE);
     out.extend_from_slice(&header.to_bytes());
-    for channel in channels {
-        for sample in channel {
-            out.extend_from_slice(&sample.to_le_bytes());
-        }
-    }
+    write_audio_samples(out, channels);
     out.extend_from_slice(&position.to_bytes());
-    Some(out)
+    Some(())
 }
 
 pub fn read_audio_request(bytes: &[u8]) -> Option<(AudioRequestHeader, Vec<Vec<f32>>, PositionInfo)> {
+    let mut audio = Vec::new();
+    let (header, position) = read_audio_request_into(bytes, &mut audio)?;
+    Some((header, audio, position))
+}
+
+/// Decodes into reusable planes. Keep the channel count fixed and reserve each
+/// plane for the largest block to avoid allocations on subsequent calls.
+pub fn read_audio_request_into(bytes: &[u8], audio: &mut Vec<Vec<f32>>) -> Option<(AudioRequestHeader, PositionInfo)> {
     let header = AudioRequestHeader::from_bytes(bytes)?;
     if !f32_audio_shape(header.channels, header.samples, header.midi_events, header.is_double) {
         return None;
     }
     let channels = header.channels as usize;
     let samples = header.samples as usize;
-    let audio_bytes = channels * samples * 4;
     let audio_at = AudioRequestHeader::WIRE_SIZE;
-    let pos_at = audio_at + audio_bytes;
-    if bytes.len() < pos_at + PositionInfo::WIRE_SIZE {
-        return None;
-    }
-    let mut audio = vec![vec![0.0f32; samples]; channels];
-    for (ch, channel) in audio.iter_mut().enumerate() {
-        for (i, sample) in channel.iter_mut().enumerate() {
-            let at = audio_at + (ch * samples + i) * 4;
-            *sample = f32::from_le_bytes(bytes[at..at + 4].try_into().ok()?);
-        }
-    }
-    let position = PositionInfo::from_bytes(&bytes[pos_at..])?;
-    Some((header, audio, position))
+    let pos_at = audio_at + channels * samples * 4;
+    let position = PositionInfo::from_bytes(bytes.get(pos_at..)?)?;
+    read_audio_samples(&bytes[audio_at..pos_at], channels, samples, audio);
+    Some((header, position))
 }
 
 pub fn write_audio_response(channels: &[Vec<f32>], latency_samples: i32) -> Option<Vec<u8>> {
+    let mut out = Vec::new();
+    write_audio_response_into(channels, latency_samples, &mut out)?;
+    Some(out)
+}
+
+/// Replaces the response in `out` and allocates only if its capacity is too small.
+pub fn write_audio_response_into(channels: &[Vec<f32>], latency_samples: i32, out: &mut Vec<u8>) -> Option<()> {
     let count = channels.len() as i32;
     let samples = channels.first().map(|c| c.len()).unwrap_or(0) as i32;
     if !f32_audio_shape(count, samples, 0, false) || channels.iter().any(|c| c.len() != samples as usize) {
@@ -353,17 +400,22 @@ pub fn write_audio_response(channels: &[Vec<f32>], latency_samples: i32) -> Opti
         midi_events: 0,
         latency_samples,
     };
-    let mut out = Vec::with_capacity(AudioResponseHeader::WIRE_SIZE + channels.len() * samples as usize * 4);
+    out.clear();
+    out.reserve_exact(AudioResponseHeader::WIRE_SIZE + channels.len() * samples as usize * 4);
     out.extend_from_slice(&header.to_bytes());
-    for channel in channels {
-        for sample in channel {
-            out.extend_from_slice(&sample.to_le_bytes());
-        }
-    }
-    Some(out)
+    write_audio_samples(out, channels);
+    Some(())
 }
 
 pub fn read_audio_response(bytes: &[u8]) -> Option<(AudioResponseHeader, Vec<Vec<f32>>)> {
+    let mut audio = Vec::new();
+    let header = read_audio_response_into(bytes, &mut audio)?;
+    Some((header, audio))
+}
+
+/// Decodes into reusable planes. Keep the channel count fixed and reserve each
+/// plane for the largest block to avoid allocations on subsequent calls.
+pub fn read_audio_response_into(bytes: &[u8], audio: &mut Vec<Vec<f32>>) -> Option<AudioResponseHeader> {
     let header = AudioResponseHeader::from_bytes(bytes)?;
     // The MIDI body follows the samples. Callers that only need the audio
     // can stop here. `numMidiEvents` is allowed to be nonzero.
@@ -373,17 +425,9 @@ pub fn read_audio_response(bytes: &[u8]) -> Option<(AudioResponseHeader, Vec<Vec
     let channels = header.channels as usize;
     let samples = header.samples as usize;
     let audio_at = AudioResponseHeader::WIRE_SIZE;
-    if bytes.len() < audio_at + channels * samples * 4 {
-        return None;
-    }
-    let mut audio = vec![vec![0.0f32; samples]; channels];
-    for (ch, channel) in audio.iter_mut().enumerate() {
-        for (i, sample) in channel.iter_mut().enumerate() {
-            let at = audio_at + (ch * samples + i) * 4;
-            *sample = f32::from_le_bytes(bytes[at..at + 4].try_into().ok()?);
-        }
-    }
-    Some((header, audio))
+    let wire = bytes.get(audio_at..audio_at + channels * samples * 4)?;
+    read_audio_samples(wire, channels, samples, audio);
+    Some(header)
 }
 
 #[cfg(test)]
@@ -495,6 +539,43 @@ mod tests {
         let (res, back) = read_audio_response(&response).unwrap();
         assert_eq!(res.latency_samples, 18);
         assert_eq!(back, channels);
+    }
+
+    #[test]
+    fn reusable_codec_buffers_keep_wire_and_sample_bits() {
+        let special = [0.0f32, -0.0, 1.0, -2.5, f32::from_bits(1), f32::from_bits(0x7fc0_1234), f32::MIN_POSITIVE, -f32::MAX];
+        let position = PositionInfo { playing: true, bpm: 128.5, ..PositionInfo::default() };
+        let mut out = Vec::new();
+        let mut planes = Vec::new();
+        for channels in [2usize, 1] {
+            for samples in [1usize, special.len(), 64] {
+                let input: Vec<Vec<f32>> =
+                    (0..channels).map(|c| (0..samples).map(|i| special[(i + c) % special.len()]).collect()).collect();
+                assert!(write_audio_request_into(&input, &position, &mut out).is_some());
+                assert_eq!(out, write_audio_request(&input, &position).unwrap());
+                let (header, pos) = read_audio_request_into(&out, &mut planes).unwrap();
+                assert_eq!((header.channels, header.samples), (channels as i32, samples as i32));
+                assert_eq!(pos, position);
+                let check = |planes: &[Vec<f32>]| {
+                    assert_eq!(planes.len(), input.len());
+                    for (got, want) in planes.iter().zip(&input) {
+                        let got: Vec<u32> = got.iter().map(|s| s.to_bits()).collect();
+                        let want: Vec<u32> = want.iter().map(|s| s.to_bits()).collect();
+                        assert_eq!(got, want);
+                    }
+                };
+                check(&planes);
+
+                assert!(write_audio_response_into(&input, 7, &mut out).is_some());
+                assert_eq!(out, write_audio_response(&input, 7).unwrap());
+                assert_eq!(read_audio_response_into(&out, &mut planes).unwrap().latency_samples, 7);
+                check(&planes);
+            }
+        }
+        let before = out.clone();
+        assert!(write_audio_response_into(&[vec![0.0; 3], vec![0.0; 4]], 0, &mut out).is_none());
+        assert_eq!(out, before);
+        assert!(read_audio_response_into(&out[..8], &mut planes).is_none());
     }
 
     #[test]
