@@ -2,6 +2,8 @@
 //! it runs at. Ported from OpenClipMultiband's `clip-api/src/shaper.rs` (same author, MIT);
 //! method and measurements: DSP Engineering Wiki, topics/adaa/fitted-slope-hann-b1-adaa.md.
 
+use openplugin::dsp::SaturationMode;
+
 /// Highest rate the stage runs at: 768 kHz host times 4x.
 const MAX_RATE: f64 = 3_072_000.0;
 const EPS: f64 = 1e-24;
@@ -58,17 +60,23 @@ pub struct HannB1 {
     p: [MovSum; 2],
     c: [MovSum; 2],
     window: usize,
+    /// Rate `window` was sized for; `follow` skips the rounding while it holds.
+    rate: f64,
+    /// Value and antiderivative at `x1` for the curve keyed by these k bits and mode.
+    memo: Option<(u64, SaturationMode, f64, f64)>,
 }
 
 impl HannB1 {
     pub fn new() -> Self {
         let sum = || MovSum::new((MAX_RATE * 2e-3) as usize + 1);
-        Self { x1: 0.0, x2: 0.0, seg1: 0.0, seg_current: true, p: [sum(), sum()], c: [sum(), sum()], window: 0 }
+        Self { x1: 0.0, x2: 0.0, seg1: 0.0, seg_current: true, p: [sum(), sum()], c: [sum(), sum()], window: 0, rate: f64::NAN, memo: None }
     }
 
     /// Clears the state and sizes the slope window for `rate`.
     pub fn restart(&mut self, rate: f64) {
         self.window = Self::window_for(rate);
+        self.rate = rate;
+        self.memo = None;
         for s in self.p.iter_mut().chain(self.c.iter_mut()) {
             s.restart(self.window);
         }
@@ -81,24 +89,35 @@ impl HannB1 {
 
     /// Restarts only when the processing rate moved (a quality change mid-stream).
     pub fn follow(&mut self, rate: f64) {
+        if rate.to_bits() == self.rate.to_bits() {
+            return;
+        }
         if self.window != Self::window_for(rate) {
             self.restart(rate);
         }
+        self.rate = rate;
     }
 
     /// Keeps the input history while the curve is switched off.
     pub fn skip(&mut self, x: f64) {
-        (self.x2, self.x1, self.seg_current) = (self.x1, x, false);
+        (self.x2, self.x1, self.seg_current, self.memo) = (self.x1, x, false, None);
     }
 
     /// One sample. `curve` returns the value and antiderivative at an input; `max_slope` is the
-    /// steepest slope the curve has, which bounds the fitted slope.
-    pub fn tick(&mut self, x0: f64, max_slope: f64, curve: impl Fn(f64) -> (f64, f64)) -> f64 {
+    /// steepest slope the curve has, which bounds the fitted slope. `max_slope` and `mode` must
+    /// together name `curve`: equal keys reuse the last sample's evaluation at `x1`.
+    pub fn tick(&mut self, x0: f64, max_slope: f64, mode: SaturationMode, curve: impl Fn(f64) -> (f64, f64)) -> f64 {
         let (x1, x2) = (self.x1, self.x2);
         let (f0, big0) = curve(x0);
         // The previous points are evaluated with the current settings, so a moving drive never
-        // subtracts an antiderivative that belongs to another curve.
-        let (f1, big1) = curve(x1);
+        // subtracts an antiderivative that belongs to another curve; with the same settings
+        // that evaluation is last sample's, bit for bit.
+        let key = max_slope.to_bits();
+        let (f1, big1) = match self.memo {
+            Some((k, m, f, big)) if k == key && m == mode => (f, big),
+            _ => curve(x1),
+        };
+        self.memo = Some((key, mode, f0, big0));
         let mean = |a: f64, b: f64, big_a: f64, big_b: f64| {
             if (a - b).abs() < CLOSE { curve(0.5 * (a + b)).0 } else { (big_a - big_b) / (a - b) }
         };

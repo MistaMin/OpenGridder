@@ -127,7 +127,7 @@ impl Channel {
     /// One processing-rate sample through the curve, then `pad` samples of delay.
     fn shaped(&mut self, x: f32, amount: f32, mode: SaturationMode, pad: usize) -> f32 {
         let k = f64::from(amount);
-        let y = self.adaa.tick(f64::from(x), k, |v| curve(v, k, mode)) as f32;
+        let y = self.adaa.tick(f64::from(x), k, mode, |v| curve(v, k, mode)) as f32;
         if pad == 0 {
             return y;
         }
