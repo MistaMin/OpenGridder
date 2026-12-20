@@ -20,31 +20,107 @@ pub fn quality_latency(quality: i32) -> usize {
     }
 }
 
+const RING: usize = 64;
+
 #[derive(Clone)]
 struct Hist {
-    buf: [f32; FIR_LEN * 2],
+    buf: [f32; RING * 2],
     pos: usize,
 }
 
 impl Hist {
     fn new() -> Self {
-        Self { buf: [0.0; FIR_LEN * 2], pos: 0 }
+        Self { buf: [0.0; RING * 2], pos: 0 }
     }
 
+    #[inline(always)]
     fn push(&mut self, x: f32) {
-        self.pos = if self.pos == 0 { FIR_LEN - 1 } else { self.pos - 1 };
-        self.buf[self.pos] = x;
-        self.buf[self.pos + FIR_LEN] = x;
+        let pos = self.pos.wrapping_sub(1) & (RING - 1);
+        self.pos = pos;
+        self.buf[pos] = x;
+        self.buf[pos + RING] = x;
     }
 
+    #[inline(always)]
     fn convolve(&self, taps: &[f32; FIR_LEN]) -> f32 {
-        let window = &self.buf[self.pos..self.pos + FIR_LEN];
+        // SAFETY: pos is masked to RING and RING + FIR_LEN <= RING * 2.
+        let window = unsafe { self.buf.get_unchecked(self.pos..self.pos + FIR_LEN) };
         let mut acc = 0.0f32;
         for index in 0..FIR_LEN {
             acc += taps[index] * window[index];
         }
         acc
     }
+}
+
+#[cfg(target_arch = "aarch64")]
+#[inline(always)]
+fn convolve_lanes(buf: &[f32; RING * 2], pos: usize, taps: &[f32; FIR_LEN]) -> [f32; 2] {
+    use core::arch::aarch64::*;
+    // SAFETY: pos < RING and pos + 21 < RING * 2; taps pairs 0..39 are in bounds.
+    unsafe {
+        let mut acc = vdup_n_f32(0.0);
+        for j in 0..FIR_LEN / 2 {
+            let t = vld1_f32(taps.as_ptr().add(2 * j));
+            let x = vdup_n_f32(*buf.get_unchecked(pos + j));
+            acc = vadd_f32(acc, vmul_f32(t, x));
+        }
+        let [mut even, odd]: [f32; 2] = core::mem::transmute(acc);
+        even += taps[FIR_LEN - 1] * *buf.get_unchecked(pos + FIR_LEN / 2);
+        [even, odd]
+    }
+}
+
+#[cfg(target_arch = "x86_64")]
+#[inline(always)]
+fn convolve_lanes(buf: &[f32; RING * 2], pos: usize, taps: &[f32; FIR_LEN]) -> [f32; 2] {
+    use core::arch::x86_64::*;
+    // SAFETY: pos < RING and pos + 21 < RING * 2; taps pairs 0..39 are in bounds.
+    unsafe {
+        let mut acc = _mm_setzero_ps();
+        for j in 0..FIR_LEN / 2 {
+            let pair = (taps.as_ptr().add(2 * j) as *const u64).read_unaligned();
+            let t = _mm_castsi128_ps(_mm_cvtsi64_si128(pair as i64));
+            let x = _mm_set1_ps(*buf.get_unchecked(pos + j));
+            acc = _mm_add_ps(acc, _mm_mul_ps(t, x));
+        }
+        let lanes: [f32; 4] = core::mem::transmute(acc);
+        let even = lanes[0] + taps[FIR_LEN - 1] * *buf.get_unchecked(pos + FIR_LEN / 2);
+        [even, lanes[1]]
+    }
+}
+
+#[cfg(not(any(target_arch = "aarch64", target_arch = "x86_64")))]
+#[inline(always)]
+fn convolve_lanes(buf: &[f32; RING * 2], pos: usize, taps: &[f32; FIR_LEN]) -> [f32; 2] {
+    let mut even = 0.0f32;
+    let mut odd = 0.0f32;
+    for j in 0..FIR_LEN / 2 {
+        let x = buf[pos + j];
+        even += taps[2 * j] * x;
+        odd += taps[2 * j + 1] * x;
+    }
+    even += taps[FIR_LEN - 1] * buf[pos + FIR_LEN / 2];
+    [even, odd]
+}
+
+// The zero-stuffed tap positions only add +0.0, which changes a sum only when it is -0.0;
+// NaN payloads can also differ, so those rare results rerun every tap in the original order.
+#[cold]
+fn exact_sums(history: &[f32], taps: &[f32; FIR_LEN]) -> [f32; 2] {
+    let mut even = 0.0f32;
+    let mut odd = 0.0f32;
+    for index in 0..FIR_LEN {
+        let x = history[index / 2];
+        if index % 2 == 0 {
+            even += taps[index] * x;
+            odd += taps[index] * 0.0;
+        } else {
+            even += taps[index] * 0.0;
+            odd += taps[index] * x;
+        }
+    }
+    [even, odd]
 }
 
 #[derive(Clone)]
@@ -58,14 +134,24 @@ impl Resampler2 {
         Self { up: Hist::new(), down: Hist::new() }
     }
 
+    #[inline(always)]
     fn upsample(&mut self, x: f32, taps: &[f32; FIR_LEN]) -> [f32; 2] {
         self.up.push(x);
-        let even = 2.0 * self.up.convolve(taps);
-        self.up.push(0.0);
-        let odd = 2.0 * self.up.convolve(taps);
-        [even, odd]
+        let pos = self.up.pos;
+        let history = &self.up.buf[pos..pos + FIR_LEN / 2 + 1];
+        // Even and odd phases share history: lane 0 gets even taps, lane 1 odd taps.
+        let mut sums = convolve_lanes(&self.up.buf, pos, taps);
+        if sums[0].is_nan()
+            || sums[1].is_nan()
+            || sums[0].to_bits() == 0x8000_0000
+            || sums[1].to_bits() == 0x8000_0000
+        {
+            sums = exact_sums(history, taps);
+        }
+        [2.0 * sums[0], 2.0 * sums[1]]
     }
 
+    #[inline(always)]
     fn downsample(&mut self, even: f32, odd: f32, taps: &[f32; FIR_LEN]) -> f32 {
         self.down.push(even);
         let y = self.down.convolve(taps);
