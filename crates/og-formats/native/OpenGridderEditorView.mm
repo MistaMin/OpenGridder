@@ -4,6 +4,8 @@
 #import <objc/message.h>
 #include <cmath>
 #include <algorithm>
+#include <cstring>
+#include <string>
 
 static NSFont *SysFont(CGFloat size, NSFontWeight weight) {
     if ([NSFont respondsToSelector:@selector(systemFontOfSize:weight:)]) {
@@ -51,7 +53,12 @@ static NSFont *MonoFont(CGFloat size, NSFontWeight weight) {
     return [NSFont userFixedPitchFontOfSize:size];
 }
 
-@implementation OpenGridderEditorView
+@implementation OpenGridderEditorView {
+    // What updateMeters last had drawn, so it invalidates only what changed.
+    std::string _drawnKey;
+    float _drawnKnobs[4];
+    float _drawnMeters[6];
+}
 
 @synthesize rust = _rust;
 @synthesize rustProvider = _rustProvider;
@@ -234,8 +241,71 @@ static NSFont *MonoFont(CGFloat size, NSFontWeight weight) {
         _peakHoldLeft = std::max(_meterLeft, _peakHoldLeft * 0.97f);
         _peakHoldRight = std::max(_meterRight, _peakHoldRight * 0.97f);
     }
-    // Refresh dynamic Metering Bank, footer, and status LED
-    [self setNeedsDisplay:YES];
+    // No redraw while no pixel of the editor can be seen; redraw it all once it can.
+    NSWindow *w = self.window;
+    if (!w || !(w.occlusionState & NSWindowOcclusionStateVisible) || self.isHiddenOrHasHiddenAncestor) {
+        _drawnKey.clear();
+        return;
+    }
+    // Everything drawRect: shows apart from the knobs and meters: any change redraws the whole view.
+    std::string key;
+    auto put = [&key](const void *p, size_t n) { key.append((const char *)p, n); };
+    auto putStr = [&key](const char *s) { key.append(s, strlen(s) + 1); };
+    const BOOL flags[8] = {_isBypassed, _isVuMeterMode, _isVuCalibratedMinus18, _isMeterInputMode, _rackCollapsed, _consoleCollapsed, _meterCollapsed,
+                           _meterCollapsed && (_meterLeft > 0.01f || _meterRight > 0.01f)};
+    put(flags, sizeof flags);
+    put(&_statusCode, sizeof _statusCode);
+    put(&_latencySamples, sizeof _latencySamples);
+    put(&_activeProfile, sizeof _activeProfile);
+    put(&_activeSlot, sizeof _activeSlot);
+    if (r) {
+        char buf[256] = {0};
+        const bool state[2] = {og_native_is_b(r), og_native_is_connected(r)};
+        put(state, sizeof state);
+        og_native_get_active_server(r, buf, 128);
+        putStr(buf);
+        buf[0] = 0;
+        key.push_back(og_native_last_error(r, buf, sizeof buf) ? 1 : 0);
+        putStr(buf);
+        const float pills[2] = {og_native_get_param(r, 7), og_native_get_param(r, 8)};
+        put(pills, sizeof pills);
+        const double rate = og_native_sample_rate(r);
+        put(&rate, sizeof rate);
+        const uint32_t numLoaded = og_native_num_loaded_plugins(r);
+        put(&numLoaded, sizeof numLoaded);
+        for (uint32_t i = 0; i < numLoaded; ++i) {
+            buf[0] = 0;
+            bool bypassed = false;
+            uint32_t osFactor = 1;
+            og_native_get_loaded_plugin(r, i, buf, sizeof buf, &bypassed, &osFactor);
+            putStr(buf);
+            put(&bypassed, sizeof bypassed);
+            put(&osFactor, sizeof osFactor);
+        }
+    }
+    const float knobs[4] = {_inputGain, _wetDryMix, _drive, _outputGain};
+    const float meters[6] = {_meterLeft, _meterRight, _vuLeft, _vuRight, _peakHoldLeft, _peakHoldRight};
+    if (key != _drawnKey) {
+        _drawnKey.swap(key);
+        [self setNeedsDisplay:YES];
+    } else {
+        // Bank geometry as drawRect: lays it out; 2 px of margin covers the edge strokes.
+        const CGFloat consoleX = 16.0 + (_rackCollapsed ? 36.0 : 256.0) + 8.0;
+        const CGFloat meterX = consoleX + (_consoleCollapsed ? 36.0 : 272.0) + 8.0;
+        if (!_consoleCollapsed) {
+            const CGRect cards[4] = {CGRectMake(consoleX + 10.0, 206, 122, 158), CGRectMake(consoleX + 140.0, 206, 122, 158),
+                                     CGRectMake(consoleX + 10.0, 44, 122, 156), CGRectMake(consoleX + 140.0, 44, 122, 156)};
+            for (int i = 0; i < 4; ++i) {
+                if (memcmp(&knobs[i], &_drawnKnobs[i], sizeof(float)) != 0) [self setNeedsDisplayInRect:NSInsetRect(cards[i], -2.0, -2.0)];
+            }
+        }
+        if (!_meterCollapsed && memcmp(meters, _drawnMeters, sizeof meters) != 0) {
+            const CGFloat meterW = _isVuMeterMode ? 288.0 : 144.0;
+            [self setNeedsDisplayInRect:NSInsetRect(CGRectMake(meterX, 38.0, meterW, self.bounds.size.height - 62.0), -2.0, -2.0)];
+        }
+    }
+    memcpy(_drawnKnobs, knobs, sizeof knobs);
+    memcpy(_drawnMeters, meters, sizeof meters);
 }
 
 #pragma mark - Drawing Helpers
