@@ -5,6 +5,11 @@ use og_server::host::{instantiate, scan};
 
 #[test]
 fn third_party_plugin_remote_vs_local_null_test() {
+    let address = format!("127.0.0.1:{}", og_protocol::SERVER_PORT).parse().unwrap();
+    if std::net::TcpStream::connect_timeout(&address, Duration::from_millis(100)).is_err() {
+        eprintln!("Skipping null test: requires og-server on {address}");
+        return;
+    }
     let catalog = scan();
     let candidates: Vec<_> = catalog.iter().filter(|p| {
         !p.is_instrument && (
