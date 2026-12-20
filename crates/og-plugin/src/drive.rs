@@ -104,50 +104,68 @@ fn convolve_lanes(buf: &[f32; RING * 2], pos: usize, taps: &[f32; FIR_LEN]) -> [
     [even, odd]
 }
 
-// The zero-stuffed tap positions only add +0.0, which changes a sum only when it is -0.0;
-// NaN payloads can also differ, so those rare results rerun every tap in the original order.
+// The zero-stuffed tap positions only add +0.0, which changes a sum only when it is -0.0,
+// and a non-finite window can combine NaN payloads differently in SIMD. Both rare cases rerun
+// the baseline's scalar 41-tap sum over a zero-stuffed window. The out-of-line call keeps
+// LLVM from SLP-packing the two phases, whose packed NaN propagation differs on x86_64.
+#[inline(never)]
+fn convolve_scalar(window: &[f32; FIR_LEN], taps: &[f32; FIR_LEN]) -> f32 {
+    let mut acc = 0.0f32;
+    for index in 0..FIR_LEN {
+        acc += taps[index] * window[index];
+    }
+    acc
+}
+
 #[cold]
 fn exact_sums(history: &[f32], taps: &[f32; FIR_LEN]) -> [f32; 2] {
-    let mut even = 0.0f32;
-    let mut odd = 0.0f32;
-    for index in 0..FIR_LEN {
-        let x = history[index / 2];
-        if index % 2 == 0 {
-            even += taps[index] * x;
-            odd += taps[index] * 0.0;
-        } else {
-            even += taps[index] * 0.0;
-            odd += taps[index] * x;
-        }
+    let mut even_window = [0.0f32; FIR_LEN];
+    let mut odd_window = [0.0f32; FIR_LEN];
+    for index in 0..FIR_LEN / 2 {
+        even_window[2 * index] = history[index];
+        odd_window[2 * index + 1] = history[index];
     }
-    [even, odd]
+    even_window[FIR_LEN - 1] = history[FIR_LEN / 2];
+    [convolve_scalar(&even_window, taps), convolve_scalar(&odd_window, taps)]
 }
 
 #[derive(Clone)]
 struct Resampler2 {
     up: Hist,
     down: Hist,
+    up_nonfinite: u32,
 }
 
 impl Resampler2 {
     fn new() -> Self {
-        Self { up: Hist::new(), down: Hist::new() }
+        Self { up: Hist::new(), down: Hist::new(), up_nonfinite: 0 }
     }
 
     #[inline(always)]
     fn upsample(&mut self, x: f32, taps: &[f32; FIR_LEN]) -> [f32; 2] {
+        // SAFETY: pos < RING and pos + FIR_LEN / 2 < RING * 2; this is the value
+        // leaving the 21-sample upsample window after the push.
+        let leaving = unsafe { *self.up.buf.get_unchecked(self.up.pos + FIR_LEN / 2) };
         self.up.push(x);
+        self.up_nonfinite += u32::from(!x.is_finite());
+        self.up_nonfinite -= u32::from(!leaving.is_finite());
         let pos = self.up.pos;
         let history = &self.up.buf[pos..pos + FIR_LEN / 2 + 1];
-        // Even and odd phases share history: lane 0 gets even taps, lane 1 odd taps.
-        let mut sums = convolve_lanes(&self.up.buf, pos, taps);
-        if sums[0].is_nan()
-            || sums[1].is_nan()
-            || sums[0].to_bits() == 0x8000_0000
-            || sums[1].to_bits() == 0x8000_0000
-        {
-            sums = exact_sums(history, taps);
-        }
+        let sums = if self.up_nonfinite != 0 {
+            exact_sums(history, taps)
+        } else {
+            // Even and odd phases share history: lane 0 gets even taps, lane 1 odd taps.
+            let sums = convolve_lanes(&self.up.buf, pos, taps);
+            if sums[0].is_nan()
+                || sums[1].is_nan()
+                || sums[0].to_bits() == 0x8000_0000
+                || sums[1].to_bits() == 0x8000_0000
+            {
+                exact_sums(history, taps)
+            } else {
+                sums
+            }
+        };
         [2.0 * sums[0], 2.0 * sums[1]]
     }
 
