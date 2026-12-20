@@ -3,7 +3,7 @@
 //! `--sandbox chain` starts one child process per handshake instead.
 //! `--sandbox plugin` keeps the worker in this process and hosts each chain
 //! in a child. The handshake flag stays clear in that mode.
-//! `--id N` adds N to the listen port. The default id is 0, so the port stays 55056.
+//! `--id N` adds N to the listen port. The default id is 0, so the port stays 54056.
 
 use std::io::Write;
 use std::net::TcpListener;

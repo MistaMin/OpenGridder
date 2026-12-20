@@ -18,7 +18,7 @@ The installer package on this disk is for a current Mac. It installs:
   AAX (64-bit)                /Library/Application Support/Avid/Audio/Plug-Ins
 
 Quit your DAW, open the package, and install. Then open OpenGridder Server
-before you insert the plug-in. The server uses port 55056 on the local network.
+before you insert the plug-in. The server uses port 54056 on the local network.
 Use it on a network you trust: audio and the access token are not encrypted.
 
 ACCESS TOKEN

@@ -18,7 +18,7 @@ fn make_hs() -> HandshakeRequest {
 
 fn acustica_available() -> bool {
     let og_ok = std::net::TcpStream::connect_timeout(
-        &"127.0.0.1:55056".parse().unwrap(),
+        &"127.0.0.1:54056".parse().unwrap(),
         Duration::from_millis(100),
     ).is_ok();
     let plugins_ok = std::path::Path::new("/Library/Audio/Plug-Ins/VST3/WHITE3ZL.vst3").exists();
@@ -105,7 +105,7 @@ const ACUSTICA_TEST_PLUGINS: &[AcusticaPluginTest] = &[
 #[test]
 fn test_acustica_side_by_side_null_and_modulation() {
     if !acustica_available() {
-        eprintln!("Skipping test: requires og-server on 55056 and Acustica Audio VST3 plugins");
+        eprintln!("Skipping test: requires og-server on 54056 and Acustica Audio VST3 plugins");
         return;
     }
 
@@ -122,7 +122,7 @@ fn test_acustica_side_by_side_null_and_modulation() {
         let mut local = instantiate(test.og_id, 48000.0, frames, 2).expect("Instantiate local");
 
         // 2. OpenGridder
-        let mut og = RemoteSession::connect(55056, make_hs()).expect("Connect OG");
+        let mut og = RemoteSession::connect(54056, make_hs()).expect("Connect OG");
         og.add_plugin(test.og_id, "").expect("Add to OG");
 
         // 3. AudioGridder (if available)
@@ -225,7 +225,7 @@ fn test_acustica_side_by_side_null_and_modulation() {
 #[test]
 fn test_acustica_serial_chain() {
     if !acustica_available() {
-        eprintln!("Skipping test: requires og-server on 55056 and Acustica Audio VST3 plugins");
+        eprintln!("Skipping test: requires og-server on 54056 and Acustica Audio VST3 plugins");
         return;
     }
     println!("\n=======================================================");
@@ -238,7 +238,7 @@ fn test_acustica_serial_chain() {
     let mut local1 = instantiate("vst3:/Library/Audio/Plug-Ins/VST3/WHITE3ZL.vst3", 48000.0, frames, 2).unwrap();
     let mut local2 = instantiate("vst3:/Library/Audio/Plug-Ins/VST3/AMBER4ZL.vst3", 48000.0, frames, 2).unwrap();
 
-    let mut og = RemoteSession::connect(55056, make_hs()).unwrap();
+    let mut og = RemoteSession::connect(54056, make_hs()).unwrap();
     og.add_plugin("vst3:/Library/Audio/Plug-Ins/VST3/WHITE3ZL.vst3", "").unwrap();
     og.add_plugin("vst3:/Library/Audio/Plug-Ins/VST3/AMBER4ZL.vst3", "").unwrap();
 
@@ -300,7 +300,7 @@ fn test_acustica_serial_chain() {
 #[test]
 fn test_acustica_oversampling() {
     if !acustica_available() {
-        eprintln!("Skipping test: requires og-server on 55056 and Acustica Audio VST3 plugins");
+        eprintln!("Skipping test: requires og-server on 54056 and Acustica Audio VST3 plugins");
         return;
     }
     println!("\n=======================================================");
@@ -309,7 +309,7 @@ fn test_acustica_oversampling() {
     let frames = 256;
     let sig = make_rich_signal(frames);
 
-    let mut os_session = RemoteSession::connect(55056, make_hs()).unwrap();
+    let mut os_session = RemoteSession::connect(54056, make_hs()).unwrap();
     os_session.add_plugin("vst3:/Library/Audio/Plug-Ins/VST3/WHITE3ZL.vst3", "").unwrap();
     thread::sleep(Duration::from_secs(1));
 

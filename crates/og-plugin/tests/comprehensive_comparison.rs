@@ -93,7 +93,7 @@ fn make_hs() -> HandshakeRequest {
 
 fn servers_available() -> bool {
     let og = std::net::TcpStream::connect_timeout(
-        &"127.0.0.1:55056".parse().unwrap(),
+        &"127.0.0.1:54056".parse().unwrap(),
         Duration::from_millis(100),
     ).is_ok();
     let ag = std::net::TcpStream::connect_timeout(
@@ -109,7 +109,7 @@ fn servers_available() -> bool {
 #[test]
 fn test_1_third_party_null_comparison() {
     if !servers_available() {
-        eprintln!("Skipping comparison test: requires og-server on 55056 and AudioGridderServer on 55057");
+        eprintln!("Skipping comparison test: requires og-server on 54056 and AudioGridderServer on 55057");
         return;
     }
     println!("\n========================================================");
@@ -129,7 +129,7 @@ fn test_1_third_party_null_comparison() {
         local.process_f32(&mut local_buf, &[], frames);
 
         // 2. OpenGridder processing
-        let mut og = RemoteSession::connect(55056, make_hs()).expect("Connect OpenGridder");
+        let mut og = RemoteSession::connect(54056, make_hs()).expect("Connect OpenGridder");
         og.add_plugin(plug.og_id, "").expect("Add to OpenGridder");
         thread::sleep(Duration::from_millis(30));
         let og_out = og.exchange(&signal).expect("Exchange OpenGridder");
@@ -166,7 +166,7 @@ fn test_1_third_party_null_comparison() {
 #[test]
 fn test_2_parameter_sweeps_and_modulation() {
     if !servers_available() {
-        eprintln!("Skipping comparison test: requires og-server on 55056 and AudioGridderServer on 55057");
+        eprintln!("Skipping comparison test: requires og-server on 54056 and AudioGridderServer on 55057");
         return;
     }
     println!("\n========================================================");
@@ -179,7 +179,7 @@ fn test_2_parameter_sweeps_and_modulation() {
     for plug in &[TEST_PLUGINS[0], TEST_PLUGINS[1]] { // AULowpass, AUDelay
         println!("\n--- Sweeping Parameters for: {} ---", plug.name);
 
-        let mut og = RemoteSession::connect(55056, make_hs()).expect("Connect OpenGridder");
+        let mut og = RemoteSession::connect(54056, make_hs()).expect("Connect OpenGridder");
         og.add_plugin(plug.og_id, "").expect("Add to OpenGridder");
 
         let mut ag = RemoteSession::connect(55057, make_hs()).expect("Connect AudioGridder");
@@ -254,7 +254,7 @@ fn test_2_parameter_sweeps_and_modulation() {
 #[test]
 fn test_3_multislot_and_multi_instance_concurrency() {
     if !servers_available() {
-        eprintln!("Skipping comparison test: requires og-server on 55056 and AudioGridderServer on 55057");
+        eprintln!("Skipping comparison test: requires og-server on 54056 and AudioGridderServer on 55057");
         return;
     }
     println!("\n========================================================");
@@ -266,7 +266,7 @@ fn test_3_multislot_and_multi_instance_concurrency() {
 
     // --- Subtest 3A: 4-Slot Serial Chain ---
     println!("\n--- Subtest 3A: 4-Slot Serial Plugin Chain ---");
-    let mut og = RemoteSession::connect(55056, make_hs()).expect("Connect OG");
+    let mut og = RemoteSession::connect(54056, make_hs()).expect("Connect OG");
     let mut ag = RemoteSession::connect(55057, make_hs()).expect("Connect AG");
 
     let mut local_chain = Vec::new();
@@ -318,7 +318,7 @@ fn test_3_multislot_and_multi_instance_concurrency() {
     for _client_id in 0..concurrency {
         let sig = signal.clone();
         handles.push(thread::spawn(move || {
-            let mut s = RemoteSession::connect(55056, make_hs()).expect("OG connect parallel");
+            let mut s = RemoteSession::connect(54056, make_hs()).expect("OG connect parallel");
             s.add_plugin("au:aufx:lpas:appl", "").expect("OG add parallel");
             thread::sleep(Duration::from_millis(20));
             for _ in 0..blocks_per_client {
@@ -364,7 +364,7 @@ fn test_3_multislot_and_multi_instance_concurrency() {
 #[test]
 fn test_4_oversampling_sweeps() {
     if !servers_available() {
-        eprintln!("Skipping comparison test: requires og-server on 55056 and AudioGridderServer on 55057");
+        eprintln!("Skipping comparison test: requires og-server on 54056 and AudioGridderServer on 55057");
         return;
     }
     println!("\n========================================================");
@@ -375,7 +375,7 @@ fn test_4_oversampling_sweeps() {
     let signal = generate_test_signal(frames, 48000.0);
 
     for (port, name, plug_id) in &[
-        (55056, "OpenGridder", "au:aufx:lpas:appl"),
+        (54056, "OpenGridder", "au:aufx:lpas:appl"),
         (55057, "AudioGridder", "AudioUnit-AULowpass-6c757767"),
     ] {
         println!("\nTesting {} Oversampling:", name);
@@ -412,7 +412,7 @@ fn test_4_oversampling_sweeps() {
 #[test]
 fn test_5_steady_state_audio() {
     if !servers_available() {
-        eprintln!("Skipping comparison test: requires og-server on 55056 and AudioGridderServer on 55057");
+        eprintln!("Skipping comparison test: requires og-server on 54056 and AudioGridderServer on 55057");
         return;
     }
     println!("\n========================================================");
@@ -426,7 +426,7 @@ fn test_5_steady_state_audio() {
     let audio_seconds = (measured * frames) as f64 / 48000.0;
 
     for (port, name, plug_id) in [
-        (55056u16, "OpenGridder", "au:aufx:lpas:appl"),
+        (54056u16, "OpenGridder", "au:aufx:lpas:appl"),
         (55057u16, "AudioGridder", "AudioUnit-AULowpass-6c757767"),
     ] {
         let connect_at = Instant::now();
@@ -458,7 +458,7 @@ fn test_5_steady_state_audio() {
     let concurrency = 4usize;
     let per_client = 500usize;
     for (port, name, plug_id) in [
-        (55056u16, "OpenGridder", "au:aufx:lpas:appl"),
+        (54056u16, "OpenGridder", "au:aufx:lpas:appl"),
         (55057u16, "AudioGridder", "AudioUnit-AULowpass-6c757767"),
     ] {
         let mut sessions = Vec::new();

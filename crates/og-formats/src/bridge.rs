@@ -58,7 +58,7 @@ struct AbSides {
     on_b: bool,
 }
 
-const DEFAULT_ENDPOINT: &str = "127.0.0.1:55056";
+const DEFAULT_ENDPOINT: &str = "127.0.0.1:54056";
 
 /// Connect (or reconnect, keeping the chain) to the insert's server with the host's format.
 fn connect_now(n: &Native) -> bool {

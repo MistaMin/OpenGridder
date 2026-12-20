@@ -986,7 +986,7 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
         DrawBankFoldButton(ctx, rackFoldBtn, @"◂");
 
         // Host status label (clickable server selector)
-        char srvBuf[128] = "127.0.0.1:55056";
+        char srvBuf[128] = "127.0.0.1:54056";
         if (self.rust) {
             og_native_get_active_server(self.rust, srvBuf, sizeof(srvBuf));
         }
@@ -1663,10 +1663,10 @@ static NSString *OGNormalizedServer(NSString *text) {
     NSString *trimmed = [text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
     NSRange colon = [trimmed rangeOfString:@":" options:NSBackwardsSearch];
     NSString *host = colon.location == NSNotFound ? trimmed : [trimmed substringToIndex:colon.location];
-    NSString *port = colon.location == NSNotFound ? @"55056" : [trimmed substringFromIndex:colon.location + 1];
+    NSString *port = colon.location == NSNotFound ? @"54056" : [trimmed substringFromIndex:colon.location + 1];
     if ([host hasSuffix:@"."]) host = [host substringToIndex:host.length - 1];
     if ([host isEqualToString:@"localhost"]) host = @"127.0.0.1";
-    return [NSString stringWithFormat:@"%@:%@", host.lowercaseString, port.length ? port : @"55056"];
+    return [NSString stringWithFormat:@"%@:%@", host.lowercaseString, port.length ? port : @"54056"];
 }
 
 - (void)addServerItem:(NSMenu *)menu title:(NSString *)title endpoint:(NSString *)endpoint active:(NSString *)active {
@@ -1704,7 +1704,7 @@ static NSString *OGNormalizedServer(NSString *text) {
             [menu addItem:none];
         }
         [menu addItem:[NSMenuItem separatorItem]];
-        [self addServerItem:menu title:@"This Mac  (127.0.0.1:55056)" endpoint:@"127.0.0.1:55056" active:active];
+        [self addServerItem:menu title:@"This Mac  (127.0.0.1:54056)" endpoint:@"127.0.0.1:54056" active:active];
         for (NSString *recent in OGRecentServers()) {
             [self addServerItem:menu title:recent endpoint:recent active:active];
         }
@@ -1721,11 +1721,11 @@ static NSString *OGNormalizedServer(NSString *text) {
     if (!self.rust) return;
     NSAlert *alert = [[NSAlert alloc] init];
     alert.messageText = @"Connect to an OpenGridder Server";
-    alert.informativeText = @"Enter the server's address, e.g. 192.168.1.20 or studio-mac.local (port 55056 unless given as host:port).";
+    alert.informativeText = @"Enter the server's address, e.g. 192.168.1.20 or studio-mac.local (port 54056 unless given as host:port).";
     [alert addButtonWithTitle:@"Connect"];
     [alert addButtonWithTitle:@"Cancel"];
     NSTextField *field = [[NSTextField alloc] initWithFrame:NSMakeRect(0, 0, 280, 24)];
-    field.placeholderString = @"192.168.1.20:55056";
+    field.placeholderString = @"192.168.1.20:54056";
     NSArray *recents = OGRecentServers();
     if (recents.count > 0) field.stringValue = recents.firstObject;
     alert.accessoryView = field;
@@ -1790,7 +1790,7 @@ static NSString *OGNormalizedServer(NSString *text) {
     if (!self.rust) {
         NSMenu *menu = [[NSMenu alloc] initWithTitle:@"Available Plugins"];
         [menu setAutoenablesItems:NO];
-        NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:@"Connecting to server (127.0.0.1:55056)..." action:nil keyEquivalent:@""];
+        NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:@"Connecting to server (127.0.0.1:54056)..." action:nil keyEquivalent:@""];
         [item setEnabled:NO];
         [menu addItem:item];
         [menu popUpMenuPositioningItem:nil atLocation:pt inView:self];

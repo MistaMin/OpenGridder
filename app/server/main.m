@@ -21,6 +21,25 @@ static NSString *OGBuildLabel(void) {
     return label;
 }
 
+// Up to 0.3.0-alpha the settings window wrote 1/0 for these keys into AudioGridder's server config,
+// which crashes AudioGridder Server at start. Turn them back into true/false once; nothing else changes.
+static void OGRepairAudioGridderConfig(NSString *path) {
+    NSString *text = [NSString stringWithContentsOfFile:path encoding:NSUTF8StringEncoding error:nil];
+    if (!text) return;
+    NSString *keys = @"\"(?:ScreenLocalMode|ScreenCapturingOff|ScreenDiffDetection|PluginWindowsOnTop|AU|VST3|VST2|LV2|ScanForPlugins)\"\\s*:\\s*";
+    NSMutableString *fixed = [text mutableCopy];
+    for (NSArray *pair in @[ @[ @"1", @"true" ], @[ @"0", @"false" ] ]) {
+        NSString *pattern = [NSString stringWithFormat:@"(%@)%@(?=\\s*[,}])", keys, pair[0]];
+        NSRegularExpression *re = [NSRegularExpression regularExpressionWithPattern:pattern options:0 error:nil];
+        [re replaceMatchesInString:fixed options:0 range:NSMakeRange(0, fixed.length)
+                      withTemplate:[@"$1" stringByAppendingString:pair[1]]];
+    }
+    if ([fixed isEqualToString:text]) return;
+    NSString *backup = [path stringByAppendingString:@".bak-opengridder"];
+    if (![text writeToFile:backup atomically:YES encoding:NSUTF8StringEncoding error:nil]) return;
+    [fixed writeToFile:path atomically:YES encoding:NSUTF8StringEncoding error:nil];
+}
+
 #pragma mark - GoodLookin Hardware Drawing Helper
 
 static void DrawGoodLookinPlate(CGContextRef ctx, CGRect bounds) {
@@ -741,7 +760,8 @@ static void DrawGoodLookinPlate(CGContextRef ctx, CGRect bounds) {
     self = [super initWithWindow:win];
     if (self) {
         NSString *home = NSHomeDirectory();
-        self.configPath = [home stringByAppendingPathComponent:@".audiogridder/audiogridderserver.cfg"];
+        // Never AudioGridder's ~/.audiogridder/audiogridderserver.cfg: its server crashes on our 0/1 values.
+        self.configPath = [home stringByAppendingPathComponent:@"Library/Application Support/OpenGridder/server-settings.json"];
         [self buildUI];
     }
     return self;
@@ -849,7 +869,7 @@ static void DrawGoodLookinPlate(CGContextRef ctx, CGRect bounds) {
     self.serverIdField = [[NSTextField alloc] initWithFrame:NSMakeRect(135, y, 60, 22)];
     [content addSubview:self.serverIdField];
 
-    NSTextField *portHelp = [NSTextField labelWithString:@"(Base Port 55056 + Server ID)"];
+    NSTextField *portHelp = [NSTextField labelWithString:@"(Base Port 54056 + Server ID)"];
     portHelp.frame = NSMakeRect(205, y + 2, 250, 18);
     portHelp.font = [NSFont systemFontOfSize:11 weight:NSFontWeightRegular];
     portHelp.textColor = [NSColor colorWithCalibratedWhite:0.65 alpha:1.0];
@@ -953,12 +973,6 @@ static void DrawGoodLookinPlate(CGContextRef ctx, CGRect bounds) {
         [outData writeToFile:self.configPath atomically:YES];
     }
 
-    // Also write to old config path ~/.audiogridderserver if needed
-    NSString *oldPath = [NSHomeDirectory() stringByAppendingPathComponent:@".audiogridderserver"];
-    if ([[NSFileManager defaultManager] fileExistsAtPath:oldPath]) {
-        [outData writeToFile:oldPath atomically:YES];
-    }
-
     if ([self.delegate respondsToSelector:@selector(restartServer:)]) {
         [self.delegate performSelector:@selector(restartServer:) withObject:nil];
     }
@@ -986,12 +1000,16 @@ static void DrawGoodLookinPlate(CGContextRef ctx, CGRect bounds) {
 @implementation OpenGridderAppDelegate
 
 - (void)applicationDidFinishLaunching:(NSNotification *)notification {
+    // shortcut: a plain text fix, assumes AudioGridder Server is not saving its settings at this moment.
+    for (NSString *file in @[ @".audiogridder/audiogridderserver.cfg", @".audiogridderserver" ]) {
+        OGRepairAudioGridderConfig([NSHomeDirectory() stringByAppendingPathComponent:file]);
+    }
     // 1. Prepare log directory and file
     NSString *appSupport = [NSSearchPathForDirectoriesInDomains(NSLibraryDirectory, NSUserDomainMask, YES) firstObject];
     NSString *logDir = [appSupport stringByAppendingPathComponent:@"Logs/OpenGridder"];
     [[NSFileManager defaultManager] createDirectoryAtPath:logDir withIntermediateDirectories:YES attributes:nil error:nil];
     self.logPath = [logDir stringByAppendingPathComponent:@"server.log"];
-    self.serverPort = 55056;
+    self.serverPort = 54056;
 
     // 1b. Request Accessibility Permissions for remote mouse/keyboard synthetic event forwarding
     [self requestAccessibilityPermissions];

@@ -13,7 +13,7 @@ SERVER AND TOKEN
    to  %APPDATA%\OpenGridder\token       (Windows)
    or  ~/.config/OpenGridder/token       (Linux)
    or set OG_TOKEN to its contents.
-2. Set OG_SERVER to the Mac, for example OG_SERVER=192.168.1.10:55056, before
+2. Set OG_SERVER to the Mac, for example OG_SERVER=192.168.1.10:54056, before
    starting the DAW, or open a session saved on a Mac.
 
 The plug-ins have no editor of their own. Use the DAW's parameter list; load the

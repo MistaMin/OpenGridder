@@ -28,7 +28,7 @@ const QUALITIES: &[&str] = &["ADAA", "2x", "4x"];
 pub const CONSOLE_PARAMS: usize = 9;
 /// DAW automation slots for the parameters of the loaded remote plug-ins (see `lanes`).
 pub const AUTOMATION_SLOTS: usize = 4096;
-const STATE_VERSION: i32 = 7;
+const STATE_VERSION: i32 = 8;
 
 const PARAMS: [ParamInfo; CONSOLE_PARAMS] = [
     ParamInfo::new("bypass", "Bypass", 0.0, 1.0, 0.0, Unit::Toggle),
@@ -89,7 +89,7 @@ pub fn profile_samples(profile: i32) -> usize {
     }
 }
 
-/// Split `host:port`. A missing or unparsable port becomes 55056, and the whole text stays the host.
+/// Split `host:port`. A missing or unparsable port becomes 54056, and the whole text stays the host.
 pub fn parse_server(text: &str) -> (String, u16) {
     text.rsplit_once(':')
         .and_then(|(host, port)| port.parse::<u16>().ok().map(|port| (host.to_string(), port)))
@@ -426,7 +426,7 @@ impl AudioGridder {
         if db <= -100.0 { 0.0 } else { 10.0f32.powf((db + 3.0103) / 20.0) }
     }
 
-    /// Remember `host:port` and make it the active server. A missing or unparsable port uses 55056.
+    /// Remember `host:port` and make it the active server. A missing or unparsable port uses 54056.
     pub fn set_server(&mut self, host_port: &str) -> bool {
         let (host, port) = parse_server(host_port);
         let formatted = format!("{host}:{port}");
@@ -1158,14 +1158,18 @@ impl Plugin for AudioGridder {
         let Some(version) = value.get("version").and_then(|item| item.as_i64()) else {
             return false;
         };
-        if !(2..=7).contains(&version) {
+        if !(2..=8).contains(&version) {
             return false;
         }
         if !self.apply_console_json(&value) {
             return false;
         }
         if let Some(server) = value.get("activeServer").and_then(|item| item.as_str()) {
-            self.set_server(server);
+            // Up to version 7 the default port was 55056, which AudioGridder's server also uses.
+            match server.strip_suffix(":55056").filter(|_| version <= 7) {
+                Some(host) => self.set_server(&format!("{host}:{}", og_protocol::SERVER_PORT)),
+                None => self.set_server(server),
+            };
         }
         if let Some(items) = value.get("loadedPlugins").and_then(|item| item.as_array()) {
             self.loaded_plugins.clear();
@@ -1611,7 +1615,7 @@ mod tests {
         eprintln!("activeServer {saved}");
         assert_eq!(saved, "studio.example:55100");
         let mut restored = AudioGridder::new();
-        assert_eq!(restored.active_server(), "127.0.0.1:55056");
+        assert_eq!(restored.active_server(), "127.0.0.1:54056");
         assert!(restored.load_state(&bytes));
         assert_eq!(restored.active_server(), "studio.example:55100");
         assert!(restored.discovered_servers().iter().any(|known| known == "studio.example:55100"));
@@ -1620,12 +1624,20 @@ mod tests {
         let mut from_old = AudioGridder::new();
         assert!(from_old.load_state(older));
         eprintln!("restored {}", from_old.active_server());
-        assert_eq!(from_old.active_server(), "10.0.0.8:55056");
+        assert_eq!(from_old.active_server(), "10.0.0.8:54056");
         assert_eq!(from_old.latency(), 256, "loading a server does not change the profile");
+
+        // Sessions saved before version 8 move off AudioGridder's port; newer ones keep what they saved.
+        let mut moved = AudioGridder::new();
+        assert!(moved.load_state(br#"{"version":7,"activeServer":"studio.local:55056"}"#));
+        assert_eq!(moved.active_server(), "studio.local:54056");
+        let mut kept = AudioGridder::new();
+        assert!(kept.load_state(br#"{"version":8,"activeServer":"studio.local:55056"}"#));
+        assert_eq!(kept.active_server(), "studio.local:55056");
     }
 
     #[test]
-    fn state_version_is_7_and_versions_2_through_7_load() {
+    fn state_version_is_8_and_versions_2_through_8_load() {
         let legacy = br#"{"version":7,"outputGain":6.0,"drive":2.5}"#;
         let mut restored = AudioGridder::new();
         let loaded = restored.load_state(legacy);
@@ -1638,7 +1650,7 @@ mod tests {
         assert_eq!(restored.param("output_gain"), Some(6.0));
         assert_eq!(restored.param("drive"), Some(2.5));
 
-        for version in 2..=7 {
+        for version in 2..=8 {
             let blob = format!(r#"{{"version":{version},"outputGain":6.0,"drive":2.5}}"#);
             let mut older = AudioGridder::new();
             assert!(older.load_state(blob.as_bytes()), "version {version} rejected");
@@ -1649,8 +1661,8 @@ mod tests {
         let mut rejected = AudioGridder::new();
         assert!(!rejected.load_state(br#"{"version":1,"outputGain":6.0}"#), "version 1 loaded");
         assert_eq!(rejected.param("output_gain"), Some(0.0), "version 1 wrote the gain");
-        assert!(!rejected.load_state(br#"{"version":8,"outputGain":6.0}"#), "version 8 loaded");
-        assert_eq!(rejected.param("output_gain"), Some(0.0), "version 8 wrote the gain");
+        assert!(!rejected.load_state(br#"{"version":9,"outputGain":6.0}"#), "version 9 loaded");
+        assert_eq!(rejected.param("output_gain"), Some(0.0), "version 9 wrote the gain");
         assert!(!rejected.load_state(br#"{"outputGain":6.0}"#), "missing version loaded");
 
         let mut plugin = prepared();
@@ -1660,7 +1672,7 @@ mod tests {
         let text = std::str::from_utf8(&bytes).unwrap();
         eprintln!("saved {text}");
         let doc: serde_json::Value = serde_json::from_slice(&bytes).expect("saved state is JSON");
-        assert_eq!(doc.get("version").and_then(|value| value.as_i64()), Some(7));
+        assert_eq!(doc.get("version").and_then(|value| value.as_i64()), Some(8));
         let mut from_save = AudioGridder::new();
         assert!(from_save.load_state(&bytes));
         assert_eq!(from_save.param("output_gain"), Some(6.0));

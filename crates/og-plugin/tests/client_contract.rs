@@ -284,12 +284,12 @@ fn output_vu_settles_on_sine_and_silence() {
 
 #[test]
 fn default_endpoint_and_protocol_mismatch_rejection() {
-    // C47: Default endpoint 127.0.0.1:55056
+    // C47: Default endpoint 127.0.0.1:54056
     let p = AudioGridder::new();
-    assert_eq!(p.active_server(), "127.0.0.1:55056");
-    assert_eq!(og_plugin::parse_server(""), ("".to_string(), 55056));
-    assert_eq!(og_plugin::parse_server("127.0.0.1"), ("127.0.0.1".to_string(), 55056));
-    assert_eq!(og_plugin::parse_server("127.0.0.1:55056"), ("127.0.0.1".to_string(), 55056));
+    assert_eq!(p.active_server(), "127.0.0.1:54056");
+    assert_eq!(og_plugin::parse_server(""), ("".to_string(), 54056));
+    assert_eq!(og_plugin::parse_server("127.0.0.1"), ("127.0.0.1".to_string(), 54056));
+    assert_eq!(og_plugin::parse_server("127.0.0.1:54056"), ("127.0.0.1".to_string(), 54056));
 
     // C49: Protocol version must match or connect fails
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();

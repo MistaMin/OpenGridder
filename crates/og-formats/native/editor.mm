@@ -461,7 +461,7 @@ bool og_native_set_server(NativePlugin* p, const char* host_port) {
     return ag_insert_connect((void*)p, host_port);
 }
 
-// --- Server discovery: AudioGridder servers advertise "_audiogridder._tcp" with Bonjour.
+// --- Server discovery: OpenGridder servers advertise "_opengridder._tcp" with Bonjour.
 // Browsed with the system's DNS-SD on the main queue; each found service is resolved to
 // host:port. Main thread only.
 struct AgDiscoveredServer {
@@ -514,7 +514,7 @@ static void browse_reply(DNSServiceRef, DNSServiceFlags flags, uint32_t iface, D
 static void start_discovery() {
     static DNSServiceRef browse = nullptr;
     if (browse) return;
-    if (DNSServiceBrowse(&browse, 0, kDNSServiceInterfaceIndexAny, "_audiogridder._tcp", nullptr, browse_reply, nullptr) ==
+    if (DNSServiceBrowse(&browse, 0, kDNSServiceInterfaceIndexAny, "_opengridder._tcp", nullptr, browse_reply, nullptr) ==
         kDNSServiceErr_NoError) {
         DNSServiceSetDispatchQueue(browse, dispatch_get_main_queue());
     } else {

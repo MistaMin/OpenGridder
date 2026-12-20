@@ -618,8 +618,8 @@ bool ag_au_set_state(void* unit, const uint8_t* bytes, size_t len) {
     return true;
 }
 
-// Advertise the server with the system's Bonjour (mDNSResponder) as AudioGridder's
-// "_audiogridder._tcp" service under this Mac's computer name, so clients on the network
+// Advertise the server with the system's Bonjour (mDNSResponder) as the
+// "_opengridder._tcp" service under this Mac's computer name, so clients on the network
 // find it. `txt` is AudioGridder's INFO={...} record. The registration lives as long
 // as the process.
 bool ag_ui_advertise(uint16_t port, const char* txt) {
@@ -632,7 +632,7 @@ bool ag_ui_advertise(uint16_t port, const char* txt) {
         TXTRecordSetValue(&record, "INFO", (uint8_t)std::min<size_t>(std::strlen(value), 255), value);
     }
     DNSServiceErrorType err = DNSServiceRegister(&service, 0, kDNSServiceInterfaceIndexAny, nullptr /* computer name */,
-                                                 "_audiogridder._tcp", nullptr, nullptr, htons(port),
+                                                 "_opengridder._tcp", nullptr, nullptr, htons(port),
                                                  TXTRecordGetLength(&record), TXTRecordGetBytesPtr(&record), nullptr, nullptr);
     TXTRecordDeallocate(&record);
     if (err != kDNSServiceErr_NoError) {

@@ -148,7 +148,7 @@ pub fn keys(id: u64, codes: &[u16]) {
     }
 }
 
-/// Register the server with Bonjour (`_audiogridder._tcp`) so clients on the network
+/// Register the server with Bonjour (`_opengridder._tcp`) so clients on the network
 /// list it. `txt` is the INFO record.
 pub fn advertise(port: u16, txt: &str) -> bool {
     let txt = CString::new(txt).unwrap_or_default();

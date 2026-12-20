@@ -8,7 +8,7 @@ pub mod realtime;
 pub mod token;
 
 pub const PROTOCOL_VERSION: i32 = 13;
-pub const SERVER_PORT: u16 = 55056;
+pub const SERVER_PORT: u16 = 54056;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct HandshakeRequest {

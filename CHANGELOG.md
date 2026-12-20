@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- OpenGridder can run next to AudioGridder. The server listens on port 54056 (was 55056, AudioGridder's port, which AudioGridder Server frees by killing whatever holds it) and announces itself as `_opengridder._tcp`. Update the server and every plug-in together. Saved projects that point at port 55056 move to 54056 when opened. Legacy RTAS/TDM plug-ins need a rebuild.
+
+### Fixed
+- OpenGridder Server Settings no longer write into AudioGridder's `~/.audiogridder/audiogridderserver.cfg`, whose 1/0 values crashed AudioGridder Server into a restart loop. They are kept in `~/Library/Application Support/OpenGridder/server-settings.json`. On its first start OpenGridder Server turns those 1/0 values in AudioGridder's file back into true/false (backup: `audiogridderserver.cfg.bak-opengridder`).
+- Projects saved with a server on a port other than 55056 keep that port; change it in the plug-in if it pointed at an OpenGridder server.
+
 ## 0.3.0-alpha
 
 Not yet tested in any DAW.

@@ -20,13 +20,13 @@ fn third_party_plugin_remote_vs_local_null_test() {
     for target in candidates {
         println!("\nTesting plugin: {} ({})", target.name, target.id);
 
-        let mut session = RemoteSession::connect(55056, HandshakeRequest {
+        let mut session = RemoteSession::connect(54056, HandshakeRequest {
             samples_per_block: 256,
             sample_rate: 48000.0,
             channels_in: 2,
             channels_out: 2,
             ..Default::default()
-        }).expect("Failed to connect to OpenGridder Server on 127.0.0.1:55056");
+        }).expect("Failed to connect to OpenGridder Server on 127.0.0.1:54056");
 
         session.add_plugin(&target.id, "").expect("Failed to load plugin into remote server slot");
         std::thread::sleep(Duration::from_millis(40));

@@ -1,4 +1,4 @@
-//! The Bonjour TXT record of the server (`_audiogridder._tcp`). `ui::advertise` registers it
+//! The Bonjour TXT record of the server (`_opengridder._tcp`). `ui::advertise` registers it
 //! with the system's mDNSResponder.
 
 #[derive(Debug, Clone, PartialEq)]

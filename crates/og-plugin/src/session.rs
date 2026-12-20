@@ -1388,7 +1388,7 @@ mod tests {
         let endpoint = format!("127.0.0.1:{port}");
 
         let mut plugin = crate::AudioGridder::new();
-        assert_eq!(plugin.active_server(), "127.0.0.1:55056");
+        assert_eq!(plugin.active_server(), "127.0.0.1:54056");
         assert!(plugin.discovered_servers().is_empty());
         assert!(plugin.set_server(&endpoint), "set_server rejected {endpoint}");
         assert_eq!(plugin.active_server(), endpoint);
@@ -1396,10 +1396,10 @@ mod tests {
         assert!(plugin.set_server(&endpoint));
         assert_eq!(plugin.discovered_servers().len(), 1, "the same server was stored twice");
         assert!(plugin.set_server("example.test"));
-        assert_eq!(plugin.active_server(), "example.test:55056");
+        assert_eq!(plugin.active_server(), "example.test:54056");
         assert_eq!(plugin.discovered_servers().len(), 2);
         assert!(plugin.set_server("bad:nope"));
-        assert_eq!(plugin.active_server(), "bad:nope:55056");
+        assert_eq!(plugin.active_server(), "bad:nope:54056");
         assert!(plugin.set_server(&endpoint));
 
         let request = HandshakeRequest { samples_per_block: 32, ..HandshakeRequest::default() };
