@@ -660,7 +660,7 @@ pub unsafe extern "C" fn ag_insert_render(
     let Ok(mut control) = n.control.lock() else {
         return false;
     };
-    for (i, param) in params().iter().enumerate() {
+    for (i, param) in params().iter().take(CONSOLE_PARAMS).enumerate() {
         control.set_param(
             param.id,
             f32::from_bits(n.values[i].load(Ordering::Relaxed)),
@@ -739,17 +739,94 @@ pub unsafe extern "C" fn ag_insert_render(
             _ => {}
         }
     }
+    // The fallback fills are replayed last and can fully cover a moving needle.
+    fn only_covered_changes(previous: &[Cmd], current: &[Cmd], extra: &Scene) -> bool {
+        if previous.len() != current.len() {
+            return false;
+        }
+
+        let mut clips = Vec::<Rect>::new();
+        for (old, new) in previous.iter().zip(current) {
+            if old != new {
+                let (Cmd::FillPoly { .. }, Cmd::FillPoly { .. }, Some(&clip)) =
+                    (old, new, clips.last())
+                else {
+                    return false;
+                };
+                // Leave a point on both sides for the clip and fill antialiasing.
+                let covered = extra.cmds.iter().any(|command| {
+                    let Cmd::FillRoundRect {
+                        rect, radius, top, bottom, ..
+                    } = command else {
+                        return false;
+                    };
+                    let inside = rect.reduced(radius.max(1.0), radius.max(1.0));
+                    top == bottom
+                        && top.a() == 255
+                        && radius.is_finite()
+                        && clip.x >= inside.x
+                        && clip.y >= inside.y
+                        && clip.right() <= inside.right()
+                        && clip.bottom() <= inside.bottom()
+                });
+                if !covered {
+                    return false;
+                }
+            }
+            match new {
+                Cmd::ClipRound { rect, .. } => clips.push(rect.expanded(1.0)),
+                Cmd::PopClip => {
+                    clips.pop();
+                }
+                _ => {}
+            }
+        }
+        true
+    }
+
+    #[derive(Default)]
+    struct Canvas {
+        size: (u32, u32),
+        scene: Scene,
+        labels: Scene,
+        frame: Vec<u32>,
+    }
+
+    // One canvas per render thread: alternating inserts only reuse pixels when the
+    // whole drawing and fallback labels match.
+    thread_local! {
+        static CANVAS: std::cell::RefCell<Canvas> = std::cell::RefCell::new(Canvas::default());
+    }
+
+    let scene = list.scene();
     let Ok(mut fb) = n.framebuffer.lock() else {
         return false;
     };
-    if fb.width != width as usize || fb.height != height as usize {
-        *fb = goodlookindri_shell::Framebuffer::new(width as usize, height as usize);
-    }
-    fb.clear(Color(0xff101010));
-    fb.replay(list.scene(), width as f32 / 720.0);
-    fb.replay(&extra, width as f32 / 720.0);
-    std::ptr::copy_nonoverlapping(fb.pixels.as_ptr(), pixels, fb.pixels.len());
-    true
+    CANVAS.with(|canvas| {
+        let mut canvas = canvas.borrow_mut();
+        let scale = width as f32 / 720.0;
+        let same_labels = canvas.labels.cmds == extra.cmds;
+        let same_pixels = canvas.size == (width, height)
+            && same_labels
+            && (canvas.scene.cmds == scene.cmds
+                || only_covered_changes(&canvas.scene.cmds, &scene.cmds, &extra));
+        if !same_pixels {
+            if fb.width != width as usize || fb.height != height as usize {
+                *fb = goodlookindri_shell::Framebuffer::new(width as usize, height as usize);
+            }
+            fb.clear(Color(0xff101010));
+            fb.replay(scene, scale);
+            fb.replay(&extra, scale);
+            canvas.scene = scene.clone();
+            canvas.labels = extra.clone();
+            canvas.size = (width, height);
+            canvas.frame.resize(fb.pixels.len(), 0);
+            std::mem::swap(&mut canvas.frame, &mut fb.pixels);
+        }
+        debug_assert_eq!(canvas.frame.len(), width as usize * height as usize);
+        std::ptr::copy_nonoverlapping(canvas.frame.as_ptr(), pixels, canvas.frame.len());
+        true
+    })
 }
 
 /// Audio-thread MIDI entry; offsets are relative to the segment being rendered.
