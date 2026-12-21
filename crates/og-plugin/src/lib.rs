@@ -421,8 +421,11 @@ impl AudioGridder {
             let meters = if output { &self.output_ppm } else { &self.input_ppm };
             return meters.get(channel).map_or(0.0, Ppm::level);
         }
-        let db = if output { self.output_vu_db(channel) } else { self.input_vu_db(channel) };
-        // VuIec reads a sine's RMS, 3.01 dB under its peak.
+        Self::vu_level(if output { self.output_vu_db(channel) } else { self.input_vu_db(channel) })
+    }
+
+    /// The editor's linear VU reading for a VU dB value: VuIec reads a sine's RMS, 3.01 dB under its peak.
+    pub fn vu_level(db: f32) -> f32 {
         if db <= -100.0 { 0.0 } else { 10.0f32.powf((db + 3.0103) / 20.0) }
     }
 
@@ -758,68 +761,157 @@ impl AudioGridder {
         const EDITOR_W: f32 = 720.0;
         const EDITOR_H: f32 = 420.0;
         let place = |x: f32| x * EDITOR_W / 864.0;
-        draw_faceplate(list, EDITOR_W, EDITOR_H, "Navy");
-        let input = PARAMS[3].format(self.values[3]);
-        let output = PARAMS[6].format(self.values[6]);
-        let drive = PARAMS[5].format(self.values[5]);
-        let mix = PARAMS[4].format(self.values[4]);
-        draw_knob(list, place(120.0), 250.0, 36.0, PARAMS[3].to_normalized(self.values[3]), "INPUT", &input, "Brit", Color::BLUE);
-        draw_knob(list, place(250.0), 250.0, 36.0, PARAMS[5].to_normalized(self.values[5]), "DRIVE", &drive, "Bk", Color::BAKELITE_BROWN);
-        draw_knob(list, place(390.0), 280.0, 28.0, PARAMS[4].to_normalized(self.values[4]), "MIX", &mix, "Brit", Color::BLUE);
-        draw_knob(list, place(700.0), 250.0, 36.0, PARAMS[6].to_normalized(self.values[6]), "OUTPUT", &output, "Brit", Color::RED);
-        draw_vu_meter(list, 180.0, 70.0, 110.0, 50.0, levels[0], MeterStyle::AnalogVu);
-        draw_vu_meter(list, 180.0, 124.0, 110.0, 50.0, levels[1], MeterStyle::AnalogVu);
-        draw_vu_meter(list, place(360.0), 70.0, place(180.0), 110.0, levels[2], MeterStyle::AnalogVu);
-        draw_vu_meter(list, place(560.0), 70.0, place(180.0), 110.0, levels[3], MeterStyle::AnalogVu);
-        let ink = Color::VINTAGE_CREAM;
-        list.text("IN L".to_string(), 186.0, 68.0, 11.0, ink, false);
-        list.text("IN R".to_string(), 186.0, 122.0, 11.0, ink, false);
-        list.text(format!("BYPASS {}", PARAMS[0].format(self.values[0])), place(48.0), 48.0, 13.0, ink, false);
-        list.text(format!("PLUGIN {}", PARAMS[1].format(self.values[1])), place(200.0), 48.0, 13.0, ink, false);
-        list.text(format!("LATENCY {}", PARAMS[2].format(self.values[2])), place(360.0), 48.0, 13.0, ink, false);
-        list.text(format!("CHARACTER {}", PARAMS[7].format(self.values[7])), place(48.0), 360.0, 13.0, ink, false);
-        list.text(format!("QUALITY {}", PARAMS[8].format(self.values[8])), place(250.0), 360.0, 13.0, ink, false);
-        for (index, plugin) in self.loaded_plugins.iter().enumerate() {
-            let y = 88.0 + index as f32 * 26.0;
-            if y > 200.0 {
-                break;
-            }
-            list.fill_rounded_rect(16.0, y, 150.0, 22.0, 4.0, Color::BLUE);
-            let state = if plugin.bypassed { "BYP" } else { "ON" };
-            list.text(
-                format!("SLOT {} {state} {}x UP DOWN DEL", plugin.id, plugin.oversampling),
-                22.0,
-                y + 16.0,
-                11.0,
-                ink,
-                false,
-            );
-        }
-        if let Some(plugin) = self.active_plugin.try_into().ok().and_then(|index: usize| self.loaded_plugins.get(index)) {
-            for (index, (name, value)) in plugin.params.iter().enumerate() {
-                let x = 180.0 + index as f32 * 70.0;
-                if x + 16.0 > EDITOR_W {
+        let draw_prefix = |target: &mut DrawList| {
+            draw_faceplate(target, EDITOR_W, EDITOR_H, "Navy");
+            let input = PARAMS[3].format(self.values[3]);
+            let output = PARAMS[6].format(self.values[6]);
+            let drive = PARAMS[5].format(self.values[5]);
+            let mix = PARAMS[4].format(self.values[4]);
+            draw_knob(target, place(120.0), 250.0, 36.0, PARAMS[3].to_normalized(self.values[3]), "INPUT", &input, "Brit", Color::BLUE);
+            draw_knob(target, place(250.0), 250.0, 36.0, PARAMS[5].to_normalized(self.values[5]), "DRIVE", &drive, "Bk", Color::BAKELITE_BROWN);
+            draw_knob(target, place(390.0), 280.0, 28.0, PARAMS[4].to_normalized(self.values[4]), "MIX", &mix, "Brit", Color::BLUE);
+            draw_knob(target, place(700.0), 250.0, 36.0, PARAMS[6].to_normalized(self.values[6]), "OUTPUT", &output, "Brit", Color::RED);
+        };
+        let draw_meters = |target: &mut DrawList, levels: [f32; 4]| {
+            draw_vu_meter(target, 180.0, 70.0, 110.0, 50.0, levels[0], MeterStyle::AnalogVu);
+            draw_vu_meter(target, 180.0, 124.0, 110.0, 50.0, levels[1], MeterStyle::AnalogVu);
+            draw_vu_meter(target, place(360.0), 70.0, place(180.0), 110.0, levels[2], MeterStyle::AnalogVu);
+            draw_vu_meter(target, place(560.0), 70.0, place(180.0), 110.0, levels[3], MeterStyle::AnalogVu);
+        };
+        let draw_tail = |target: &mut DrawList| {
+            let ink = Color::VINTAGE_CREAM;
+            target.text("IN L".to_string(), 186.0, 68.0, 11.0, ink, false);
+            target.text("IN R".to_string(), 186.0, 122.0, 11.0, ink, false);
+            target.text(format!("BYPASS {}", PARAMS[0].format(self.values[0])), place(48.0), 48.0, 13.0, ink, false);
+            target.text(format!("PLUGIN {}", PARAMS[1].format(self.values[1])), place(200.0), 48.0, 13.0, ink, false);
+            target.text(format!("LATENCY {}", PARAMS[2].format(self.values[2])), place(360.0), 48.0, 13.0, ink, false);
+            target.text(format!("CHARACTER {}", PARAMS[7].format(self.values[7])), place(48.0), 360.0, 13.0, ink, false);
+            target.text(format!("QUALITY {}", PARAMS[8].format(self.values[8])), place(250.0), 360.0, 13.0, ink, false);
+            for (index, plugin) in self.loaded_plugins.iter().enumerate() {
+                let y = 88.0 + index as f32 * 26.0;
+                if y > 200.0 {
                     break;
                 }
-                let shown = value.clamp(0.0, 1.0);
-                draw_knob(list, x, 150.0, 16.0, shown, name, &format!("{:.0}%", shown * 100.0), "Brit", Color::BLUE);
+                target.fill_rounded_rect(16.0, y, 150.0, 22.0, 4.0, Color::BLUE);
+                let state = if plugin.bypassed { "BYP" } else { "ON" };
+                target.text(
+                    format!("SLOT {} {state} {}x UP DOWN DEL", plugin.id, plugin.oversampling),
+                    22.0,
+                    y + 16.0,
+                    11.0,
+                    ink,
+                    false,
+                );
+            }
+            if let Some(plugin) = self.active_plugin.try_into().ok().and_then(|index: usize| self.loaded_plugins.get(index)) {
+                for (index, (name, value)) in plugin.params.iter().enumerate() {
+                    let x = 180.0 + index as f32 * 70.0;
+                    if x + 16.0 > EDITOR_W {
+                        break;
+                    }
+                    let shown = value.clamp(0.0, 1.0);
+                    draw_knob(target, x, 150.0, 16.0, shown, name, &format!("{:.0}%", shown * 100.0), "Brit", Color::BLUE);
+                }
+            }
+            let (server_name, cpu_percent, cpu_color) = match self.server_cpu {
+                Some(load) => {
+                    let color = if load < 50.0 {
+                        Color::rgb(0.0, 1.0, 0.0)
+                    } else if load < 90.0 {
+                        Color::rgb(1.0, 1.0, 0.0)
+                    } else {
+                        Color::rgb(1.0, 0.0, 0.0)
+                    };
+                    (self.active_server.as_str(), load.round() as i32, color)
+                }
+                None => ("not connected", 0, Color::WHITE),
+            };
+            target.text(server_name.to_string(), 16.0, 18.0, 12.0, ink, false);
+            target.text(format!("{cpu_percent}%"), 240.0, 18.0, 12.0, cpu_color, false);
+        };
+
+        // Why: the editor redraws at 30 Hz while the plate, knobs and labels change only with a
+        // parameter, slot, status or size; meters are the only per-frame part. Memoize the prefix
+        // (faceplate and console knobs) and the whole frame while every input repeats.
+        #[derive(Default)]
+        struct EditorCache {
+            prefix_key: Option<[u32; 5]>,
+            prefix: Option<DrawList>,
+            full_key: Option<Vec<u8>>,
+            full: Option<DrawList>,
+            last_key: Option<Vec<u8>>,
+        }
+        static CACHE: std::sync::Mutex<Option<EditorCache>> = std::sync::Mutex::new(None);
+        if !(list.commands().is_empty() && list.scene().cmds.is_empty()) {
+            draw_prefix(list);
+            draw_meters(list, levels);
+            draw_tail(list);
+            return;
+        }
+        let tier = match list.knob_tier() {
+            openplugin::dri::KnobTier::Flat => 0,
+            openplugin::dri::KnobTier::Classic => 1,
+            openplugin::dri::KnobTier::Lit => 2,
+        };
+        let prefix_key = [self.values[3].to_bits(), self.values[4].to_bits(), self.values[5].to_bits(), self.values[6].to_bits(), tier];
+        let mut state_key = Vec::with_capacity(128);
+        for value in &self.values {
+            state_key.extend_from_slice(&value.to_bits().to_le_bytes());
+        }
+        state_key.push(tier as u8);
+        for plugin in self.loaded_plugins.iter().take(5) {
+            state_key.extend_from_slice(&(plugin.id.len() as u32).to_le_bytes());
+            state_key.extend_from_slice(plugin.id.as_bytes());
+            state_key.push(u8::from(plugin.bypassed));
+            state_key.extend_from_slice(&plugin.oversampling.to_le_bytes());
+        }
+        state_key.extend_from_slice(&self.active_plugin.to_le_bytes());
+        if let Some(plugin) = self.active_plugin.try_into().ok().and_then(|index: usize| self.loaded_plugins.get(index)) {
+            for (name, value) in plugin.params.iter().take(8) {
+                state_key.extend_from_slice(&(name.len() as u32).to_le_bytes());
+                state_key.extend_from_slice(name.as_bytes());
+                state_key.extend_from_slice(&value.to_bits().to_le_bytes());
             }
         }
-        let (server_name, cpu_percent, cpu_color) = match self.server_cpu {
+        state_key.extend_from_slice(&(self.active_server.len() as u32).to_le_bytes());
+        state_key.extend_from_slice(self.active_server.as_bytes());
+        match self.server_cpu {
             Some(load) => {
-                let color = if load < 50.0 {
-                    Color::rgb(0.0, 1.0, 0.0)
-                } else if load < 90.0 {
-                    Color::rgb(1.0, 1.0, 0.0)
-                } else {
-                    Color::rgb(1.0, 0.0, 0.0)
-                };
-                (self.active_server.as_str(), load.round() as i32, color)
+                state_key.push(1);
+                state_key.extend_from_slice(&load.to_bits().to_le_bytes());
             }
-            None => ("not connected", 0, Color::WHITE),
-        };
-        list.text(server_name.to_string(), 16.0, 18.0, 12.0, ink, false);
-        list.text(format!("{cpu_percent}%"), 240.0, 18.0, 12.0, cpu_color, false);
+            None => state_key.push(0),
+        }
+        let mut full_key = state_key;
+        for level in levels {
+            full_key.extend_from_slice(&level.to_bits().to_le_bytes());
+        }
+        let mut guard = CACHE.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let cache = guard.get_or_insert_with(EditorCache::default);
+        if cache.full_key.as_deref() == Some(full_key.as_slice()) {
+            if let Some(full) = &cache.full {
+                *list = full.clone();
+                return;
+            }
+        }
+        if cache.prefix_key != Some(prefix_key) || cache.prefix.is_none() {
+            let mut prefix = DrawList::new();
+            prefix.set_knob_tier(list.knob_tier());
+            draw_prefix(&mut prefix);
+            cache.prefix = Some(prefix);
+            cache.prefix_key = Some(prefix_key);
+        }
+        if let Some(prefix) = &cache.prefix {
+            *list = prefix.clone();
+        }
+        draw_meters(list, levels);
+        draw_tail(list);
+        if cache.last_key.as_deref() == Some(full_key.as_slice()) {
+            cache.full = Some(list.clone());
+            cache.full_key = Some(full_key);
+        } else {
+            cache.last_key = Some(full_key);
+        }
     }
 
     /// `remote` is one block already returned by the server, aligned to this

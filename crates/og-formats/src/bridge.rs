@@ -12,6 +12,9 @@ use std::{
     },
 };
 
+const PARAM_COUNT: usize = CONSOLE_PARAMS + og_plugin::AUTOMATION_SLOTS;
+const DIRTY_WORDS: usize = PARAM_COUNT.div_ceil(64);
+
 struct Audio {
     position: og_protocol::PositionInfo,
     plugin: AudioGridder,
@@ -25,6 +28,10 @@ struct Native {
     host_alive: AtomicBool,
     audio: UnsafeCell<Audio>,
     values: Vec<AtomicU32>,
+    /// Parameter indices whose `values` entry changed since the audio thread applied it.
+    dirty: [AtomicU64; DIRTY_WORDS],
+    /// Fast empty check for `dirty`.
+    dirty_any: AtomicBool,
     /// Automation slot values that came from the server, so they are not sent back to it.
     echoes: Vec<AtomicU32>,
     control: Mutex<AudioGridder>,
@@ -90,19 +97,35 @@ fn params() -> &'static [ParamInfo] {
 unsafe fn native<'a>(p: *mut c_void) -> Option<&'a Native> {
     (p as *const Native).as_ref()
 }
+impl Native {
+    /// Publish a changed parameter value to the audio thread.
+    fn mark_dirty(&self, i: usize) {
+        self.dirty[i / 64].fetch_or(1u64 << (i % 64), Ordering::SeqCst);
+        self.dirty_any.store(true, Ordering::SeqCst);
+    }
+}
 fn apply(n: &Native, a: &mut Audio) {
-    for (i, param) in params().iter().enumerate() {
-        let bits = n.values[i].load(Ordering::Relaxed);
-        if a.applied[i] != bits {
-            match i.checked_sub(CONSOLE_PARAMS) {
-                Some(slot) if n.echoes[slot].load(Ordering::Acquire) == bits => {
-                    a.plugin.note_slot_value(slot, f32::from_bits(bits));
-                }
-                _ => {
-                    a.plugin.set_param(param.id, f32::from_bits(bits));
+    if n.dirty_any.load(Ordering::SeqCst) {
+        n.dirty_any.store(false, Ordering::SeqCst);
+        let params = params();
+        for (word, dirty) in n.dirty.iter().enumerate() {
+            let mut bits = dirty.swap(0, Ordering::SeqCst);
+            while bits != 0 {
+                let i = word * 64 + bits.trailing_zeros() as usize;
+                bits &= bits - 1;
+                let value = n.values[i].load(Ordering::Relaxed);
+                if a.applied[i] != value {
+                    match i.checked_sub(CONSOLE_PARAMS) {
+                        Some(slot) if n.echoes[slot].load(Ordering::Acquire) == value => {
+                            a.plugin.note_slot_value(slot, f32::from_bits(value));
+                        }
+                        _ => {
+                            a.plugin.set_param(params[i].id, f32::from_bits(value));
+                        }
+                    }
+                    a.applied[i] = value;
                 }
             }
-            a.applied[i] = bits;
         }
     }
     n.latency.store(a.plugin.latency() as u32, Ordering::Relaxed);
@@ -133,6 +156,8 @@ pub extern "C" fn ag_insert_create() -> *mut c_void {
                 .collect(),
         }),
         values,
+        dirty: std::array::from_fn(|i| AtomicU64::new(if i == 0 { (1u64 << CONSOLE_PARAMS) - 1 } else { 0 })),
+        dirty_any: AtomicBool::new(true),
         echoes,
         control: Mutex::new(AudioGridder::new()),
         live_ctrl,
@@ -315,6 +340,7 @@ pub unsafe extern "C" fn ag_insert_set(p: *mut c_void, i: u32, normalized: f64) 
     let plain = param.from_normalized(normalized as f32);
     let value = plain.to_bits();
     if n.values[i as usize].swap(value, Ordering::Relaxed) != value {
+        n.mark_dirty(i as usize);
         n.revision.fetch_add(1, Ordering::Relaxed);
         // A host repeating the value the server just reported is not a change to send.
         if let Some(slot) = (i as usize).checked_sub(CONSOLE_PARAMS) {
@@ -361,6 +387,7 @@ pub unsafe extern "C" fn ag_insert_poll_param(p: *mut c_void, index: *mut u32, n
         let Some(stored) = n.values.get(i) else { continue };
         n.echoes[usize::from(slot)].store(value.to_bits(), Ordering::Release);
         stored.store(value.to_bits(), Ordering::Release);
+        n.mark_dirty(i);
         *index = i as u32;
         *normalized = f64::from(value);
         return true;
@@ -504,6 +531,7 @@ pub unsafe extern "C" fn ag_insert_load(p: *mut c_void, data: *const u8, length:
     for (i, param) in params().iter().take(CONSOLE_PARAMS).enumerate() {
         if let Some(value) = control.param(param.id) {
             n.values[i].store(value.to_bits(), Ordering::Relaxed);
+            n.mark_dirty(i);
         }
     }
     // Rebuild the saved remote chain on the server (now, or as soon as one answers).
@@ -568,6 +596,7 @@ fn apply_side(n: &Native, data: &[u8]) -> bool {
     for (i, param) in params().iter().take(CONSOLE_PARAMS).enumerate() {
         if let Some(value) = control.param(param.id) {
             n.values[i].store(value.to_bits(), Ordering::Relaxed);
+            n.mark_dirty(i);
         }
     }
     let chain: Vec<og_plugin::ChainPlugin> = control.loaded_plugins().to_vec();
@@ -604,9 +633,9 @@ fn apply_side(n: &Native, data: &[u8]) -> bool {
 fn publish_meters(n: &Native, p: &mut AudioGridder, frames: u32) {
     let left = n.ppm_hold.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |h| Some(h.saturating_sub(frames)));
     p.set_ppm(left.is_ok_and(|held| held > 0));
-    for (i, meter) in n.editor_meters.iter().enumerate() {
-        let level = p.meter_level(i >= 4, i & 2 != 0, i & 1);
-        meter.store(level.to_bits(), Ordering::Relaxed);
+    // The VU readings for the editor are worked out from `meters` when it reads them (ag_insert_meter).
+    for (i, meter) in n.editor_meters[4..].iter().enumerate() {
+        meter.store(p.meter_level(true, i & 2 != 0, i & 1).to_bits(), Ordering::Relaxed);
     }
     let levels = [
         p.input_vu_db(0),
@@ -634,8 +663,9 @@ pub unsafe extern "C" fn ag_insert_meter(p: *mut c_void, ppm: bool, output: bool
             // One second of audio at the prepared rate.
             let second = f64::from_bits(n.prepared_rate.load(Ordering::Relaxed)) as u32;
             n.ppm_hold.store(second, Ordering::Relaxed);
+            return f32::from_bits(n.editor_meters[index].load(Ordering::Relaxed));
         }
-        f32::from_bits(n.editor_meters[index].load(Ordering::Relaxed))
+        AudioGridder::vu_level(f32::from_bits(n.meters[index].load(Ordering::Relaxed)))
     })
 }
 #[no_mangle]
@@ -660,7 +690,7 @@ pub unsafe extern "C" fn ag_insert_render(
     let Ok(mut control) = n.control.lock() else {
         return false;
     };
-    for (i, param) in params().iter().enumerate() {
+    for (i, param) in params().iter().take(CONSOLE_PARAMS).enumerate() {
         control.set_param(
             param.id,
             f32::from_bits(n.values[i].load(Ordering::Relaxed)),
@@ -739,17 +769,94 @@ pub unsafe extern "C" fn ag_insert_render(
             _ => {}
         }
     }
+    // The fallback fills are replayed last and can fully cover a moving needle.
+    fn only_covered_changes(previous: &[Cmd], current: &[Cmd], extra: &Scene) -> bool {
+        if previous.len() != current.len() {
+            return false;
+        }
+
+        let mut clips = Vec::<Rect>::new();
+        for (old, new) in previous.iter().zip(current) {
+            if old != new {
+                let (Cmd::FillPoly { .. }, Cmd::FillPoly { .. }, Some(&clip)) =
+                    (old, new, clips.last())
+                else {
+                    return false;
+                };
+                // Leave a point on both sides for the clip and fill antialiasing.
+                let covered = extra.cmds.iter().any(|command| {
+                    let Cmd::FillRoundRect {
+                        rect, radius, top, bottom, ..
+                    } = command else {
+                        return false;
+                    };
+                    let inside = rect.reduced(radius.max(1.0), radius.max(1.0));
+                    top == bottom
+                        && top.a() == 255
+                        && radius.is_finite()
+                        && clip.x >= inside.x
+                        && clip.y >= inside.y
+                        && clip.right() <= inside.right()
+                        && clip.bottom() <= inside.bottom()
+                });
+                if !covered {
+                    return false;
+                }
+            }
+            match new {
+                Cmd::ClipRound { rect, .. } => clips.push(rect.expanded(1.0)),
+                Cmd::PopClip => {
+                    clips.pop();
+                }
+                _ => {}
+            }
+        }
+        true
+    }
+
+    #[derive(Default)]
+    struct Canvas {
+        size: (u32, u32),
+        scene: Scene,
+        labels: Scene,
+        frame: Vec<u32>,
+    }
+
+    // One canvas per render thread: alternating inserts only reuse pixels when the
+    // whole drawing and fallback labels match.
+    thread_local! {
+        static CANVAS: std::cell::RefCell<Canvas> = std::cell::RefCell::new(Canvas::default());
+    }
+
+    let scene = list.scene();
     let Ok(mut fb) = n.framebuffer.lock() else {
         return false;
     };
-    if fb.width != width as usize || fb.height != height as usize {
-        *fb = goodlookindri_shell::Framebuffer::new(width as usize, height as usize);
-    }
-    fb.clear(Color(0xff101010));
-    fb.replay(list.scene(), width as f32 / 720.0);
-    fb.replay(&extra, width as f32 / 720.0);
-    std::ptr::copy_nonoverlapping(fb.pixels.as_ptr(), pixels, fb.pixels.len());
-    true
+    CANVAS.with(|canvas| {
+        let mut canvas = canvas.borrow_mut();
+        let scale = width as f32 / 720.0;
+        let same_labels = canvas.labels.cmds == extra.cmds;
+        let same_pixels = canvas.size == (width, height)
+            && same_labels
+            && (canvas.scene.cmds == scene.cmds
+                || only_covered_changes(&canvas.scene.cmds, &scene.cmds, &extra));
+        if !same_pixels {
+            if fb.width != width as usize || fb.height != height as usize {
+                *fb = goodlookindri_shell::Framebuffer::new(width as usize, height as usize);
+            }
+            fb.clear(Color(0xff101010));
+            fb.replay(scene, scale);
+            fb.replay(&extra, scale);
+            canvas.scene = scene.clone();
+            canvas.labels = extra.clone();
+            canvas.size = (width, height);
+            canvas.frame.resize(fb.pixels.len(), 0);
+            std::mem::swap(&mut canvas.frame, &mut fb.pixels);
+        }
+        debug_assert_eq!(canvas.frame.len(), width as usize * height as usize);
+        std::ptr::copy_nonoverlapping(canvas.frame.as_ptr(), pixels, canvas.frame.len());
+        true
+    })
 }
 
 /// Audio-thread MIDI entry; offsets are relative to the segment being rendered.
@@ -1218,6 +1325,36 @@ mod review_tests {
         }
     }
 
+    /// The VU readings worked out when the editor reads them have the bits of the plug-in's meter_level,
+    /// which publish_meters used to store, for silence, subnormal, quiet, full-scale and decaying input.
+    #[test]
+    fn editor_vu_reads_match_meter_level_bits() {
+        unsafe {
+            let raw = ag_insert_create();
+            assert!(ag_insert_prepare(raw, 48_000.0, 64, 2));
+            let n = native(raw).unwrap();
+            for amp in [0.0f32, 1e-40, 1e-3, 0.125, 1.0, 0.0] {
+                for block in 0..400u32 {
+                    let input: Vec<f32> = (0..64).map(|i| amp * ((block * 64 + i) as f32 * 0.13).sin()).collect();
+                    let mut out = [vec![0.0f32; 64], vec![0.0f32; 64]];
+                    let inputs = [input.as_ptr(), std::ptr::null()];
+                    let outputs = [out[0].as_mut_ptr(), out[1].as_mut_ptr()];
+                    assert!(ag_insert_process(raw, inputs.as_ptr(), outputs.as_ptr(), 2, 64, false));
+                    let a = &*n.audio.get();
+                    for i in 0..4 {
+                        let (output, channel) = (i & 2 != 0, i & 1);
+                        assert_eq!(
+                            ag_insert_meter(raw, false, output, channel as u32).to_bits(),
+                            a.plugin.meter_level(false, output, channel).to_bits(),
+                            "amp {amp} block {block} meter {i}"
+                        );
+                    }
+                }
+            }
+            ag_insert_destroy(raw);
+        }
+    }
+
     /// The Cocoa editor addresses parameters by number; 9 and up are automation slots.
     #[test]
     fn cocoa_editor_writes_only_console_parameters() {
@@ -1246,6 +1383,122 @@ mod review_tests {
             assert!(ag_insert_set(raw, LATENCY_PARAM, 1.0));
             assert_eq!(ag_insert_latency(raw), 1024);
             ag_insert_destroy(raw);
+        }
+    }
+
+    #[test]
+    fn dirty_apply_drains_console_and_slot_changes_from_every_publish_point() {
+        unsafe {
+            let raw = ag_insert_create();
+            let n = native(raw).unwrap();
+            let a = &mut *n.audio.get();
+            // Creation marks only the console parameters, applied on the first block.
+            assert!(n.dirty_any.load(Ordering::SeqCst));
+            assert_eq!(n.dirty[0].load(Ordering::SeqCst), (1u64 << CONSOLE_PARAMS) - 1);
+            apply(n, a);
+            assert!(!n.dirty_any.load(Ordering::SeqCst));
+            for (i, _) in params().iter().enumerate() {
+                assert_eq!(a.applied[i], n.values[i].load(Ordering::Relaxed));
+            }
+            // A steady block has no dirty parameters and applies nothing.
+            apply(n, a);
+            assert!(!n.dirty_any.load(Ordering::SeqCst));
+
+            // Host writes (ag_insert_set): console parameter and slot parameters in two words.
+            assert!(ag_insert_set(raw, 3, 0.75));
+            assert!(ag_insert_set(raw, (CONSOLE_PARAMS + 5) as u32, 0.375));
+            assert!(ag_insert_set(raw, (CONSOLE_PARAMS + 70) as u32, 0.25));
+            assert!(n.dirty_any.load(Ordering::SeqCst));
+            assert_ne!(n.dirty[0].load(Ordering::SeqCst) & (1 << 3), 0);
+            assert_ne!(n.dirty[(CONSOLE_PARAMS + 5) / 64].load(Ordering::SeqCst), 0);
+            assert_ne!(n.dirty[(CONSOLE_PARAMS + 70) / 64].load(Ordering::SeqCst), 0);
+            apply(n, a);
+            assert!(!n.dirty_any.load(Ordering::SeqCst));
+            let gain = f32::from_bits(n.values[3].load(Ordering::Relaxed));
+            assert_eq!(a.plugin.param("input_gain"), Some(gain));
+            let slot5 = f32::from_bits(n.values[CONSOLE_PARAMS + 5].load(Ordering::Relaxed));
+            let slot70 = f32::from_bits(n.values[CONSOLE_PARAMS + 70].load(Ordering::Relaxed));
+            assert_eq!(a.plugin.param("slot_5"), Some(slot5));
+            assert_eq!(a.plugin.param("slot_70"), Some(slot70));
+            let mut out = [(0u16, 0.0f32); 8];
+            let count = a.plugin.drain_slot_writes(&mut out);
+            assert_eq!(&out[..count], &[(5, slot5), (70, slot70)]);
+
+            // Server echo through ag_insert_poll_param's publish path: note_slot_value,
+            // no write back.
+            let echoed = 0.625f32;
+            let i = CONSOLE_PARAMS + 7;
+            n.echoes[7].store(echoed.to_bits(), Ordering::Release);
+            n.values[i].store(echoed.to_bits(), Ordering::Release);
+            n.mark_dirty(i);
+            assert!(n.dirty_any.load(Ordering::SeqCst));
+            apply(n, a);
+            assert_eq!(a.plugin.param("slot_7"), Some(echoed));
+            assert_eq!(a.plugin.drain_slot_writes(&mut out), 0);
+
+            // Session load and A/B side load publish the console parameters.
+            let mut saved = AudioGridder::new();
+            saved.set_param("input_gain", -12.0);
+            let state = saved.save_state().unwrap();
+            assert!(ag_insert_load(raw, state.as_ptr(), state.len() as u32));
+            assert!(n.dirty_any.load(Ordering::SeqCst));
+            assert_ne!(n.dirty[0].load(Ordering::SeqCst) & (1 << 3), 0);
+            apply(n, a);
+            assert_eq!(a.plugin.param("input_gain"), Some(-12.0));
+            assert!(!n.dirty_any.load(Ordering::SeqCst));
+
+            saved.set_param("input_gain", 6.0);
+            let other = saved.save_state().unwrap();
+            assert!(apply_side(n, &other));
+            assert!(n.dirty_any.load(Ordering::SeqCst));
+            assert_ne!(n.dirty[0].load(Ordering::SeqCst) & (1 << 3), 0);
+            apply(n, a);
+            assert_eq!(a.plugin.param("input_gain"), Some(6.0));
+            assert!(!n.dirty_any.load(Ordering::SeqCst));
+            ag_insert_destroy(raw);
+        }
+    }
+
+    #[test]
+    fn poll_param_publishes_server_values_to_the_audio_apply() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        std::thread::spawn(move || og_server::serve_worker(listener));
+        let state = format!(
+            r#"{{"version":7,"activeServer":"127.0.0.1:{port}","loadedPlugins":[["Builtin-gain","Builtin-gain","6",null,[],false,"Stereo",0]]}}"#
+        );
+        unsafe {
+            let raw = ag_insert_create();
+            assert!(ag_insert_prepare(raw, 48_000.0, 64, 2));
+            assert!(ag_insert_load(raw, state.as_ptr(), state.len() as u32));
+            let n = native(raw).unwrap();
+            let limit = std::time::Instant::now() + std::time::Duration::from_secs(20);
+            while (!n.live_ctrl.connected() || n.live_ctrl.lane_name(0).is_none()) && std::time::Instant::now() < limit {
+                std::thread::sleep(std::time::Duration::from_millis(2));
+            }
+            assert!(n.live_ctrl.lane_name(0).is_some(), "no automation slot");
+            let a = &mut *n.audio.get();
+            apply(n, a);
+            let (mut index, mut value) = (0u32, 0.0f64);
+            while std::time::Instant::now() < limit {
+                if ag_insert_poll_param(raw, &mut index, &mut value) {
+                    assert!(index as usize >= CONSOLE_PARAMS);
+                    assert!(n.dirty_any.load(Ordering::SeqCst));
+                    assert_ne!(
+                        n.dirty[index as usize / 64].load(Ordering::SeqCst) & (1u64 << (index as usize % 64)),
+                        0
+                    );
+                    apply(n, a);
+                    assert!(!n.dirty_any.load(Ordering::SeqCst));
+                    let slot = index as usize - CONSOLE_PARAMS;
+                    assert_eq!(a.plugin.param(&format!("slot_{slot}")), Some(value as f32));
+                    ag_insert_destroy(raw);
+                    return;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(2));
+            }
+            ag_insert_destroy(raw);
+            panic!("the server never reported a slot value");
         }
     }
 }

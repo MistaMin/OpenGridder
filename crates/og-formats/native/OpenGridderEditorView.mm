@@ -2,8 +2,15 @@
 #import "OpenGridderRemoteView.h"
 #import "OpenGridderRemoteView.mm"
 #import <objc/message.h>
+#import <QuartzCore/QuartzCore.h>
+#include <array>
+#include <cstring>
+#include <tuple>
+#include <vector>
 #include <cmath>
 #include <algorithm>
+#include <cstring>
+#include <string>
 
 static NSFont *SysFont(CGFloat size, NSFontWeight weight) {
     if ([NSFont respondsToSelector:@selector(systemFontOfSize:weight:)]) {
@@ -51,7 +58,67 @@ static NSFont *MonoFont(CGFloat size, NSFontWeight weight) {
     return [NSFont userFixedPitchFontOfSize:size];
 }
 
-@implementation OpenGridderEditorView
+struct EditorSlotArtwork {
+    std::array<char, 256> name{};
+    bool bypassed = false;
+    uint32_t oversampling = 1;
+
+    bool operator==(const EditorSlotArtwork &other) const {
+        return std::tie(name, bypassed, oversampling) == std::tie(other.name, other.bypassed, other.oversampling);
+    }
+};
+
+struct EditorChromeArtwork {
+    CGRect bounds;
+    CGFloat scale;
+    NSAppearance *appearance;
+    bool rackCollapsed, consoleCollapsed, connected, isB, bypassed, hasError, notConnected;
+    int profile, driveCharacter, driveQuality;
+    uint32_t activeSlot, latency;
+    float input, mix, drive, output;
+    double rate;
+    std::array<char, 128> server{"127.0.0.1:54056"};
+    std::array<char, 256> error{};
+    std::vector<EditorSlotArtwork> slots;
+
+    auto controls() const {
+        return std::tie(rackCollapsed, consoleCollapsed, connected, isB, bypassed, hasError,
+                        notConnected, profile, driveCharacter, driveQuality, activeSlot, latency,
+                        input, mix, drive, output, rate, server, error, slots);
+    }
+
+    bool operator==(const EditorChromeArtwork &other) const {
+        return CGRectEqualToRect(bounds, other.bounds) && scale == other.scale &&
+               appearance == other.appearance && controls() == other.controls();
+    }
+};
+
+struct EditorMeterArtwork {
+    bool collapsed, vu, calibrated, input;
+    float ppmL, ppmR, vuL, vuR, holdL, holdR;
+
+    bool operator==(const EditorMeterArtwork &other) const {
+        return std::tie(collapsed, vu, calibrated, input, ppmL, ppmR, vuL, vuR, holdL, holdR) ==
+               std::tie(other.collapsed, other.vu, other.calibrated, other.input, other.ppmL,
+                        other.ppmR, other.vuL, other.vuR, other.holdL, other.holdR);
+    }
+};
+
+@implementation OpenGridderEditorView {
+    EditorChromeArtwork _chromeState;
+    EditorMeterArtwork _meterState;
+    NSBitmapImageRep *_chromeArtwork;
+    CALayer *_meterLayer;
+    // cacheDisplayInRect: snapshots: chrome per state and scale, the last whole frame per meter state.
+    EditorChromeArtwork _snapChromeState;
+    EditorMeterArtwork _snapMeterState;
+    NSBitmapImageRep *_snapChrome;
+    std::vector<unsigned char> _snapFrame;
+    // What updateMeters last had drawn, so it invalidates only what changed.
+    std::string _drawnKey;
+    float _drawnKnobs[4];
+    float _drawnMeters[6];
+}
 
 @synthesize rust = _rust;
 @synthesize rustProvider = _rustProvider;
@@ -110,6 +177,9 @@ static NSFont *MonoFont(CGFloat size, NSFontWeight weight) {
         _cachedPluginCount = 0;
 
         [self setFrameSize:[self preferredViewSize]];
+        self.wantsLayer = YES;
+        _meterLayer = [NSClassFromString(@"CALayer") layer];
+        [self.layer addSublayer:_meterLayer];
 
         // Periodic display refresh for meters scheduled in CommonModes so it fires during tracking
         _meterTimer = [NSTimer timerWithTimeInterval:1.0 / 30.0 target:self selector:@selector(updateMeters) userInfo:nil repeats:YES];
@@ -234,8 +304,71 @@ static NSFont *MonoFont(CGFloat size, NSFontWeight weight) {
         _peakHoldLeft = std::max(_meterLeft, _peakHoldLeft * 0.97f);
         _peakHoldRight = std::max(_meterRight, _peakHoldRight * 0.97f);
     }
-    // Refresh dynamic Metering Bank, footer, and status LED
-    [self setNeedsDisplay:YES];
+    // No redraw while no pixel of the editor can be seen; redraw it all once it can.
+    NSWindow *w = self.window;
+    if (!w || !(w.occlusionState & NSWindowOcclusionStateVisible) || self.isHiddenOrHasHiddenAncestor) {
+        _drawnKey.clear();
+        return;
+    }
+    // Everything drawRect: shows apart from the knobs and meters: any change redraws the whole view.
+    std::string key;
+    auto put = [&key](const void *p, size_t n) { key.append((const char *)p, n); };
+    auto putStr = [&key](const char *s) { key.append(s, strlen(s) + 1); };
+    const BOOL flags[8] = {_isBypassed, _isVuMeterMode, _isVuCalibratedMinus18, _isMeterInputMode, _rackCollapsed, _consoleCollapsed, _meterCollapsed,
+                           _meterCollapsed && (_meterLeft > 0.01f || _meterRight > 0.01f)};
+    put(flags, sizeof flags);
+    put(&_statusCode, sizeof _statusCode);
+    put(&_latencySamples, sizeof _latencySamples);
+    put(&_activeProfile, sizeof _activeProfile);
+    put(&_activeSlot, sizeof _activeSlot);
+    if (r) {
+        char buf[256] = {0};
+        const bool state[2] = {og_native_is_b(r), og_native_is_connected(r)};
+        put(state, sizeof state);
+        og_native_get_active_server(r, buf, 128);
+        putStr(buf);
+        buf[0] = 0;
+        key.push_back(og_native_last_error(r, buf, sizeof buf) ? 1 : 0);
+        putStr(buf);
+        const float pills[2] = {og_native_get_param(r, 7), og_native_get_param(r, 8)};
+        put(pills, sizeof pills);
+        const double rate = og_native_sample_rate(r);
+        put(&rate, sizeof rate);
+        const uint32_t numLoaded = og_native_num_loaded_plugins(r);
+        put(&numLoaded, sizeof numLoaded);
+        for (uint32_t i = 0; i < numLoaded; ++i) {
+            buf[0] = 0;
+            bool bypassed = false;
+            uint32_t osFactor = 1;
+            og_native_get_loaded_plugin(r, i, buf, sizeof buf, &bypassed, &osFactor);
+            putStr(buf);
+            put(&bypassed, sizeof bypassed);
+            put(&osFactor, sizeof osFactor);
+        }
+    }
+    const float knobs[4] = {_inputGain, _wetDryMix, _drive, _outputGain};
+    const float meters[6] = {_meterLeft, _meterRight, _vuLeft, _vuRight, _peakHoldLeft, _peakHoldRight};
+    if (key != _drawnKey) {
+        _drawnKey.swap(key);
+        [self setNeedsDisplay:YES];
+    } else {
+        // Bank geometry as drawRect: lays it out; 2 px of margin covers the edge strokes.
+        const CGFloat consoleX = 16.0 + (_rackCollapsed ? 36.0 : 256.0) + 8.0;
+        const CGFloat meterX = consoleX + (_consoleCollapsed ? 36.0 : 272.0) + 8.0;
+        if (!_consoleCollapsed) {
+            const CGRect cards[4] = {CGRectMake(consoleX + 10.0, 206, 122, 158), CGRectMake(consoleX + 140.0, 206, 122, 158),
+                                     CGRectMake(consoleX + 10.0, 44, 122, 156), CGRectMake(consoleX + 140.0, 44, 122, 156)};
+            for (int i = 0; i < 4; ++i) {
+                if (memcmp(&knobs[i], &_drawnKnobs[i], sizeof(float)) != 0) [self setNeedsDisplayInRect:NSInsetRect(cards[i], -2.0, -2.0)];
+            }
+        }
+        if (!_meterCollapsed && memcmp(meters, _drawnMeters, sizeof meters) != 0) {
+            const CGFloat meterW = _isVuMeterMode ? 288.0 : 144.0;
+            [self setNeedsDisplayInRect:NSInsetRect(CGRectMake(meterX, 38.0, meterW, self.bounds.size.height - 62.0), -2.0, -2.0)];
+        }
+    }
+    memcpy(_drawnKnobs, knobs, sizeof knobs);
+    memcpy(_drawnMeters, meters, sizeof meters);
 }
 
 #pragma mark - Drawing Helpers
@@ -875,18 +1008,14 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
 
 #pragma mark - Main Drawing
 
-- (void)drawRect:(NSRect)dirtyRect {
-    [super drawRect:dirtyRect];
-    NSGraphicsContext *nsCtx = [NSGraphicsContext currentContext];
-    CGContextRef ctx = NULL;
-    if ([nsCtx respondsToSelector:@selector(CGContext)]) {
-        ctx = ((CGContextRef(*)(id, SEL))objc_msgSend)(nsCtx, @selector(CGContext));
-    } else {
-        ctx = (CGContextRef)[nsCtx graphicsPort];
-    }
-    if (!ctx) return;
-    CGRect bounds = NSRectToCGRect(self.bounds);
+static CGFloat ConsoleBankX(bool rackCollapsed) { return rackCollapsed ? 60.0 : 280.0; }
 
+static CGRect MeterBankRect(CGRect bounds, bool rackCollapsed, bool consoleCollapsed, bool meterCollapsed, bool vu) {
+    return CGRectMake(ConsoleBankX(rackCollapsed) + (consoleCollapsed ? 36.0 : 272.0) + 8.0,
+                      38.0, meterCollapsed ? 36.0 : (vu ? 288.0 : 144.0), bounds.size.height - 62.0);
+}
+
+static void DrawChassis(CGContextRef ctx, CGRect bounds) {
     // 1. Dark brushed chassis background
     CGColorSpaceRef cs = CGColorSpaceCreateDeviceRGB();
     CGFloat topColor[4] = {0.14, 0.16, 0.18, 1.0};
@@ -907,22 +1036,76 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
     DrawHardwareScrew(ctx, bounds.size.width - 14, 14);
     DrawHardwareScrew(ctx, 14, bounds.size.height - 14);
     DrawHardwareScrew(ctx, bounds.size.width - 14, bounds.size.height - 14);
+}
 
-    // Compute dynamic 3-Bank geometry
-    CGFloat rackW = _rackCollapsed ? 36.0 : 256.0;
-    CGFloat consoleW = _consoleCollapsed ? 36.0 : 272.0;
-    CGFloat meterW = _meterCollapsed ? 36.0 : (_isVuMeterMode ? 288.0 : 144.0);
+- (EditorChromeArtwork)chromeStateAtScale:(CGFloat)scale plugin:(NativePlugin *)r {
+    EditorChromeArtwork state{};
+    state.bounds = NSRectToCGRect(self.bounds);
+    state.scale = scale;
+    state.appearance = self.effectiveAppearance;
+    state.rackCollapsed = _rackCollapsed;
+    state.consoleCollapsed = _consoleCollapsed;
+    state.connected = _statusCode >= 2;
+    state.bypassed = _isBypassed;
+    state.profile = _activeProfile;
+    state.activeSlot = _activeSlot;
+    state.latency = _latencySamples;
+    state.input = _inputGain;
+    state.mix = _wetDryMix;
+    state.drive = _drive;
+    state.output = _outputGain;
+    if (r) {
+        state.rate = og_native_sample_rate(r);
+        if (!state.rackCollapsed) {
+            state.isB = og_native_is_b(r);
+            og_native_get_active_server(r, state.server.data(), state.server.size());
+            state.hasError = og_native_last_error(r, state.error.data(), state.error.size());
+            state.notConnected = !og_native_is_connected(r);
+            state.slots.resize(og_native_num_loaded_plugins(r));
+            for (uint32_t i = 0; i < state.slots.size(); ++i) {
+                auto &slot = state.slots[i];
+                og_native_get_loaded_plugin(r, i, slot.name.data(), slot.name.size(), &slot.bypassed, &slot.oversampling);
+            }
+        }
+        if (!state.consoleCollapsed) {
+            state.driveCharacter = (int)std::lround(og_native_get_param(r, 7) * 2.0f);
+            state.driveQuality = (int)std::lround(og_native_get_param(r, 8) * 2.0f);
+        }
+    }
+    return state;
+}
 
-    CGRect rackBank = CGRectMake(16.0, 38.0, rackW, bounds.size.height - 62.0);
-    CGRect consoleBank = CGRectMake(CGRectGetMaxX(rackBank) + 8.0, 38.0, consoleW, bounds.size.height - 62.0);
-    CGRect meterBank = CGRectMake(CGRectGetMaxX(consoleBank) + 8.0, 38.0, meterW, bounds.size.height - 62.0);
+- (EditorMeterArtwork)meterStateWithPlugin:(NativePlugin *)r {
+    EditorMeterArtwork state{bool(_meterCollapsed), bool(_isVuMeterMode),
+                            bool(_isVuCalibratedMinus18), bool(_isMeterInputMode)};
+    if (state.collapsed) {
+        state.ppmL = _meterLeft > 0.01f || _meterRight > 0.01f;
+    } else if (state.vu) {
+        state.ppmL = _meterLeft >= 0.707f;
+        state.ppmR = _meterRight >= 0.707f;
+        state.vuL = (_vuLeft > 0.0001f || r) ? _vuLeft : _meterLeft;
+        state.vuR = (_vuRight > 0.0001f || r) ? _vuRight : _meterRight;
+    } else {
+        state.ppmL = _meterLeft;
+        state.ppmR = _meterRight;
+        state.holdL = (_peakHoldLeft > 0.0001f || r) ? _peakHoldLeft : _meterLeft;
+        state.holdR = (_peakHoldRight > 0.0001f || r) ? _peakHoldRight : _meterRight;
+    }
+    return state;
+}
 
-    BOOL connected = (_statusCode >= 2);
+static void DrawChrome(CGContextRef ctx, const EditorChromeArtwork &state) {
+    CGRect bounds = state.bounds;
+    DrawChassis(ctx, bounds);
+    CGRect rackBank = CGRectMake(16.0, 38.0, state.rackCollapsed ? 36.0 : 256.0, bounds.size.height - 62.0);
+    CGRect consoleBank = CGRectMake(ConsoleBankX(state.rackCollapsed), 38.0,
+                                   state.consoleCollapsed ? 36.0 : 272.0, bounds.size.height - 62.0);
+    BOOL connected = state.connected;
 
     // =========================================================================
     // BANK 1: OPENGRIDDER PLUGIN SELECTION RACK
     // =========================================================================
-    if (_rackCollapsed) {
+    if (state.rackCollapsed) {
         DrawCollapsedBankStrip(ctx, rackBank, @"PLUGINS", YES, connected);
     } else {
         CGContextSetRGBFillColor(ctx, 0.11, 0.12, 0.14, 0.92);
@@ -940,7 +1123,7 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
         [@"OPENGRIDDER" drawAtPoint:NSMakePoint(rx, bounds.size.height - 68) withAttributes:brandAttrs];
 
         // A/B Comparison Badge [A/B]
-        BOOL isB = self.rust ? og_native_is_b(self.rust) : NO;
+        BOOL isB = state.isB;
         CGRect abRect = CGRectMake(rx + 122, bounds.size.height - 69, 36, 17);
         CGContextSetRGBFillColor(ctx, isB ? 0.30 : 0.16, isB ? 0.24 : 0.22, isB ? 0.12 : 0.28, 1.0);
         CGContextFillRect(ctx, abRect);
@@ -966,15 +1149,15 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
         // Master switch next to the LED: ON processes the chain, BYP bypasses all of it.
         {
             CGRect masterRect = MasterButtonRect(rx, bounds.size.height);
-            CGContextSetRGBFillColor(ctx, _isBypassed ? 0.35 : 0.16, _isBypassed ? 0.20 : 0.28, _isBypassed ? 0.10 : 0.18, 1.0);
+            CGContextSetRGBFillColor(ctx, state.bypassed ? 0.35 : 0.16, state.bypassed ? 0.20 : 0.28, state.bypassed ? 0.10 : 0.18, 1.0);
             CGContextFillRect(ctx, masterRect);
-            CGContextSetRGBStrokeColor(ctx, _isBypassed ? 0.95 : 0.40, _isBypassed ? 0.55 : 0.80, _isBypassed ? 0.25 : 0.45, 1.0);
+            CGContextSetRGBStrokeColor(ctx, state.bypassed ? 0.95 : 0.40, state.bypassed ? 0.55 : 0.80, state.bypassed ? 0.25 : 0.45, 1.0);
             CGContextSetLineWidth(ctx, 1.0);
             CGContextStrokeRect(ctx, masterRect);
-            NSString *masterTxt = _isBypassed ? @"BYP" : @"ON";
+            NSString *masterTxt = state.bypassed ? @"BYP" : @"ON";
             NSDictionary *masterAttrs = @{
                 NSFontAttributeName: MonoFont(8, NSFontWeightBold),
-                NSForegroundColorAttributeName: _isBypassed ? [NSColor colorWithCalibratedRed:0.98 green:0.70 blue:0.35 alpha:1.0]
+                NSForegroundColorAttributeName: state.bypassed ? [NSColor colorWithCalibratedRed:0.98 green:0.70 blue:0.35 alpha:1.0]
                                                             : [NSColor colorWithCalibratedRed:0.55 green:0.95 blue:0.60 alpha:1.0]
             };
             NSSize masterSz = [masterTxt sizeWithAttributes:masterAttrs];
@@ -986,14 +1169,8 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
         DrawBankFoldButton(ctx, rackFoldBtn, @"◂");
 
         // Host status label (clickable server selector)
-        char srvBuf[128] = "127.0.0.1:54056";
-        if (self.rust) {
-            og_native_get_active_server(self.rust, srvBuf, sizeof(srvBuf));
-        }
-        NSString *srvStr = [NSString stringWithFormat:@"Server: %s ▾", srvBuf];
-        char errBuf[256] = {0};
-        const bool hasError = self.rust && og_native_last_error(self.rust, errBuf, sizeof(errBuf));
-        const bool notConnected = self.rust && !og_native_is_connected(self.rust);
+        NSString *srvStr = [NSString stringWithFormat:@"Server: %s ▾", state.server.data()];
+        const bool notConnected = state.notConnected;
         NSDictionary *hostAttrs = @{
             NSFontAttributeName: MonoFont(10, NSFontWeightMedium),
             NSForegroundColorAttributeName: notConnected ? [NSColor colorWithCalibratedRed:0.95 green:0.35 blue:0.30 alpha:1.0]
@@ -1001,8 +1178,8 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
         };
         [srvStr drawAtPoint:NSMakePoint(rx, bounds.size.height - 88) withAttributes:hostAttrs];
         // The last problem (refused plugin, lost connection), so failures are never silent.
-        if (hasError) {
-            NSString *errStr = [NSString stringWithUTF8String:errBuf] ?: @"";
+        if (state.hasError) {
+            NSString *errStr = [NSString stringWithUTF8String:state.error.data()] ?: @"";
             if (errStr.length > 44) errStr = [[errStr substringToIndex:43] stringByAppendingString:@"…"];
             NSDictionary *errAttrs = @{
                 NSFontAttributeName: MonoFont(9, NSFontWeightRegular),
@@ -1024,7 +1201,7 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
         for (int i = 0; i < 4; ++i) {
             CGRect bRect = ProfileButtonRect(rx, bounds.size.height, i);
 
-            BOOL active = (_activeProfile == i);
+            BOOL active = (state.profile == i);
             CGContextSetRGBFillColor(ctx, active ? 0.25 : 0.15, active ? 0.32 : 0.17, active ? 0.38 : 0.19, 1.0);
             CGContextFillRect(ctx, bRect);
             CGContextSetRGBStrokeColor(ctx, active ? 0.95 : 0.35, active ? 0.75 : 0.38, active ? 0.25 : 0.42, 1.0);
@@ -1047,14 +1224,14 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
         [@"REMOTE PLUGIN SLOTS" drawAtPoint:NSMakePoint(rx, bounds.size.height - 170) withAttributes:sectionAttrs];
 
         // Dynamic Plugin Slots with Per-Plugin Bypass, Presets, Reorder, Oversampling, and Unload
-        uint32_t numLoaded = self.rust ? og_native_num_loaded_plugins(self.rust) : 0;
+        uint32_t numLoaded = (uint32_t)state.slots.size();
         CGFloat slotH = kSlotH;
         CGFloat slotW = 222.0;
 
         for (uint32_t i = 0; i < numLoaded; ++i) {
             CGFloat sy = SlotRowY(bounds.size.height, i);
             CGRect slotRect = CGRectMake(rx, sy, slotW, slotH);
-            BOOL selected = (_activeSlot == i);
+            BOOL selected = (state.activeSlot == i);
 
             CGContextSetRGBFillColor(ctx, selected ? 0.20 : 0.14, selected ? 0.25 : 0.16, selected ? 0.28 : 0.17, 1.0);
             CGContextFillRect(ctx, slotRect);
@@ -1062,11 +1239,10 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
             CGContextSetLineWidth(ctx, 1.0);
             CGContextStrokeRect(ctx, slotRect);
 
-            char nameBuf[256] = {0};
-            bool bypassed = false;
-            uint32_t osFactor = 1;
-            og_native_get_loaded_plugin(self.rust, i, nameBuf, sizeof(nameBuf), &bypassed, &osFactor);
-            NSString *slotTitle = [NSString stringWithUTF8String:nameBuf];
+            const auto &slot = state.slots[i];
+            bool bypassed = slot.bypassed;
+            uint32_t osFactor = slot.oversampling;
+            NSString *slotTitle = [NSString stringWithUTF8String:slot.name.data()];
             if (slotTitle.length == 0) slotTitle = [NSString stringWithFormat:@"Plugin %u", i];
 
             // 1. Per-Plugin Bypass Button [B]
@@ -1177,7 +1353,7 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
     // =========================================================================
     // BANK 2: CONSOLE INPUT / WET-DRY / DRIVE-SAT / OUTPUT TRIM
     // =========================================================================
-    if (_consoleCollapsed) {
+    if (state.consoleCollapsed) {
         DrawCollapsedBankStrip(ctx, consoleBank, @"CONSOLE", NO, NO);
     } else {
         CGContextSetRGBFillColor(ctx, 0.11, 0.12, 0.14, 0.92);
@@ -1203,20 +1379,20 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
         CGRect card2 = CGRectMake(cx0, 44,  122, 156); // Bottom-Left: SAT DRIVE
         CGRect card3 = CGRectMake(cx1, 44,  122, 156); // Bottom-Right: OUTPUT TRIM
 
-        NSString *inStr = GainText(_inputGain);
-        DrawStudioConsoleKnob(ctx, card0, _inputGain, YES, 0.35, 0.78, 0.98, @"INPUT GAIN", inStr);
+        NSString *inStr = GainText(state.input);
+        DrawStudioConsoleKnob(ctx, card0, state.input, YES, 0.35, 0.78, 0.98, @"INPUT GAIN", inStr);
 
-        NSString *mixStr = [NSString stringWithFormat:@"%.0f %%", _wetDryMix * 100.0f];
-        DrawStudioConsoleKnob(ctx, card1, _wetDryMix, NO, 0.28, 0.88, 0.62, @"WET / DRY MIX", mixStr);
+        NSString *mixStr = [NSString stringWithFormat:@"%.0f %%", state.mix * 100.0f];
+        DrawStudioConsoleKnob(ctx, card1, state.mix, NO, 0.28, 0.88, 0.62, @"WET / DRY MIX", mixStr);
 
         // Pre-gain is 1x..10x (0..+20 dB), exactly what the DSP applies before the tanh shaper
-        NSString *drvStr = [NSString stringWithFormat:@"+%.1f dB", 20.0f * std::log10(1.0f + _drive * 9.0f)];
-        DrawStudioConsoleKnob(ctx, card2, _drive, NO, 0.96, 0.62, 0.22, @"DRIVE / SAT", drvStr);
+        NSString *drvStr = [NSString stringWithFormat:@"+%.1f dB", 20.0f * std::log10(1.0f + state.drive * 9.0f)];
+        DrawStudioConsoleKnob(ctx, card2, state.drive, NO, 0.96, 0.62, 0.22, @"DRIVE / SAT", drvStr);
 
         // Drive character [CLN | Tb | Tr] and anti-alias quality [ADAA | 2x | 4x] pills
         {
-            int drvChar = self.rust ? (int)std::lround(og_native_get_param(self.rust, 7) * 2.0f) : 0;
-            int drvQual = self.rust ? (int)std::lround(og_native_get_param(self.rust, 8) * 2.0f) : 0;
+            int drvChar = state.driveCharacter;
+            int drvQual = state.driveQuality;
             NSArray *charNames = @[@"CLEAN", @"Tb TUBE", @"Tr XFMR"];
             NSArray *qualNames = @[@"ADAA", @"2x OS", @"4x OS"];
             CGRect charPill = CGRectMake(card2.origin.x + 8.0, card2.origin.y + 32.0, 50.0, 14.0);
@@ -1239,20 +1415,26 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
             }
         }
 
-        NSString *outStr = GainText(_outputGain);
-        DrawStudioConsoleKnob(ctx, card3, _outputGain, YES, 0.95, 0.78, 0.28, @"OUTPUT TRIM", outStr);
+        NSString *outStr = GainText(state.output);
+        DrawStudioConsoleKnob(ctx, card3, state.output, YES, 0.95, 0.78, 0.28, @"OUTPUT TRIM", outStr);
     }
 
-    // =========================================================================
-    // BANK 3: MASTER METERING BAY (1x PPM / 2x-WIDE ANALOG VU)
-    // =========================================================================
-    float vuL = (_vuLeft > 0.0001f || self.rust != nullptr) ? _vuLeft : _meterLeft;
-    float vuR = (_vuRight > 0.0001f || self.rust != nullptr) ? _vuRight : _meterRight;
-    float holdL = (_peakHoldLeft > 0.0001f || self.rust != nullptr) ? _peakHoldLeft : _meterLeft;
-    float holdR = (_peakHoldRight > 0.0001f || self.rust != nullptr) ? _peakHoldRight : _meterRight;
+    // Footer Status Text
+    NSDictionary *footerAttrs = @{
+        NSFontAttributeName: MonoFont(10, NSFontWeightRegular),
+        NSForegroundColorAttributeName: [NSColor colorWithCalibratedWhite:0.55 alpha:0.8]
+    };
+    double rate = state.rate;
+    NSString *footer = (bounds.size.width < 420.0 || rate <= 0.0)
+        ? [NSString stringWithFormat:@"PDC: %u smp", state.latency]
+        : [NSString stringWithFormat:@"PDC Latency: %u smp (%.2f ms) • GoodLookinDri Hardware UI Engine",
+           state.latency, (double)state.latency * 1000.0 / rate];
+    [footer drawAtPoint:NSMakePoint(24, 14) withAttributes:footerAttrs];
+}
 
-    if (_meterCollapsed) {
-        BOOL sigActive = ( _meterLeft > 0.01f || _meterRight > 0.01f );
+static void DrawMeter(CGContextRef ctx, CGRect meterBank, const EditorMeterArtwork &state, CGFloat height) {
+    if (state.collapsed) {
+        BOOL sigActive = state.ppmL != 0;
         DrawCollapsedBankStrip(ctx, meterBank, @"METER", YES, sigActive);
     } else {
         CGContextSetRGBFillColor(ctx, 0.11, 0.12, 0.14, 0.92);
@@ -1261,23 +1443,141 @@ static void DrawMasterMeteringBay(CGContextRef ctx,
         StrokeRoundedRect(ctx, meterBank, 6.0, 1.0);
 
         // Inner Metering Bay is 128px wide in PPM mode and 256px (twice as wide!) in VU mode
-        CGFloat innerW = _isVuMeterMode ? 256.0 : 128.0;
+        CGFloat innerW = state.vu ? 256.0 : 128.0;
         CGFloat innerX = meterBank.origin.x + (meterBank.size.width - innerW) * 0.5;
-        CGRect meterBay = CGRectMake(innerX, 44.0, innerW, bounds.size.height - 74.0);
-        DrawMasterMeteringBay(ctx, meterBay, _isVuMeterMode, _isVuCalibratedMinus18, _isMeterInputMode, _meterLeft, _meterRight, vuL, vuR, holdL, holdR);
+        CGRect meterBay = CGRectMake(innerX, 44.0, innerW, height - 74.0);
+        DrawMasterMeteringBay(ctx, meterBay, state.vu, state.calibrated, state.input,
+                             state.ppmL, state.ppmR, state.vuL, state.vuR, state.holdL, state.holdR);
     }
+}
 
-    // Footer Status Text
-    NSDictionary *footerAttrs = @{
-        NSFontAttributeName: MonoFont(10, NSFontWeightRegular),
-        NSForegroundColorAttributeName: [NSColor colorWithCalibratedWhite:0.55 alpha:0.8]
-    };
-    double rate = self.rust ? og_native_sample_rate(self.rust) : 0.0;
-    NSString *footer = (bounds.size.width < 420.0 || rate <= 0.0)
-        ? [NSString stringWithFormat:@"PDC: %u smp", _latencySamples]
-        : [NSString stringWithFormat:@"PDC Latency: %u smp (%.2f ms) • GoodLookinDri Hardware UI Engine",
-           _latencySamples, (double)_latencySamples * 1000.0 / rate];
-    [footer drawAtPoint:NSMakePoint(24, 14) withAttributes:footerAttrs];
+static NSBitmapImageRep *RasterizeEditor(CGRect region, CGFloat scale, NSBitmapImageRep *background,
+                                        void (^paint)(CGContextRef)) {
+    if (CGRectIsEmpty(region)) return nil;
+    NSBitmapImageRep *bitmap = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:nullptr
+        pixelsWide:(NSInteger)std::ceil(region.size.width * scale)
+        pixelsHigh:(NSInteger)std::ceil(region.size.height * scale)
+        bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO
+        colorSpaceName:NSCalibratedRGBColorSpace bytesPerRow:0 bitsPerPixel:0];
+    if (background && bitmap) {
+        std::memcpy(bitmap.bitmapData, background.bitmapData, bitmap.bytesPerRow * bitmap.pixelsHigh);
+    }
+    NSGraphicsContext *graphics = [NSGraphicsContext graphicsContextWithBitmapImageRep:bitmap];
+    if (!graphics) return nil;
+    [NSGraphicsContext saveGraphicsState];
+    [NSGraphicsContext setCurrentContext:graphics];
+    CGContextRef ctx = graphics.CGContext;
+    CGContextScaleCTM(ctx, scale, scale);
+    CGContextTranslateCTM(ctx, -region.origin.x, -region.origin.y);
+    paint(ctx);
+    [NSGraphicsContext restoreGraphicsState];
+    return bitmap;
+}
+
+- (void)drawRect:(NSRect)dirtyRect {
+    [super drawRect:dirtyRect];
+    CGContextRef ctx = NSGraphicsContext.currentContext.CGContext;
+    if (!ctx) return;
+    NativePlugin *r = self.rust;
+    auto chrome = [self chromeStateAtScale:1.0 plugin:r];
+    auto meter = [self meterStateWithPlugin:r];
+    DrawChrome(ctx, chrome);
+    DrawMeter(ctx, MeterBankRect(chrome.bounds, chrome.rackCollapsed, chrome.consoleCollapsed,
+                                meter.collapsed, meter.vu), meter, chrome.bounds.size.height);
+}
+
+- (void)cacheDisplayInRect:(NSRect)rect toBitmapImageRep:(NSBitmapImageRep *)bitmap {
+    if (!NSEqualRects(rect, self.bounds) || NSIsEmptyRect(rect) || self.subviews.count) {
+        [super cacheDisplayInRect:rect toBitmapImageRep:bitmap];
+        return;
+    }
+    // AppKit would scale the window's backing image for a snapshot at another scale.
+    NSGraphicsContext *graphics = [NSGraphicsContext graphicsContextWithBitmapImageRep:bitmap];
+    CGFloat scale = bitmap.pixelsWide / rect.size.width;
+    NativePlugin *r = self.rust;
+    auto chrome = [self chromeStateAtScale:scale plugin:r];
+    auto meter = [self meterStateWithPlugin:r];
+    // Same pixel layout as RasterizeEditor, so the cached chrome and frame copy straight in.
+    BOOL plain = graphics && bitmap.bitsPerSample == 8 && bitmap.samplesPerPixel == 4 && !bitmap.isPlanar &&
+                 bitmap.bitmapFormat == 0 && [bitmap.colorSpaceName isEqualToString:NSCalibratedRGBColorSpace] &&
+                 bitmap.pixelsWide == (NSInteger)std::ceil(rect.size.width * scale) &&
+                 bitmap.pixelsHigh == (NSInteger)std::ceil(rect.size.height * scale);
+    if (plain && !(_snapChromeState == chrome)) {
+        _snapChrome = RasterizeEditor(chrome.bounds, scale, nil, ^(CGContextRef ctx) { DrawChrome(ctx, chrome); });
+        _snapChromeState = chrome;
+        _snapFrame.clear();
+    }
+    size_t bytes = (size_t)bitmap.bytesPerRow * bitmap.pixelsHigh;
+    if (!plain || !_snapChrome || _snapChrome.bytesPerRow != bitmap.bytesPerRow) {
+        [NSGraphicsContext saveGraphicsState];
+        [NSGraphicsContext setCurrentContext:graphics];
+        CGContextTranslateCTM(graphics.CGContext, -rect.origin.x, -rect.origin.y);
+        [self drawRect:rect];
+        [NSGraphicsContext restoreGraphicsState];
+        return;
+    }
+    if (_snapFrame.size() == bytes && _snapMeterState == meter) {
+        std::memcpy(bitmap.bitmapData, _snapFrame.data(), bytes);
+        return;
+    }
+    std::memcpy(bitmap.bitmapData, _snapChrome.bitmapData, bytes);
+    [NSGraphicsContext saveGraphicsState];
+    [NSGraphicsContext setCurrentContext:graphics];
+    CGContextRef ctx = graphics.CGContext;
+    CGContextTranslateCTM(ctx, -rect.origin.x, -rect.origin.y);
+    // The console knob arcs leave rounded caps for the VU ticks and needle.
+    CGContextSetLineCap(ctx, chrome.consoleCollapsed ? kCGLineCapButt : kCGLineCapRound);
+    DrawMeter(ctx, MeterBankRect(chrome.bounds, chrome.rackCollapsed, chrome.consoleCollapsed, meter.collapsed, meter.vu),
+              meter, chrome.bounds.size.height);
+    [NSGraphicsContext restoreGraphicsState];
+    _snapFrame.assign(bitmap.bitmapData, bitmap.bitmapData + bytes);
+    _snapMeterState = meter;
+}
+
+- (BOOL)wantsUpdateLayer { return YES; }
+
+- (void)updateLayer {
+    NativePlugin *r = self.rust;
+    CGFloat scale = self.window.backingScaleFactor ?: 1.0;
+    auto chrome = [self chromeStateAtScale:scale plugin:r];
+    auto meter = [self meterStateWithPlugin:r];
+    CGRect bank = MeterBankRect(chrome.bounds, chrome.rackCollapsed, chrome.consoleCollapsed, meter.collapsed, meter.vu);
+    CGRect region = CGRectIntersection(chrome.bounds, CGRectInset(bank, -2.0, -2.0));
+    BOOL layoutChanged = !_chromeArtwork || !CGRectEqualToRect(chrome.bounds, _chromeState.bounds) ||
+                         chrome.scale != _chromeState.scale || chrome.appearance != _chromeState.appearance;
+    BOOL redrawChrome = layoutChanged || !(chrome == _chromeState);
+    BOOL redrawMeter = layoutChanged || !CGRectEqualToRect(region, _meterLayer.frame) || !(meter == _meterState);
+    if (!redrawChrome && !redrawMeter) return;
+
+    Class transaction = NSClassFromString(@"CATransaction");
+    [transaction begin];
+    [transaction setDisableActions:YES];
+    if (redrawChrome) {
+        _chromeArtwork = RasterizeEditor(chrome.bounds, scale, nil, ^(CGContextRef ctx) { DrawChrome(ctx, chrome); });
+        self.layer.contentsScale = scale;
+        self.layer.contents = (__bridge id)_chromeArtwork.CGImage;
+        _chromeState = chrome;
+    }
+    if (redrawMeter) {
+        _meterLayer.frame = CGRectIsNull(region) ? CGRectZero : region;
+        _meterLayer.contentsScale = scale;
+        CGImageRef image = nullptr;
+        if (!CGRectIsEmpty(region)) {
+            NSBitmapImageRep *bitmap = RasterizeEditor(chrome.bounds, scale, _chromeArtwork, ^(CGContextRef ctx) {
+                // The console knob arcs leave rounded caps for the VU ticks and needle.
+                CGContextSetLineCap(ctx, chrome.consoleCollapsed ? kCGLineCapButt : kCGLineCapRound);
+                DrawMeter(ctx, bank, meter, chrome.bounds.size.height);
+            });
+            CGRect crop = CGRectMake((region.origin.x - chrome.bounds.origin.x) * scale,
+                                     (CGRectGetMaxY(chrome.bounds) - CGRectGetMaxY(region)) * scale,
+                                     region.size.width * scale, region.size.height * scale);
+            if (bitmap) image = CGImageCreateWithImageInRect(bitmap.CGImage, crop);
+        }
+        _meterLayer.contents = (__bridge id)image;
+        if (image) CGImageRelease(image);
+        _meterState = meter;
+    }
+    [transaction commit];
 }
 
 #pragma mark - Mouse Interaction
