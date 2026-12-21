@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.4.0-alpha
+
+### Performance
+- The native editor draws its chrome once per state and redraws only the meters that changed, and nothing while hidden: a full redraw of every page is 180x faster (719 ms to 4 ms) and an open editor uses 1-4 % of a core instead of 25-56 %.
+- The software-rastered editor reuses unchanged frames (over 400x faster steady frames) and rebuilds only the meters of its scene.
+- Parameter changes reach the audio thread through dirty bits instead of a full scan (about 19x faster plug-in callback), meters are published with half the work, and the network codec copies audio in bulk (6-8x).
+- Drive: ADAA about 1.2x faster, 2x and 4x oversampling about 1.4-3x faster.
+- Audio output, latency, parameters and saved state are bit-identical to 0.3.0-alpha on Apple silicon and Intel.
 
 ### Changed
 - OpenGridder can run next to AudioGridder. The server listens on port 54056 (was 55056, AudioGridder's port, which AudioGridder Server frees by killing whatever holds it) and announces itself as `_opengridder._tcp`. Update the server and every plug-in together. Saved projects that point at port 55056 move to 54056 when opened. Legacy RTAS/TDM plug-ins need a rebuild.

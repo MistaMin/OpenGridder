@@ -1,4 +1,4 @@
-OpenGridder 0.3.0-alpha
+OpenGridder 0.4.0-alpha
 =======================
 
 For Macs with Apple silicon or Intel processors, macOS 11 or later.
