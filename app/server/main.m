@@ -630,7 +630,7 @@ static void DrawGoodLookinPlate(CGContextRef ctx, CGRect bounds) {
     for (NSDictionary *p in self.allPlugins) {
         NSString *name = p[@"name"] ?: @"";
         NSString *vendor = p[@"company"] ?: @"";
-        NSString *fmt = p[@"type"] ?: @"AudioUnit";
+        NSString *fmt = p[@"format"] ?: @"AudioUnit";
         NSString *cat = p[@"category"] ?: @"";
 
         if ([fmt containsString:@"AudioUnit"] || [fmt containsString:@"AU"]) auCount++;
@@ -698,7 +698,7 @@ static void DrawGoodLookinPlate(CGContextRef ctx, CGRect bounds) {
         cell.stringValue = p[@"name"] ?: @"Unknown";
     } else if ([identifier isEqualToString:@"format"]) {
         cell.font = [NSFont systemFontOfSize:11 weight:NSFontWeightMedium];
-        NSString *fmt = p[@"type"] ?: @"AudioUnit";
+        NSString *fmt = p[@"format"] ?: @"AudioUnit";
         if ([fmt containsString:@"VST3"]) {
             cell.textColor = [NSColor colorWithCalibratedRed:0.35 green:0.80 blue:1.0 alpha:1.0]; // Cyan
             cell.stringValue = @"VST3";
@@ -707,7 +707,7 @@ static void DrawGoodLookinPlate(CGContextRef ctx, CGRect bounds) {
             cell.stringValue = @"VST2";
         } else {
             cell.textColor = [NSColor colorWithCalibratedRed:1.0 green:0.80 blue:0.35 alpha:1.0]; // Amber
-            cell.stringValue = @"AudioUnit";
+            cell.stringValue = fmt;
         }
     } else if ([identifier isEqualToString:@"company"]) {
         cell.font = [NSFont systemFontOfSize:11 weight:NSFontWeightRegular];

@@ -153,6 +153,25 @@ pub fn scan() -> Vec<CatalogPlugin> {
     found
 }
 
+/// Send the whole catalog to the server app's Plugin Manager.
+pub fn print_catalog(plugins: &[CatalogPlugin]) {
+    let items: Vec<_> = plugins
+        .iter()
+        .map(|p| {
+            serde_json::json!({
+                "id": p.id,
+                "name": p.name,
+                "company": p.company,
+                "format": p.format,
+                "category": p.category,
+                "is_instrument": p.is_instrument
+            })
+        })
+        .collect();
+    println!("SCAN_CATALOG:{}", serde_json::Value::from(items));
+    let _ = std::io::Write::flush(&mut std::io::stdout());
+}
+
 /// Load the VST3/CLAP bundles that need loading in worker processes while the server is
 /// already serving; then rebuild the catalog so clients see them (they re-request the
 /// list when the plugin browser opens). One at a time.
@@ -166,6 +185,7 @@ pub fn scan_bundles_in_background() {
         crate::bundle_scan::scan(true);
         let fresh = scan_fresh();
         let total = fresh.len();
+        print_catalog(&fresh);
         *CATALOG.lock().expect("catalog") = Some(fresh);
         SCAN_GENERATION.fetch_add(1, Ordering::Release);
         eprintln!("og-server: background plugin scan done, catalog {before} -> {total}");

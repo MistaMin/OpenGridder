@@ -55,7 +55,7 @@ cat << PLIST > "$STAGE/AAX/OpenGridder.aaxplugin/Contents/Info.plist"
     <key>CFBundleExecutable</key>
     <string>OpenGridder</string>
     <key>CFBundleGetInfoString</key>
-    <string>OpenGridder AAX Plugin 0.3.0-alpha</string>
+    <string>OpenGridder AAX Plugin ${OG_VERSION}</string>
     <key>CFBundleIdentifier</key>
     <string>com.opengrid.opengridder.aax</string>
     <key>CFBundleInfoDictionaryVersion</key>
@@ -67,9 +67,9 @@ cat << PLIST > "$STAGE/AAX/OpenGridder.aaxplugin/Contents/Info.plist"
     <key>CFBundleSignature</key>
     <string>PTul</string>
     <key>CFBundleShortVersionString</key>
-    <string>0.3.0-alpha</string>
+    <string>${OG_VERSION}</string>
     <key>CFBundleVersion</key>
-    <string>0.3.0-alpha</string>
+    <string>${OG_VERSION}</string>
     <key>OGBuild</key>
     <string>${OG_VERSION} build ${OG_BUILD_NUMBER} ${OG_GIT_COMMIT} ${OG_BUILD_DATE}</string>
     <key>OGBuildNumber</key>
@@ -102,7 +102,7 @@ done
 cp -R "$og_root/build/OpenGridder Server.app" "$STAGE/Standalone/OpenGridder Server.app"
 
 echo "=== 3. PACE Eden AAX Signing via physical iLok ==="
-if /Users/marcosdeida/.gemini/config/skills/Make-Plugin-Release/scripts/sign_aax.sh \
+if "$HOME/.agents/skills/Make-Plugin-Release/scripts/sign_aax.sh" \
     "$STAGE/AAX/OpenGridder.aaxplugin" "807F4D50-CFDB-11F1-A0CD-00505692AD3E" "mistamin"; then
     echo "PACE AAX signing succeeded."
 else
