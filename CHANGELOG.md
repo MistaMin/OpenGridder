@@ -14,6 +14,7 @@
 
 ### Fixed
 - OpenGridder Server Settings no longer write into AudioGridder's `~/.audiogridder/audiogridderserver.cfg`, whose 1/0 values crashed AudioGridder Server into a restart loop. They are kept in `~/Library/Application Support/OpenGridder/server-settings.json`. On its first start OpenGridder Server turns those 1/0 values in AudioGridder's file back into true/false (backup: `audiogridderserver.cfg.bak-opengridder`).
+- The server app's Plugin Manager listed every plug-in as an AudioUnit, so it showed 0 VST3. It now shows each plug-in's real format, and plug-ins found by the background scan appear without a restart.
 - Projects saved with a server on a port other than 55056 keep that port; change it in the plug-in if it pointed at an OpenGridder server.
 
 ## 0.3.0-alpha

@@ -7,7 +7,7 @@ og_root="$(cd "$script_dir/.." && pwd)"
 source "$script_dir/build-info.sh"
 VER="$OG_VERSION"
 RELEASE_DATE="$(date +%Y-%m-%d)"
-SKILL_DIR="/Users/marcosdeida/.gemini/config/skills/Make-Plugin-Release"
+SKILL_DIR="$HOME/.agents/skills/Make-Plugin-Release"
 
 echo "=========================================================="
 echo "Starting OpenGridder $VER macOS Release Packaging"

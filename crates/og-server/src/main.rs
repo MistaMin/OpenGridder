@@ -134,24 +134,7 @@ fn main() {
             );
             let _ = std::io::stdout().flush();
         }
-        let catalog_json = serde_json::to_string(
-            &plugins
-                .iter()
-                .map(|p| {
-                    serde_json::json!({
-                        "id": p.id,
-                        "name": p.name,
-                        "company": p.company,
-                        "format": p.format,
-                        "category": p.category,
-                        "is_instrument": p.is_instrument
-                    })
-                })
-                .collect::<Vec<_>>(),
-        )
-        .unwrap_or_else(|_| "[]".to_string());
-        println!("SCAN_CATALOG:{catalog_json}");
-        let _ = std::io::stdout().flush();
+        og_server::host::print_catalog(&plugins);
         println!("SCAN_COMPLETE:{}", serde_json::json!({"total": plugins.len(), "port": port}));
         let _ = std::io::stdout().flush();
     }
