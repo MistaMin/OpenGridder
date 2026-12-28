@@ -1,0 +1,1115 @@
+   Vendoring itoa v0.4.5 (/Users/marcosdeida/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/itoa-0.4.5) to /Volumes/Developer/Developer/OpenGridder-Legacy/OpenGridder-Legacy-Wrappers/legacy/target/legacy-client-vendor/itoa-0.4.5
+   Vendoring ryu v1.0.2 (/Users/marcosdeida/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ryu-1.0.2) to /Volumes/Developer/Developer/OpenGridder-Legacy/OpenGridder-Legacy-Wrappers/legacy/target/legacy-client-vendor/ryu-1.0.2
+   Vendoring serde v1.0.104 (/Users/marcosdeida/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.104) to /Volumes/Developer/Developer/OpenGridder-Legacy/OpenGridder-Legacy-Wrappers/legacy/target/legacy-client-vendor/serde-1.0.104
+   Vendoring serde_json v1.0.48 (/Users/marcosdeida/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_json-1.0.48) to /Volumes/Developer/Developer/OpenGridder-Legacy/OpenGridder-Legacy-Wrappers/legacy/target/legacy-client-vendor/serde_json-1.0.48
+To use vendored sources, add this to your .cargo/config.toml for this project:
+
+    Blocking waiting for file lock on package cache
+   Compiling ryu v1.0.2
+   Compiling serde v1.0.104
+   Compiling itoa v0.4.5
+   Compiling serde_json v1.0.48
+   Compiling audiogridder-legacy-client v2.0.0-alpha.1 (/Volumes/Developer/Developer/OpenGridder-Legacy/OpenGridder-Legacy-Wrappers/legacy/target/legacy-client-build)
+warning: function is never used: `profile_samples`
+  --> src/console.rs:14:8
+   |
+14 | pub fn profile_samples(profile: i32) -> u32 {
+   |        ^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` on by default
+
+warning: function is never used: `catalog_name_matches`
+  --> src/console.rs:64:8
+   |
+64 | pub fn catalog_name_matches(name: &str, query: &str) -> bool {
+   |        ^^^^^^^^^^^^^^^^^^^^
+
+warning: function is never used: `contains_ignore_case`
+  --> src/console.rs:72:4
+   |
+72 | fn contains_ignore_case(haystack: &str, needle: &str) -> bool {
+   |    ^^^^^^^^^^^^^^^^^^^^
+
+warning: method is never used: `screen_inbox`
+   --> src/wire.rs:493:5
+    |
+493 |     pub fn screen_inbox(&self) -> Arc<ScreenInbox> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+    Finished release [optimized] target(s) in 1m 39s
+Built complete i386 host client archive: /Volumes/Developer/Developer/OpenGridder-Legacy/OpenGridder-Legacy-Wrappers/legacy/target/legacy-client-i686/libaudiogridder_legacy_client.a
+-- The C compiler identification is AppleClang 16.0.0.16000026
+-- The CXX compiler identification is AppleClang 16.0.0.16000026
+-- The ASM compiler identification is AppleClang
+-- Found assembler: /usr/bin/cc
+CMake Warning at /opt/homebrew/share/cmake/Modules/Platform/Darwin.cmake:205 (message):
+  The SDK Library/Frameworks path
+
+   /Volumes/Developer/OpenGrid/old-opengridder/OpenGridder-Legacy-Toolchain/xcode326-sdk-package/Payload/SDKs/MacOSX10.6.sdk/Library/Frameworks
+
+  is not set up correctly on this system.  This is known to occur when
+  installing Xcode 3.2.6:
+
+   http://bugs.python.org/issue14018
+
+  The problem may cause build errors that report missing system frameworks.
+  Fix your SDK symlinks to resolve this issue and avoid this warning.
+Call Stack (most recent call first):
+  /opt/homebrew/share/cmake/Modules/CMakeSystemSpecificInformation.cmake:32 (include)
+  CMakeLists.txt:2 (project)
+
+
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found Python3: /opt/homebrew/Frameworks/Python.framework/Versions/3.14/bin/python3.14 (found version "3.14.7") found components: Interpreter
+-- Configuring done (4.5s)
+-- Generating done (0.3s)
+-- Build files have been written to: /Volumes/Developer/Developer/OpenGridder-Legacy/OpenGridder-Legacy-Wrappers/legacy/native/build/rtas-i386
+[1/157] Building ASM object CMakeFiles/OpenGridderLegacy106Shim.dir/compat/og_tlv_thunk_i386.S.o
+[2/157] Building C object CMakeFiles/OpenGridderLegacy106Shim.dir/compat/og_legacy_106_shim.c.o
+[3/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_SpreadMode.cpp.o
+[4/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_DotMode.cpp.o
+[5/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_Threshold.cpp.o
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_Threshold.cpp:13:10: warning: non-portable path to file '"CPlugInControl_Threshold.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+   13 | #include "CPluginControl_Threshold.h"
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |          "CPlugInControl_Threshold.h"
+1 warning generated.
+[6/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_WrapMode.cpp.o
+[7/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControlManager.cpp.o
+[8/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_LinearQ.cpp.o
+[9/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_LogQ.cpp.o
+[10/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_BoostCutMode.cpp.o
+[11/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_BoostCut.cpp.o
+[12/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl.cpp.o
+[13/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_Discrete.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_Discrete.cpp:15:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.h:25:1: warning: '/*' within block comment [-Wcomment]
+   25 | /*===================================================================================================*/
+      | ^
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_Discrete.cpp:15:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.h:32:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+2 warnings generated.
+[14/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_Continuous.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_Continuous.cpp:19:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.h:25:1: warning: '/*' within block comment [-Wcomment]
+   25 | /*===================================================================================================*/
+      | ^
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_Continuous.cpp:19:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.h:32:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+2 warnings generated.
+[15/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_Distance.cpp.o
+[16/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_Linear.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_Linear.cpp:15:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.h:25:1: warning: '/*' within block comment [-Wcomment]
+   25 | /*===================================================================================================*/
+      | ^
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_Linear.cpp:15:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.h:32:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+2 warnings generated.
+[17/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_List.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_List.cpp:15:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.h:25:1: warning: '/*' within block comment [-Wcomment]
+   25 | /*===================================================================================================*/
+      | ^
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_List.cpp:15:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.h:32:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+2 warnings generated.
+[18/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_Frequency.cpp.o
+[19/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_Level.cpp.o
+[20/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_Gain.cpp.o
+[21/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_Log.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_Log.cpp:15:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.h:25:1: warning: '/*' within block comment [-Wcomment]
+   25 | /*===================================================================================================*/
+      | ^
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_Log.cpp:15:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.h:32:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+2 warnings generated.
+[22/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_OnOff.cpp.o
+[23/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_Time.cpp.o
+[24/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_Percent.cpp.o
+[25/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_TimeS.cpp.o
+[26/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_Ratio.cpp.o
+[27/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_Binary.cpp.o
+[28/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Controls/CPluginControl_Hexadecimal.cpp.o
+[29/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CMeterManager.cpp.o
+[30/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Meters/CPlugInMeter.cpp.o
+[31/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/CoreClasses/DynArray.cpp.o
+[32/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/DSPClasses/GetDSPCode.cpp.o
+[33/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/DSPClasses/CDSP.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/DSPClasses/CDSP.cpp:28:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/DSPClasses/CDSP.cpp:765:38: warning: implicit conversion of NULL constant to 'SInt32' (aka 'long') [-Wnull-conversion]
+  765 |         SetShellMaxLocation(fShellRecordPtr,NULL);
+      |         ~~~~~~~~~~~~~~~~~~~                 ^~~~
+      |                                             0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/DSPClasses/CDSP.cpp:1092:66: warning: initialization of pointer of type 'Boolean *' (aka 'unsigned char *') to null from a constant boolean expression [-Wbool-conversion]
+ 1092 |                 return Call_DsiGetHostBit (fDriverDSPPtr, eDsiHostPortBit_HF0, false);
+      |                                                                                ^~~~~
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/16/include/stdbool.h:29:15: note: expanded from macro 'false'
+   29 | #define false false
+      |               ^~~~~
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/DSPClasses/CDSP.cpp:1148:66: warning: initialization of pointer of type 'Boolean *' (aka 'unsigned char *') to null from a constant boolean expression [-Wbool-conversion]
+ 1148 |                 return Call_DsiGetHostBit (fDriverDSPPtr, eDsiHostPortBit_HF1, false);
+      |                                                                                ^~~~~
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/16/include/stdbool.h:29:15: note: expanded from macro 'false'
+   29 | #define false false
+      |               ^~~~~
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/DSPClasses/CDSP.cpp:1268:70: warning: initialization of pointer of type 'Boolean *' (aka 'unsigned char *') to null from a constant boolean expression [-Wbool-conversion]
+ 1268 |                 return Call_DsiGetHostBit (fDriverDSPPtr, (EDsiHostPortBit)BitNum, false);
+      |                                                                                    ^~~~~
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/16/include/stdbool.h:29:15: note: expanded from macro 'false'
+   29 | #define false false
+      |               ^~~~~
+5 warnings generated.
+[34/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/DSPClasses/CGenericDSP.cpp.o
+[35/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/DSPClasses/COnyxChipDSP.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/DSPClasses/COnyxChipDSP.cpp:21:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[36/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/DSPClasses/CProcessDSP.cpp.o
+[37/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/DSPClasses/CDSPUtils.cpp.o
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/DSPClasses/CDSPUtils.cpp:190:14: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  190 |                         aResult = NULL;
+      |                                 ~ ^~~~
+      |                                   0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/DSPClasses/CDSPUtils.cpp:231:14: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  231 |                         aResult = NULL;
+      |                                 ~ ^~~~
+      |                                   0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/DSPClasses/CDSPUtils.cpp:243:15: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  243 |                                 aResult = NULL;
+      |                                         ~ ^~~~
+      |                                           0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/DSPClasses/CDSPUtils.cpp:284:14: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  284 |                         aResult = NULL;
+      |                                 ~ ^~~~
+      |                                   0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/DSPClasses/CDSPUtils.cpp:327:14: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  327 |                         aResult = NULL;
+      |                                 ~ ^~~~
+      |                                   0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/DSPClasses/CDSPUtils.cpp:339:15: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  339 |                                 aResult = NULL;
+      |                                         ~ ^~~~
+      |                                           0
+6 warnings generated.
+[38/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/DSPClasses/CPrestoChipDSP.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/DSPClasses/CPrestoChipDSP.cpp:21:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[39/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/DSPClasses/C321ChipDSP.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/DSPClasses/C321ChipDSP.cpp:20:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[40/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/ChipConstants.cpp.o
+[41/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CMultiShellProcessGroup.cpp.o
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CMultiShellProcessGroup.cpp:8:1: warning: '/*' within block comment [-Wcomment]
+    8 | /*---------------------------------------------------------------------------------------------------*/
+      | ^
+1 warning generated.
+[42/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CDSPCodeResource.cpp.o
+[43/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CMultiShellProcessType.cpp.o
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CMultiShellProcessType.cpp:8:1: warning: '/*' within block comment [-Wcomment]
+    8 | /*---------------------------------------------------------------------------------------------------*/
+      | ^
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CMultiShellProcessType.cpp:12:
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CMultiShellProcess.h:18:1: warning: '/*' within block comment [-Wcomment]
+   18 | /*---------------------------------------------------------------------------------------------------*/
+      | ^
+2 warnings generated.
+[44/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/MuSh1To2Port.cpp.o
+[45/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/Interfaces/IMultiShellProcess.cpp.o
+[46/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/Interfaces/IMultishellProcessType.cpp.o
+[47/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CMultiShellProcess.cpp.o
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CMultiShellProcess.cpp:4:1: warning: '/*' within block comment [-Wcomment]
+    4 | /*---------------------------------------------------------------------------------------------------*/
+      | ^
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CMultiShellProcess.cpp:6:
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CMultiShellProcess.h:18:1: warning: '/*' within block comment [-Wcomment]
+   18 | /*---------------------------------------------------------------------------------------------------*/
+      | ^
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CMultiShellProcess.cpp:190:9: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  190 |         return NULL;
+      |         ~~~~~~ ^~~~
+      |                0
+3 warnings generated.
+[48/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/CardToFromDriver.cpp.o
+[49/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CASProcess.cpp.o
+[50/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CASProcessType.cpp.o
+[51/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CDSPProcess.cpp.o
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CDSPProcess.cpp:38:10: warning: non-portable path to file '"PlugInFailure.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+   38 | #include "PluginFailure.h"
+      |          ^~~~~~~~~~~~~~~~~
+      |          "PlugInFailure.h"
+1 warning generated.
+[52/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CDSPProcessGroup.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CDSPProcessGroup.cpp:27:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CDSPProcessGroup.cpp:243:26: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  243 |         ComponentResult anErr = NULL;
+      |                         ~~~~~   ^~~~
+      |                                 0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CDSPProcessGroup.cpp:311:14: warning: comparison between NULL and non-pointer ('ComponentResult' (aka 'long') and NULL) [-Wnull-arithmetic]
+  311 |         if (aResult == NULL)
+      |             ~~~~~~~ ^  ~~~~
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CDSPProcessGroup.cpp:311:17: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  311 |         if (aResult == NULL)
+      |                     ~~ ^~~~
+      |                        0
+4 warnings generated.
+[53/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/ChunkFunc.cpp.o
+[54/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CDSPProcessType.cpp.o
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CDSPProcessType.cpp:537:27: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  537 |         ComponentResult result = NULL;
+      |                         ~~~~~~   ^~~~
+      |                                  0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CDSPProcessType.cpp:540:13: warning: comparison between NULL and non-pointer ('ComponentResult' (aka 'long') and NULL) [-Wnull-arithmetic]
+  540 |         if (result != NULL)
+      |             ~~~~~~ ^  ~~~~
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CDSPProcessType.cpp:540:16: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  540 |         if (result != NULL)
+      |                    ~~ ^~~~
+      |                       0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CDSPProcessType.cpp:562:31: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  562 |                                 ComponentResult result2 = NULL;
+      |                                                 ~~~~~~~   ^~~~
+      |                                                           0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CDSPProcessType.cpp:582:27: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  582 |         ComponentResult result = NULL;
+      |                         ~~~~~~   ^~~~
+      |                                  0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CDSPProcessType.cpp:723:15: warning: comparison between NULL and non-pointer ('ComponentResult' (aka 'long') and NULL) [-Wnull-arithmetic]
+  723 |                 if (aResult != NULL)
+      |                     ~~~~~~~ ^  ~~~~
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CDSPProcessType.cpp:723:18: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  723 |                 if (aResult != NULL)
+      |                             ~~ ^~~~
+      |                                0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CDSPProcessType.cpp:742:30: warning: implicit conversion of NULL constant to 'SInt32' (aka 'long') [-Wnull-conversion]
+  742 |         SetDSPClientVal(aFreeingDSP,NULL);
+      |         ~~~~~~~~~~~~~~~             ^~~~
+      |                                     0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CDSPProcessType.cpp:937:16: warning: comparison between NULL and non-pointer ('ComponentResult' (aka 'long') and NULL) [-Wnull-arithmetic]
+  937 |                         if (aResult != NULL)
+      |                             ~~~~~~~ ^  ~~~~
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CDSPProcessType.cpp:937:19: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  937 |                         if (aResult != NULL)
+      |                                     ~~ ^~~~
+      |                                        0
+10 warnings generated.
+[55/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcess.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcess.cpp:40:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcess.cpp:1895:37: warning: implicit conversion of NULL constant to 'TFicSDSTimeInterval' (aka 'unsigned long') [-Wnull-conversion]
+ 1895 |                         FicSDSSetListenerGoal(aListener, NULL /* kSDSUnlimitedGoal */);
+      |                         ~~~~~~~~~~~~~~~~~~~~~            ^~~~
+      |                                                          0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcess.cpp:1914:37: warning: implicit conversion of NULL constant to 'TFicSDSTimeInterval' (aka 'unsigned long') [-Wnull-conversion]
+ 1914 |                         FicSDSSetListenerGoal(aListener, NULL /* kSDSUnlimitedGoal */);
+      |                         ~~~~~~~~~~~~~~~~~~~~~            ^~~~
+      |                                                          0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcess.cpp:1933:37: warning: implicit conversion of NULL constant to 'TFicSDSTimeInterval' (aka 'unsigned long') [-Wnull-conversion]
+ 1933 |                         FicSDSSetListenerGoal(aListener, NULL /* kSDSUnlimitedGoal */);
+      |                         ~~~~~~~~~~~~~~~~~~~~~            ^~~~
+      |                                                          0
+4 warnings generated.
+[56/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcessGroupInterface.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcessGroupInterface.cpp:19:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcessGroupInterface.cpp:265:17: warning: implicit conversion of NULL constant to 'long' [-Wnull-conversion]
+  265 |         *aSetOfFlags = NULL;
+      |                      ~ ^~~~
+      |                        0
+2 warnings generated.
+[57/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcessGroup.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcessGroup.cpp:25:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcessGroup.cpp:535:28: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  535 |         ComponentResult aResult = NULL;
+      |                         ~~~~~~~   ^~~~
+      |                                   0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcessGroup.cpp:537:14: warning: comparison between NULL and non-pointer ('ComponentResult' (aka 'long') and NULL) [-Wnull-arithmetic]
+  537 |         if (aResult != NULL)
+      |             ~~~~~~~ ^  ~~~~
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcessGroup.cpp:537:17: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  537 |         if (aResult != NULL)
+      |                     ~~ ^~~~
+      |                        0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcessGroup.cpp:547:28: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  547 |         ComponentResult aResult = NULL;
+      |                         ~~~~~~~   ^~~~
+      |                                   0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcessGroup.cpp:549:14: warning: comparison between NULL and non-pointer ('ComponentResult' (aka 'long') and NULL) [-Wnull-arithmetic]
+  549 |         if (aResult != NULL)
+      |             ~~~~~~~ ^  ~~~~
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcessGroup.cpp:549:17: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  549 |         if (aResult != NULL)
+      |                     ~~ ^~~~
+      |                        0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcessGroup.cpp:559:28: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  559 |         ComponentResult aResult = NULL;
+      |                         ~~~~~~~   ^~~~
+      |                                   0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcessGroup.cpp:561:14: warning: comparison between NULL and non-pointer ('ComponentResult' (aka 'long') and NULL) [-Wnull-arithmetic]
+  561 |         if (aResult != NULL)
+      |             ~~~~~~~ ^  ~~~~
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcessGroup.cpp:561:17: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  561 |         if (aResult != NULL)
+      |                     ~~ ^~~~
+      |                        0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcessGroup.cpp:701:14: warning: comparison between NULL and non-pointer ('ComponentResult' (aka 'long') and NULL) [-Wnull-arithmetic]
+  701 |         if (aResult != NULL)
+      |             ~~~~~~~ ^  ~~~~
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcessGroup.cpp:701:17: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  701 |         if (aResult != NULL)
+      |                     ~~ ^~~~
+      |                        0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcessGroup.cpp:892:14: warning: comparison between NULL and non-pointer ('ComponentResult' (aka 'long') and NULL) [-Wnull-arithmetic]
+  892 |         if (aResult != NULL)
+      |             ~~~~~~~ ^  ~~~~
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcessGroup.cpp:892:17: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  892 |         if (aResult != NULL)
+      |                     ~~ ^~~~
+      |                        0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcessGroup.cpp:895:14: warning: comparison between NULL and non-pointer ('ComponentResult' (aka 'long') and NULL) [-Wnull-arithmetic]
+  895 |         if (aResult != NULL)
+      |             ~~~~~~~ ^  ~~~~
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcessGroup.cpp:895:17: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  895 |         if (aResult != NULL)
+      |                     ~~ ^~~~
+      |                        0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcessGroup.cpp:1630:22: warning: implicit conversion of NULL constant to 'long' [-Wnull-conversion]
+ 1630 |         long tokenSupport = NULL;
+      |              ~~~~~~~~~~~~   ^~~~
+      |                             0
+17 warnings generated.
+[58/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcessType.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcessType.cpp:22:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcessType.cpp:430:17: warning: implicit conversion of NULL constant to 'long' [-Wnull-conversion]
+  430 |         *aSetOfFlags = NULL;
+      |                      ~ ^~~~
+      |                        0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcessType.cpp:854:10: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  854 |                 return NULL;
+      |                 ~~~~~~ ^~~~
+      |                        0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcessType.cpp:867:10: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  867 |                 return NULL;
+      |                 ~~~~~~ ^~~~
+      |                        0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CProcessType.cpp:1937:26: warning: implicit conversion of NULL constant to 'unsigned char' [-Wnull-conversion]
+ 1937 |                 pageTableListName[0] = NULL;
+      |                                      ~ ^~~~
+      |                                        '\0'
+5 warnings generated.
+[59/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/Interfaces/IProcess.cpp.o
+[60/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/Interfaces/IProcessGroup.cpp.o
+[61/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/Interfaces/IProcessType.cpp.o
+[62/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/Interfaces/IProcessType2.cpp.o
+[63/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/StdChunkFuncs.cpp.o
+[64/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/DirectMidi.cpp.o
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/DirectMidi.cpp:18:9: warning: #pragma once in main file [-Wpragma-once-outside-header]
+   18 | #pragma once
+      |         ^
+1 warning generated.
+[65/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/CCircBuf.cpp.o
+[66/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/CDAEError.cpp.o
+[67/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/CLaw.cpp.o
+[68/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/CTimecodeUtils.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/CTimecodeUtils.cpp:17:
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[69/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/DisplayMessage.cpp.o
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/DisplayMessage.cpp:21:10: warning: non-portable path to file '"PlugInFailure.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+   21 | #include "PluginFailure.h"
+      |          ^~~~~~~~~~~~~~~~~
+      |          "PlugInFailure.h"
+1 warning generated.
+[70/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.cpp:23:
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[71/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/GraphicsUtilities.cpp.o
+[72/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/PlugInFailure.cpp.o
+[73/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/PlugInUtils.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/PlugInUtils.cpp:23:
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[74/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/Relocator.cpp.o
+[75/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/DigiPublic/Source/SampleRateUtils.cpp.o
+[76/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.cpp.o
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.cpp:11:1: warning: '/*' within block comment [-Wcomment]
+   11 | /*===================================================================================================*/
+      | ^
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.cpp:13:
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.h:25:1: warning: '/*' within block comment [-Wcomment]
+   25 | /*===================================================================================================*/
+      | ^
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.cpp:13:
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.h:32:
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.cpp:56:1: warning: '/*' within block comment [-Wcomment]
+   56 | /*===================================================================================================*/
+      | ^
+4 warnings generated.
+[77/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/StackClasses.cpp.o
+[78/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/PlugInAssert.cpp.o
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/PlugInAssert.cpp:34:32: warning: unknown escape sequence '\p' [-Wunknown-escape-sequence]
+   34 |         Str255 empty_pascal_string = "\p";
+      |                                       ^~
+1 warning generated.
+[79/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CNoResourceView.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CNoResourceView.cpp:20:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[80/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/CAOSManager.cpp.o
+[81/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CBackgroundPictView.cpp.o
+[82/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CCachedPicture.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CCachedPicture.cpp:22:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[83/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CClippingView.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CClippingView.cpp:12:
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CClippingView.h:10:1: warning: '/*' within block comment [-Wcomment]
+   10 | /*===================================================================================================*/
+      | ^
+1 warning generated.
+[84/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CCachedPictureManager.cpp.o
+[85/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CControlEditor.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CControlEditor.cpp:33:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[86/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CControlView.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CControlView.cpp:21:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CControlView.cpp:23:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.h:25:1: warning: '/*' within block comment [-Wcomment]
+   25 | /*===================================================================================================*/
+      | ^
+2 warnings generated.
+[87/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CDialControlEditor.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CDialControlEditor.cpp:24:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[88/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CCustomView.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CCustomView.cpp:22:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CCustomView.cpp:42:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.h:25:1: warning: '/*' within block comment [-Wcomment]
+   25 | /*===================================================================================================*/
+      | ^
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CCustomView.cpp:236:15: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+  236 |         if ((theChar == '-'))
+      |              ~~~~~~~~^~~~~~
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CCustomView.cpp:236:15: note: remove extraneous parentheses around the comparison to silence this warning
+  236 |         if ((theChar == '-'))
+      |             ~        ^     ~
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CCustomView.cpp:236:15: note: use '=' to turn this equality comparison into an assignment
+  236 |         if ((theChar == '-'))
+      |                      ^~
+      |                      =
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CCustomView.cpp:242:15: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+  242 |         if ((theChar == '\''))
+      |              ~~~~~~~~^~~~~~~
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CCustomView.cpp:242:15: note: remove extraneous parentheses around the comparison to silence this warning
+  242 |         if ((theChar == '\''))
+      |             ~        ^      ~
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CCustomView.cpp:242:15: note: use '=' to turn this equality comparison into an assignment
+  242 |         if ((theChar == '\''))
+      |                      ^~
+      |                      =
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CCustomView.cpp:245:15: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+  245 |         if ((theChar == '"'))
+      |              ~~~~~~~~^~~~~~
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CCustomView.cpp:245:15: note: remove extraneous parentheses around the comparison to silence this warning
+  245 |         if ((theChar == '"'))
+      |             ~        ^     ~
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CCustomView.cpp:245:15: note: use '=' to turn this equality comparison into an assignment
+  245 |         if ((theChar == '"'))
+      |                      ^~
+      |                      =
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CCustomView.cpp:248:15: warning: equality comparison with extraneous parentheses [-Wparentheses-equality]
+  248 |         if ((theChar == kCustomViewChar))
+      |              ~~~~~~~~^~~~~~~~~~~~~~~~~~
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CCustomView.cpp:248:15: note: remove extraneous parentheses around the comparison to silence this warning
+  248 |         if ((theChar == kCustomViewChar))
+      |             ~        ^                 ~
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CCustomView.cpp:248:15: note: use '=' to turn this equality comparison into an assignment
+  248 |         if ((theChar == kCustomViewChar))
+      |                      ^~
+      |                      =
+6 warnings generated.
+[89/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CDialogView.cpp.o
+[90/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CFrameView.cpp.o
+[91/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CGainMeterView.cpp.o
+[92/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CGWorldListManager.cpp.o
+[93/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CHighlightControlEditor.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CHighlightControlEditor.cpp:30:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[94/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CIconView.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CIconView.cpp:21:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[95/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CMacControlView.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CMacControlView.cpp:21:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[96/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CMeterView.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CMeterView.cpp:21:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[97/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CMultiPanelView.cpp.o
+[98/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CPictBackgroundTextEditor.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CPictBackgroundTextEditor.cpp:10:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CPictBackgroundTextEditor.cpp:319:14: warning: comparison between NULL and non-pointer ('QDErr' (aka 'short') and NULL) [-Wnull-arithmetic]
+  319 |                 if (theErr == NULL)
+      |                     ~~~~~~ ^  ~~~~
+2 warnings generated.
+[99/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CPictButton.cpp.o
+[100/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CPictButtonFlash.cpp.o
+[101/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CPictDialControlEditor.cpp.o
+[102/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CPictureView.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CPictureView.cpp:21:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[103/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CPlugInView.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CPlugInView.cpp:24:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[104/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CProcessControlView.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CProcessControlView.cpp:21:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[105/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CRadioGroupControlEditor.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CRadioGroupControlEditor.cpp:22:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[106/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CScrollControlView.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CScrollControlView.cpp:21:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[107/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CSliderControlEditor.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CSliderControlEditor.cpp:24:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.h:25:1: warning: '/*' within block comment [-Wcomment]
+   25 | /*===================================================================================================*/
+      | ^
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CSliderControlEditor.cpp:24:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.h:32:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+2 warnings generated.
+[108/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CSliderFineControlEditor.cpp.o
+[109/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CSliderPictFControlEditor.cpp.o
+[110/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CSliderPictControlEditor.cpp.o
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CSliderPictControlEditor.cpp:30:10: warning: non-portable path to file '"CBackgroundPictView.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+   30 | #include "CBackGroundPictView.h"
+      |          ^~~~~~~~~~~~~~~~~~~~~~~
+      |          "CBackgroundPictView.h"
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CSliderPictControlEditor.cpp:32:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.h:25:1: warning: '/*' within block comment [-Wcomment]
+   25 | /*===================================================================================================*/
+      | ^
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CSliderPictControlEditor.cpp:32:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.h:32:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CSliderPictControlEditor.cpp:1219:19: warning: implicit conversion of NULL constant to 'OSErr' (aka 'short') [-Wnull-conversion]
+ 1219 |         OSErr                   anErr = NULL;
+      |                                 ~~~~~   ^~~~
+      |                                         0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CSliderPictControlEditor.cpp:1239:12: warning: comparison between NULL and non-pointer ('OSErr' (aka 'short') and NULL) [-Wnull-arithmetic]
+ 1239 |         if (anErr != NULL)
+      |             ~~~~~ ^  ~~~~
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CSliderPictControlEditor.cpp:1509:19: warning: implicit conversion of NULL constant to 'OSErr' (aka 'short') [-Wnull-conversion]
+ 1509 |         OSErr                   anErr = NULL;
+      |                                 ~~~~~   ^~~~
+      |                                         0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CSliderPictControlEditor.cpp:1552:12: warning: comparison between NULL and non-pointer ('OSErr' (aka 'short') and NULL) [-Wnull-arithmetic]
+ 1552 |         if (anErr != NULL)
+      |             ~~~~~ ^  ~~~~
+7 warnings generated.
+[111/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CStateTextControlEditor.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CStateTextControlEditor.cpp:17:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.h:25:1: warning: '/*' within block comment [-Wcomment]
+   25 | /*===================================================================================================*/
+      | ^
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CStateTextControlEditor.cpp:17:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.h:32:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+2 warnings generated.
+[112/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CStaticCustomText.cpp.o
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CStaticCustomText.cpp:19:9: warning: #pragma once in main file [-Wpragma-once-outside-header]
+   19 | #pragma once
+      |         ^
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CStaticCustomText.cpp:23:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.h:25:1: warning: '/*' within block comment [-Wcomment]
+   25 | /*===================================================================================================*/
+      | ^
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CStaticCustomText.cpp:23:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.h:32:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+3 warnings generated.
+[113/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CTextCustomPopupEditor.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CTextCustomPopupEditor.cpp:22:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.h:25:1: warning: '/*' within block comment [-Wcomment]
+   25 | /*===================================================================================================*/
+      | ^
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CTextCustomPopupEditor.cpp:22:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.h:32:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+2 warnings generated.
+[114/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CStaticTextView.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CStaticTextView.cpp:22:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CStaticTextView.cpp:512:15: warning: implicit conversion of NULL constant to 'unsigned char' [-Wnull-conversion]
+  512 |                 ioText[0] = NULL;
+      |                           ~ ^~~~
+      |                             '\0'
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CStaticTextView.cpp:538:23: warning: implicit conversion of NULL constant to 'unsigned char' [-Wnull-conversion]
+  538 |                 aClipboardText[0] = NULL;
+      |                                   ~ ^~~~
+      |                                     '\0'
+3 warnings generated.
+[115/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CTextControlEditor.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CTextControlEditor.cpp:23:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[116/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CTextEditEditor.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CTextEditEditor.cpp:24:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[117/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CTextPopupControlEditor.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CTextPopupControlEditor.cpp:19:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CTextPopupControlEditor.cpp:130:40: warning: implicit conversion of NULL constant to 'MenuAttributes' (aka 'unsigned long') [-Wnull-conversion]
+  130 |                 CreateCustomMenu(&defSpec, kPopupID, NULL, &mMenu);
+      |                 ~~~~~~~~~~~~~~~~                     ^~~~
+      |                                                      0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CTextPopupControlEditor.cpp:169:20: warning: implicit conversion of NULL constant to 'UInt32' (aka 'unsigned long') [-Wnull-conversion]
+  169 |                 UInt32  thisRef = NULL;
+      |                         ~~~~~~~   ^~~~
+      |                                   0
+3 warnings generated.
+[118/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CVersAboutTextView.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CVersAboutTextView.cpp:13:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[119/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CViewPopupControlEditor.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CViewPopupControlEditor.cpp:20:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CViewPopupControlEditor.cpp:156:40: warning: implicit conversion of NULL constant to 'MenuAttributes' (aka 'unsigned long') [-Wnull-conversion]
+  156 |                 CreateCustomMenu(&defSpec, kPopupID, NULL, &fMenu);
+      |                 ~~~~~~~~~~~~~~~~                     ^~~~
+      |                                                      0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CViewPopupControlEditor.cpp:186:19: warning: implicit conversion of NULL constant to 'UInt32' (aka 'unsigned long') [-Wnull-conversion]
+  186 |         UInt32  thisRef = NULL; 
+      |                 ~~~~~~~   ^~~~
+      |                           0
+3 warnings generated.
+[120/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CProcessOwner.cpp.o
+[121/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CAutomationPict.cpp.o
+[122/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/NewFileLibs/DOA/DOA_CUnknown.cpp.o
+[123/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/NewFileLibs/DOA/DOA_IUnknown.cpp.o
+[124/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/RTASP_Adapt/CRTAS2PlugIn.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/RTASP_Adapt/CRTAS2PlugIn.cpp:15:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/DigiPublic/Interfaces/CW_OptimizeOn.h:3:4: warning: This code wants to be always optimized, but gcc doesn't support this feature yet! [-W#warnings]
+    3 |                 #warning This code wants to be always optimized, but gcc doesn't support this feature yet!
+      |                  ^
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/RTASP_Adapt/CRTAS2PlugIn.cpp:97:30: warning: implicit conversion of NULL constant to 'unsigned long' [-Wnull-conversion]
+   97 |         mRtas2Data.mProcessPtr                  = NULL;
+      |                                                 ~ ^~~~
+      |                                                   0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/RTASP_Adapt/CRTAS2PlugIn.cpp:98:31: warning: implicit conversion of NULL constant to 'unsigned long' [-Wnull-conversion]
+   98 |         mRtas2Data.mDirectMidiPtr               = NULL;
+      |                                                 ~ ^~~~
+      |                                                   0
+3 warnings generated.
+[125/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/RTASP_Adapt/ASConnUtil.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/RTASP_Adapt/ASConnUtil.cpp:15:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/DigiPublic/Interfaces/CW_OptimizeOn.h:3:4: warning: This code wants to be always optimized, but gcc doesn't support this feature yet! [-W#warnings]
+    3 |                 #warning This code wants to be always optimized, but gcc doesn't support this feature yet!
+      |                  ^
+1 warning generated.
+[126/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/RTASP_Adapt/CAdaptorPlugIn.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/RTASP_Adapt/CAdaptorPlugIn.cpp:15:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/DigiPublic/Interfaces/CW_OptimizeOn.h:3:4: warning: This code wants to be always optimized, but gcc doesn't support this feature yet! [-W#warnings]
+    3 |                 #warning This code wants to be always optimized, but gcc doesn't support this feature yet!
+      |                  ^
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/RTASP_Adapt/CAdaptorPlugIn.cpp:23:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcessRTAS.h:23:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcess.h:26:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CMultiShellProcess.h:18:1: warning: '/*' within block comment [-Wcomment]
+   18 | /*---------------------------------------------------------------------------------------------------*/
+      | ^
+2 warnings generated.
+[127/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/Fic/Source/SignalNets/Containers/CObjectMap.cpp.o
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/Fic/Source/SignalNets/Containers/CObjectMap.cpp:94:7: warning: reference cannot be bound to dereferenced null pointer in well-defined C++ code; comparison may be assumed to always evaluate to false [-Wtautological-undefined-compare]
+   94 |         if (&mMap == 0)
+      |              ^~~~    ~
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/Fic/Source/SignalNets/Containers/CObjectMap.cpp:97:42: warning: format specifies type 'unsigned int' but the argument has type 'CVoidPtrMap *' [-Wformat]
+   97 |         printf("Dumping CVoidPtrMap  0x%08X\n", this);
+      |                                        ~~~~     ^~~~
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/Fic/Source/SignalNets/Containers/CObjectMap.cpp:101:56: warning: format specifies type 'int' but the argument has type 'void *' [-Wformat]
+  101 |                 printf(" item:  key: %d (0x%x)  value: %d (0x%x)\n", it->first, it->first, it->second, it->second);
+      |                                      ~~                              ^~~~~~~~~
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/Fic/Source/SignalNets/Containers/CObjectMap.cpp:101:67: warning: format specifies type 'unsigned int' but the argument has type 'void *' [-Wformat]
+  101 |                 printf(" item:  key: %d (0x%x)  value: %d (0x%x)\n", it->first, it->first, it->second, it->second);
+      |                                            ~~                                   ^~~~~~~~~
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/Fic/Source/SignalNets/Containers/CObjectMap.cpp:101:78: warning: format specifies type 'int' but the argument has type 'void *' [-Wformat]
+  101 |                 printf(" item:  key: %d (0x%x)  value: %d (0x%x)\n", it->first, it->first, it->second, it->second);
+      |                                                        ~~                                  ^~~~~~~~~~
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/Fic/Source/SignalNets/Containers/CObjectMap.cpp:101:90: warning: format specifies type 'unsigned int' but the argument has type 'void *' [-Wformat]
+  101 |                 printf(" item:  key: %d (0x%x)  value: %d (0x%x)\n", it->first, it->first, it->second, it->second);
+      |                                                              ~~                                        ^~~~~~~~~~
+6 warnings generated.
+[128/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/Fic/Source/SignalNets/Containers/CPlugInStreams.cpp.o
+[129/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/Fic/Source/SignalNets/HostPlugIns/CPlugIn.cpp.o
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/Fic/Source/SignalNets/HostPlugIns/CPlugIn.cpp:178:16: warning: implicit conversion of NULL constant to 'SInt32' (aka 'long') [-Wnull-conversion]
+  178 |                 *aNumTypes = NULL;
+      |                            ~ ^~~~
+      |                              0
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/Fic/Source/SignalNets/HostPlugIns/CPlugIn.cpp:15:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/Fic/Interfaces/DAEClient/CPlugInGroup.h:19:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/Fic/Interfaces/DAEClient/CPlugInType.h:24:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/Fic/Interfaces/DAEClient/CObjectMap.h:70:8: warning: reference cannot be bound to dereferenced null pointer in well-defined C++ code; comparison may be assumed to always evaluate to false [-Wtautological-undefined-compare]
+   70 |                 if (&object == 0)
+      |                      ^~~~~~    ~
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/Fic/Source/SignalNets/HostPlugIns/CPlugIn.cpp:403:7: note: in instantiation of member function 'CObjectMap<CPlugIn>::Add' requested here
+  403 |         mMap.Add(refNum, *newPlugIn);
+      |              ^
+2 warnings generated.
+[130/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/Fic/Source/SignalNets/Containers/CSet.cpp.o
+[131/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/Fic/Source/SignalNets/HostPlugIns/CSmartStructure.cpp.o
+[132/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/Fic/Source/SignalNets/Containers/DAERemoteObjectStub.cpp.o
+[133/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/DSPManager/Interfaces/IDSPManager.cpp.o
+[134/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/DSPManager/Interfaces/DSPManager.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/DSPManager/Interfaces/DSPManager.cpp:27:
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/DSPManager/Interfaces/DSPManagerExports.h:14:1: warning: '/*' within block comment [-Wcomment]
+   14 | /*---------------------------------------------------------------------------------------------------*/
+      | ^
+1 warning generated.
+[135/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/DSPManager/Interfaces/IMultiShell.cpp.o
+[136/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/CFeetFramesUtils.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/CFeetFramesUtils.cpp:17:
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[137/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/DSPManager/Interfaces/MultiShell.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/DSPManager/Interfaces/MultiShell.cpp:27:
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/DSPManager/Interfaces/DSPManagerExports.h:14:1: warning: '/*' within block comment [-Wcomment]
+   14 | /*---------------------------------------------------------------------------------------------------*/
+      | ^
+1 warning generated.
+[138/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/CBarBeatTickUtils.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/CBarBeatTickUtils.cpp:17:
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[139/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/CMinuteSecondUtils.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/CMinuteSecondUtils.cpp:17:
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[140/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CPictDialControlEditor_FullAlpha.cpp.o
+[141/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/xplat/AVX/avx2/avx2sdk/utils/CACFClassFactory.cpp.o
+[142/157] Linking C static library libOpenGridderLegacy106Shim.a
+[143/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ACF/CACFUnknownDigi.cpp.o
+[144/157] Building CXX object CMakeFiles/OpenGridderExternalSDK.dir/Volumes/Developer_2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CContextPopup.cpp.o
+In file included from /Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CContextPopup.cpp:21:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CContextPopup.cpp:123:38: warning: implicit conversion of NULL constant to 'MenuAttributes' (aka 'unsigned long') [-Wnull-conversion]
+  123 |         CreateCustomMenu(&defSpec, mMenuID, NULL, &mMenu);
+      |         ~~~~~~~~~~~~~~~~                    ^~~~
+      |                                             0
+/Volumes/Developer 2/SDKs/PT_90_PlugInSDK-AAX-Tools/AlturaPorts/TDMPlugIns/PlugInLibrary/ViewClasses/CContextPopup.cpp:1005:19: warning: implicit conversion of NULL constant to 'UInt32' (aka 'unsigned long') [-Wnull-conversion]
+ 1005 |         UInt32  thisRef = NULL;
+      |                 ~~~~~~~   ^~~~
+      |                           0
+3 warnings generated.
+[145/157] Linking CXX static library libOpenGridderExternalSDK.a
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ranlib: file: libOpenGridderExternalSDK.a(DynArray.cpp.o) has no symbols
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ranlib: file: libOpenGridderExternalSDK.a(GetDSPCode.cpp.o) has no symbols
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ranlib: file: libOpenGridderExternalSDK.a(DynArray.cpp.o) has no symbols
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ranlib: file: libOpenGridderExternalSDK.a(GetDSPCode.cpp.o) has no symbols
+[146/157] Building CXX object CMakeFiles/OpenGridderRTASBeta.dir/Volumes/Developer/Dev_Projects/AAX_Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectGroup.cpp.o
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectGroup.cpp:240:14: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  240 |         else return NULL;                                                                       // Return the identity
+      |              ~~~~~~ ^~~~
+      |                     0
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectGroup.cpp:248:14: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  248 |         else return NULL;                                                                       // Return the identity
+      |              ~~~~~~ ^~~~
+      |                     0
+2 warnings generated.
+[147/157] Building CXX object CMakeFiles/OpenGridderRTASBeta.dir/rtas/OpenGridderRTASBeta.cpp.o
+In file included from /Volumes/Developer/Developer/OpenGridder-Legacy/OpenGridder-Legacy-Wrappers/legacy/native/rtas/OpenGridderRTASBeta.cpp:9:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcessRTAS.h:23:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcess.h:26:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CMultiShellProcess.h:18:1: warning: '/*' within block comment [-Wcomment]
+   18 | /*---------------------------------------------------------------------------------------------------*/
+      | ^
+1 warning generated.
+[148/157] Building CXX object CMakeFiles/OpenGridderRTASBeta.dir/Volumes/Developer/Dev_Projects/AAX_Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcess.cpp.o
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcess.cpp:29:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcess.h:26:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CMultiShellProcess.h:18:1: warning: '/*' within block comment [-Wcomment]
+   18 | /*---------------------------------------------------------------------------------------------------*/
+      | ^
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcess.cpp:45:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.h:25:1: warning: '/*' within block comment [-Wcomment]
+   25 | /*===================================================================================================*/
+      | ^
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcess.cpp:45:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.h:32:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcess.cpp:475:9: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  475 |         return NULL;
+      |         ~~~~~~ ^~~~
+      |                0
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcess.cpp:701:27: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  701 |         ComponentResult theErr = NULL;
+      |                         ~~~~~~   ^~~~
+      |                                  0
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcess.cpp:724:18: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  724 |         } else return NULL;
+      |                ~~~~~~ ^~~~
+      |                       0
+6 warnings generated.
+[149/157] Building CXX object CMakeFiles/OpenGridderRTASBeta.dir/Volumes/Developer/Dev_Projects/AAX_Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcessAS.cpp.o
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcessAS.cpp:28:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcessAS.h:24:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcess.h:26:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CMultiShellProcess.h:18:1: warning: '/*' within block comment [-Wcomment]
+   18 | /*---------------------------------------------------------------------------------------------------*/
+      | ^
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcessAS.cpp:323:9: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  323 |         return NULL;
+      |         ~~~~~~ ^~~~
+      |                0
+2 warnings generated.
+[150/157] Building CXX object CMakeFiles/OpenGridderRTASBeta.dir/Volumes/Developer/Dev_Projects/AAX_Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectType.cpp.o
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectType.cpp:43:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcess.h:26:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CMultiShellProcess.h:18:1: warning: '/*' within block comment [-Wcomment]
+   18 | /*---------------------------------------------------------------------------------------------------*/
+      | ^
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectType.cpp:58:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+2 warnings generated.
+[151/157] Building CXX object CMakeFiles/OpenGridderRTASBeta.dir/Volumes/Developer/Dev_Projects/AAX_Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectTypeAS.cpp.o
+[152/157] Building CXX object CMakeFiles/OpenGridderRTASBeta.dir/Volumes/Developer/Dev_Projects/AAX_Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectTypeRTAS.cpp.o
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectTypeRTAS.cpp:33:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcessAS.h:24:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcess.h:26:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CMultiShellProcess.h:18:1: warning: '/*' within block comment [-Wcomment]
+   18 | /*---------------------------------------------------------------------------------------------------*/
+      | ^
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectTypeRTAS.cpp:38:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcessRTAS.cpp:125:10: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  125 |                 return NULL;
+      |                 ~~~~~~ ^~~~
+      |                        0
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcessRTAS.cpp:373:9: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  373 |         return NULL;
+      |         ~~~~~~ ^~~~
+      |                0
+3 warnings generated.
+[153/157] Building CXX object CMakeFiles/OpenGridderRTASBeta.dir/Volumes/Developer/Dev_Projects/AAX_Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/ChunkDataParser.cpp.o
+[154/157] Building CXX object CMakeFiles/OpenGridderRTASBeta.dir/Volumes/Developer/Dev_Projects/AAX_Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/PlugInInitialize.cpp.o
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/PlugInInitialize.cpp:47:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[155/157] Building CXX object CMakeFiles/OpenGridderRTASBeta.dir/Volumes/Developer/Dev_Projects/AAX_Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/Dispatcher.cpp.o
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/Dispatcher.cpp:36:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[156/157] Building CXX object CMakeFiles/OpenGridderRTASBetaObjects.dir/rtas/OpenGridderRTASBeta.cpp.o
+In file included from /Volumes/Developer/Developer/OpenGridder-Legacy/OpenGridder-Legacy-Wrappers/legacy/native/rtas/OpenGridderRTASBeta.cpp:9:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcessRTAS.h:23:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcess.h:26:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CMultiShellProcess.h:18:1: warning: '/*' within block comment [-Wcomment]
+   18 | /*---------------------------------------------------------------------------------------------------*/
+      | ^
+1 warning generated.
+[157/157] Linking CXX shared module "OpenGridder RTAS BETA.dpm/Contents/MacOS/OpenGridderRTASBeta"
+ld: warning: passed two min versions (10.6, 10.7) for platform macOS. Using 10.7.
+ld: warning: building for macOS 10.7 is deprecated
+ld: warning: passed two min versions (10.6, 10.7) for platform macOS. Using 10.7.
+ld: warning: The i386 architecture is deprecated for macOS (remove from the Xcode build setting: ARCHS)
+minimum macOS set to 10.6
+/Volumes/Developer/Developer/OpenGridder-Legacy/OpenGridder-Legacy-Wrappers/legacy/native/build/rtas-i386/OpenGridder RTAS BETA.dpm: valid on disk
+/Volumes/Developer/Developer/OpenGridder-Legacy/OpenGridder-Legacy-Wrappers/legacy/native/build/rtas-i386/OpenGridder RTAS BETA.dpm: satisfies its Designated Requirement
+Linked experimental RTAS BETA bundle: /Volumes/Developer/Developer/OpenGridder-Legacy/OpenGridder-Legacy-Wrappers/legacy/native/build/rtas-i386/OpenGridder RTAS BETA.dpm
+Actual Pro Tools qualification remains required; TDM is not included.

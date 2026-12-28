@@ -1,0 +1,11 @@
+Conducting pre-submission checks for OpenGridder-0.3.0-alpha-macos.dmg and initiating connection to the Apple notary service...
+Submission ID received
+  id: 71f19ca1-6093-4989-930a-ccb98116ff49
+Successfully uploaded file
+  id: 71f19ca1-6093-4989-930a-ccb98116ff49
+  path: /Volumes/Developer/OpenGrid/OpenGridder/dist/OpenGridder-0.3.0-alpha-macos.dmg
+Waiting for processing to complete. Wait timeout is set to 1200.0 second(s).
+Current status: In Progress...Current status: In Progress....Current status: In Progress.....Current status: In Progress......Current status: Accepted.......Processing complete
+  id: 71f19ca1-6093-4989-930a-ccb98116ff49
+  status: Accepted
+

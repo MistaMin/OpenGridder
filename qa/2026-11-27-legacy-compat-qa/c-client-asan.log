@@ -1,0 +1,6 @@
+PASS runtime: empty pool/no allocation, variable blocks, late wet, acknowledged latency, profiles, 4096 selection
+PASS console: endpoint, catalog, chain, gain, meters, state, A/B
+PASS parser: JSON/MessagePack, prefix, UTF-8 escapes, malformed/truncated and 20000 fuzz inputs
+PASS editor: v13/full/partial, bounded queue/restart, mouse coalescing, key endian encoding
+PASS TDM: all profiles, Q1.23 signed conversion, prefill/sequence, clipping, invalid epoch
+RESULT: PASS C client

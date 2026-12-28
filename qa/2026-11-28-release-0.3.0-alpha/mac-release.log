@@ -1,0 +1,195 @@
+==========================================================
+Starting OpenGridder 0.3.0-alpha macOS Release Packaging
+==========================================================
+=== Step 1: Pre-Flight Signing Environment Check ===
+=== 1. Checking Apple Developer ID Certificates ===
+✓ Application identity found: Developer ID Application: Marcos Deida (ZQYU67JUBH)
+✓ Installer identity found: Developer ID Installer: Marcos Deida (ZQYU67JUBH)
+
+=== 2. Checking Apple Notarytool Profile (AC_NOTARY) ===
+✓ Apple notary profile 'AC_NOTARY' is accessible and valid
+
+=== 3. Checking PACE Eden Wraptool ===
+✓ Found wraptool: wraptool - 6.0.1 GM (b6847, rf802503d, Release, 64 bit, built August 25, 2026)
+
+=== 4. Checking PACE Signing Credentials / iLok ===
+✓ PACE signing authorization found on connected iLok
+
+=== All Core Environment Checks Passed ===
+=== Step 2: Build, Bundle Assembly & Codesign ===
+=== 1. Building the universal server and plug-in library ===
+Build: v0.3.0-alpha build 67 (6ebdffa) 2026-11-28 23:59 CET
+=== 1. Building Server Binaries ===
+   Compiling og-server v0.3.0-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-server)
+   Compiling og-formats v0.3.0-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-formats)
+   Compiling og-protocol v0.3.0-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-protocol)
+   Compiling og-plugin v0.3.0-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-plugin)
+    Finished `release` profile [optimized] target(s) in 10.01s
+   Compiling og-server v0.3.0-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-server)
+   Compiling og-formats v0.3.0-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-formats)
+   Compiling og-protocol v0.3.0-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-protocol)
+   Compiling og-plugin v0.3.0-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-plugin)
+    Finished `release` profile [optimized] target(s) in 10.53s
+Built universal binaries in /Volumes/Developer/OpenGrid/OpenGridder/target/universal
+=== 2. Compiling the Cocoa launcher ===
+=== 3. Assembling OpenGridder Server.app ===
+SUCCESS: Built OpenGridder Server.app at /Volumes/Developer/OpenGrid/OpenGridder/build/OpenGridder Server.app
+=== 2. Assembling Plugin Formats ===
+   Compiling og-protocol v0.3.0-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-protocol)
+   Compiling og-plugin v0.3.0-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-plugin)
+   Compiling og-insert v0.3.0-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-insert)
+    Finished `release` profile [optimized] target(s) in 5.03s
+     Running `target/release/og-lv2-ttl /Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/LV2/OpenGridder.lv2 OpenGridder`
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/AU/OpenGridder.component/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGBuild
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/AU/OpenGridder.component/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGBuildNumber
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/AU/OpenGridder.component/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGBuildClass
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/AU/OpenGridder.component/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGMinOS
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/VST3/OpenGridder.vst3/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGBuild
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/VST3/OpenGridder.vst3/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGBuildNumber
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/VST3/OpenGridder.vst3/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGBuildClass
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/VST3/OpenGridder.vst3/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGMinOS
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/CLAP/OpenGridder.clap/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGBuild
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/CLAP/OpenGridder.clap/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGBuildNumber
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/CLAP/OpenGridder.clap/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGBuildClass
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/CLAP/OpenGridder.clap/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGMinOS
+=== 3. PACE Eden AAX Signing via physical iLok ===
+==> 1. Applying Apple Developer ID codesign (Hardened Runtime & Timestamp)
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/AAX/OpenGridder.aaxplugin: replacing existing signature
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/AAX/OpenGridder.aaxplugin: valid on disk
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/AAX/OpenGridder.aaxplugin: satisfies its Designated Requirement
+==> 2. Applying PACE Eden digital signature via wraptool
+Signing this executable:     ""/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/AAX/OpenGridder.aaxplugin""
+  to this output location:    ""/private/var/folders/ws/dc4h6lrj7j18p3kv5ydd62040000gn/T/tmp.bgcCW4i4Et/OpenGridder.aaxplugin""
+  with this wrap config guid: "807F4D50-CFDB-11F1-A0CD-00505692AD3E"
+
+Asking the server for wrap data associated with the specified GUID...
+  The cached wrap config is up-to-date...
+  The cached wrapper binaries appear valid...
+
+Digitally signing the target executable with the following credentials:
+  codesign tool signing identity: "Developer ID Application: Marcos Deida (ZQYU67JUBH)"
+
+Checking the "PACE Tools" license to run this tool...
+  License Verified.
+The caller specified a flat file, not a package. Only packages can be wrapped.
+
+Copying the target to a temp folder:
+  Target binary: "/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/AAX/OpenGridder.aaxplugin"
+  Temp location: "/var/folders/ws/dc4h6lrj7j18p3kv5ydd62040000gn/T/87942d54-19d8-4cb2-871c-3ec2f3991c77/OpenGridder_signed.aaxplugin"
+
+Digitally signing the binary:
+  Dsig dest:     "/var/folders/ws/dc4h6lrj7j18p3kv5ydd62040000gn/T/87942d54-19d8-4cb2-871c-3ec2f3991c77/OpenGridder_signed.aaxplugin"
+
+Version 1 signature compatibility is currently enabled (either by default or by
+command-line option '--dsig1-compat on'). Older versions of popular tools such
+as Avid's Pro Tools 10 (2011) use this signature format. This compatibility
+places a symbolic link (symlink) in the signed package. The symlink makes the
+package subject to corruption when copied with file utilities such as 'cp'.
+Future versions of wraptool will disable this compatibility by default.
+
+Warning! This binary has an invalid existing platform digital signature.
+  This situation could happen if you wrapped a binary that was already signed.
+  Regardless, a new signature will be created now, using your specified credentials.
+
+Using this codesign command:
+  /usr/bin/codesign --force --sign Developer ID Application: Marcos Deida (ZQYU67JUBH) --no-strict /var/folders/ws/dc4h6lrj7j18p3kv5ydd62040000gn/T/87942d54-19d8-4cb2-871c-3ec2f3991c77/OpenGridder_signed.aaxplugin 
+
+Copying the target to the destination:
+  Target Dest:   "/private/var/folders/ws/dc4h6lrj7j18p3kv5ydd62040000gn/T/tmp.bgcCW4i4Et/OpenGridder.aaxplugin"
+
+Successfully signed this executable: "/private/var/folders/ws/dc4h6lrj7j18p3kv5ydd62040000gn/T/tmp.bgcCW4i4Et/OpenGridder.aaxplugin"
+==> 3. Verifying PACE Eden digital signature
+Using the default wraptool account for this operation: mistamin
+Performing a "verify" operation...
+
+  using the installed wrapper binaries located here: "/Applications/PACEAntiPiracy/Eden/Fusion/Versions/6/lib/wrapper"
+
+Checking the "PACE Tools" license to run this tool...
+  License Verified.
+The digital signature was verified:
+  Signature version:      kBinarySigVersion1
+  Signer name:            Mista Min
+  Signer GUID:            89DFC074-ED5E-7197-7FE4-E95E3107D50C
+  Signer PublisherId:     0x116f0e65
+  Product name:           OpenGridder
+  Product GUID:           5DF7BBA0-CFDB-11F1-898A-00505692C25A
+  Product AuthId:         0x900115d7
+  Platform:               mac
+  Signing system name:    Darwin
+  Signing system release: 24.6.0
+  Signing system version: Darwin Kernel Version 24.6.0: Fri Feb 27 19:31:41 PST 2026; root:xnu-11417.140.69.709.8~1/RELEASE_ARM64_T6000
+  Signing tool:           WrapInstaller v6.0.2, 7088da2c
+  Date signed GMT:        2026-11-28T22:59:44
+  Date Signed local:      2026-11-28T23:59:44
+
+The caller specified a flat file, not a package. Only packages can be wrapped.
+
+The binary was signed, but not wrapped.
+
+Verify operation completed.
+
+✓ Successfully signed and verified AAX plugin: /Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/AAX/OpenGridder.aaxplugin
+PACE AAX signing succeeded.
+=== 4. Apple Developer ID Signing ===
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/Standalone/OpenGridder Server.app/Contents/MacOS/OpenGridderServer-bin: replacing existing signature
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/Standalone/OpenGridder Server.app/Contents/MacOS/OpenGridderServer: replacing existing signature
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/Standalone/OpenGridder Server.app: replacing existing signature
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/CLAP/OpenGridder.clap: replacing existing signature
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/LV2/OpenGridder.lv2/OpenGridder.dylib: replacing existing signature
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/VST3/OpenGridder.vst3: replacing existing signature
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/AU/OpenGridder.component: replacing existing signature
+SUCCESS: Staged, PACE signed, and Developer ID signed bundles at /Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release
+=== Step 3: Staging Files for Component Packages ===
+=== Step 4: Building Component Packages with pkgbuild (Non-Relocatable) ===
+pkgbuild: Reading components from /Volumes/Developer/OpenGrid/OpenGridder/build/release/pkg_staging/vst3-components.plist
+pkgbuild: Adding component at Library/Audio/Plug-Ins/VST3/OpenGridder.vst3
+pkgbuild: Wrote package to /Volumes/Developer/OpenGrid/OpenGridder/build/release/pkg_staging/pkgs/vst3.pkg
+pkgbuild: Reading components from /Volumes/Developer/OpenGrid/OpenGridder/build/release/pkg_staging/au-components.plist
+pkgbuild: Adding component at Library/Audio/Plug-Ins/Components/OpenGridder.component
+pkgbuild: Wrote package to /Volumes/Developer/OpenGrid/OpenGridder/build/release/pkg_staging/pkgs/au.pkg
+pkgbuild: Reading components from /Volumes/Developer/OpenGrid/OpenGridder/build/release/pkg_staging/clap-components.plist
+pkgbuild: Adding component at Library/Audio/Plug-Ins/CLAP/OpenGridder.clap
+pkgbuild: Adding top-level preinstall script
+pkgbuild: Wrote package to /Volumes/Developer/OpenGrid/OpenGridder/build/release/pkg_staging/pkgs/clap.pkg
+pkgbuild: Inferring bundle components from contents of /Volumes/Developer/OpenGrid/OpenGridder/build/release/pkg_staging/lv2
+pkgbuild: Wrote package to /Volumes/Developer/OpenGrid/OpenGridder/build/release/pkg_staging/pkgs/lv2.pkg
+pkgbuild: Reading components from /Volumes/Developer/OpenGrid/OpenGridder/build/release/pkg_staging/aax-components.plist
+pkgbuild: Adding component at Library/Application Support/Avid/Audio/Plug-Ins/OpenGridder.aaxplugin
+pkgbuild: Wrote package to /Volumes/Developer/OpenGrid/OpenGridder/build/release/pkg_staging/pkgs/aax.pkg
+pkgbuild: Reading components from /Volumes/Developer/OpenGrid/OpenGridder/build/release/pkg_staging/app-components.plist
+pkgbuild: Adding component at Applications/OpenGridder Server.app
+pkgbuild: Wrote package to /Volumes/Developer/OpenGrid/OpenGridder/build/release/pkg_staging/pkgs/app.pkg
+=== Step 5: Generating Distribution XML ===
+=== Step 6: Assembling & Signing Installer Package ===
+productbuild: Wrote product to /Volumes/Developer/OpenGrid/OpenGridder/dist/OpenGridder-unsigned.pkg
+productsign: using timestamp authority for signature
+productsign: signing product with identity "Developer ID Installer: Marcos Deida (ZQYU67JUBH)" from keychain /Users/marcosdeida/Library/Keychains/login.keychain-db
+productsign: adding certificate "Developer ID Certification Authority"
+productsign: adding certificate "Apple Root CA"
+productsign: Wrote signed product archive to /Volumes/Developer/OpenGrid/OpenGridder/dist/OpenGridder-0.3.0-alpha-macos.pkg
+=== Step 7: Notarizing Installer Package with Apple Notarytool ===
+Conducting pre-submission checks for OpenGridder-0.3.0-alpha-macos.pkg and initiating connection to the Apple notary service...
+Submission ID received
+  id: c2fd85a4-6d41-4e90-ab6e-9990b84ae48f
+Successfully uploaded file
+  id: c2fd85a4-6d41-4e90-ab6e-9990b84ae48f
+  path: /Volumes/Developer/OpenGrid/OpenGridder/dist/OpenGridder-0.3.0-alpha-macos.pkg
+Waiting for processing to complete.
+Current status: In Progress...Current status: In Progress....Current status: In Progress.....Current status: In Progress......Current status: Accepted.......Processing complete
+  id: c2fd85a4-6d41-4e90-ab6e-9990b84ae48f
+  status: Accepted
+
+Processing: /Volumes/Developer/OpenGrid/OpenGridder/dist/OpenGridder-0.3.0-alpha-macos.pkg
+Processing: /Volumes/Developer/OpenGrid/OpenGridder/dist/OpenGridder-0.3.0-alpha-macos.pkg
+The staple and validate action worked!
+/Volumes/Developer/OpenGrid/OpenGridder/dist/OpenGridder-0.3.0-alpha-macos.pkg: accepted
+source=Notarized Developer ID
+=== Step 8: Assembling & Notarizing macOS DMG with App Drag-and-Drop ===
+==> Cleaning extended attributes & AppleDouble files
+==> Building compressed DMG
+created: /Volumes/Developer/OpenGrid/OpenGridder/dist/OpenGridder-0.3.0-alpha-macos.dmg
+==> Signing DMG with Developer ID
+/Volumes/Developer/OpenGrid/OpenGridder/dist/OpenGridder-0.3.0-alpha-macos.dmg: valid on disk
+/Volumes/Developer/OpenGrid/OpenGridder/dist/OpenGridder-0.3.0-alpha-macos.dmg: satisfies its Designated Requirement
+==> Submitting DMG to Apple Notary Service
+Conducting pre-submission checks for OpenGridder-0.3.0-alpha-macos.dmg and initiating connection to the Apple notary service...

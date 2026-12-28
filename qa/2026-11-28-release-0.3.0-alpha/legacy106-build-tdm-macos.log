@@ -1,0 +1,189 @@
+To use vendored sources, add this to your .cargo/config.toml for this project:
+
+   Compiling audiogridder-legacy-client v2.0.0-alpha.1 (/Volumes/Developer/Developer/OpenGridder-Legacy/OpenGridder-Legacy-Wrappers/legacy/target/legacy-client-build)
+warning: function is never used: `profile_samples`
+  --> src/console.rs:14:8
+   |
+14 | pub fn profile_samples(profile: i32) -> u32 {
+   |        ^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` on by default
+
+warning: function is never used: `catalog_name_matches`
+  --> src/console.rs:64:8
+   |
+64 | pub fn catalog_name_matches(name: &str, query: &str) -> bool {
+   |        ^^^^^^^^^^^^^^^^^^^^
+
+warning: function is never used: `contains_ignore_case`
+  --> src/console.rs:72:4
+   |
+72 | fn contains_ignore_case(haystack: &str, needle: &str) -> bool {
+   |    ^^^^^^^^^^^^^^^^^^^^
+
+warning: method is never used: `screen_inbox`
+   --> src/wire.rs:493:5
+    |
+493 |     pub fn screen_inbox(&self) -> Arc<ScreenInbox> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+    Finished release [optimized] target(s) in 6.28s
+Built complete i386 host client archive: /Volumes/Developer/Developer/OpenGridder-Legacy/OpenGridder-Legacy-Wrappers/legacy/target/legacy-client-i686/libaudiogridder_legacy_client.a
+CMake Warning at /opt/homebrew/share/cmake/Modules/Platform/Darwin.cmake:205 (message):
+  The SDK Library/Frameworks path
+
+   /Volumes/Developer/OpenGrid/old-opengridder/OpenGridder-Legacy-Toolchain/xcode326-sdk-package/Payload/SDKs/MacOSX10.6.sdk/Library/Frameworks
+
+  is not set up correctly on this system.  This is known to occur when
+  installing Xcode 3.2.6:
+
+   http://bugs.python.org/issue14018
+
+  The problem may cause build errors that report missing system frameworks.
+  Fix your SDK symlinks to resolve this issue and avoid this warning.
+Call Stack (most recent call first):
+  /opt/homebrew/share/cmake/Modules/CMakeSystemSpecificInformation.cmake:32 (include)
+  CMakeLists.txt:2 (project)
+
+
+-- Configuring done (0.5s)
+-- Generating done (0.3s)
+-- Build files have been written to: /Volumes/Developer/Developer/OpenGridder-Legacy/OpenGridder-Legacy-Wrappers/legacy/native/build/tdm-i386
+[1/12] Building CXX object CMakeFiles/OpenGridderTDMBeta.dir/Volumes/Developer/Dev_Projects/AAX_Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectGroup.cpp.o
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectGroup.cpp:240:14: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  240 |         else return NULL;                                                                       // Return the identity
+      |              ~~~~~~ ^~~~
+      |                     0
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectGroup.cpp:248:14: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  248 |         else return NULL;                                                                       // Return the identity
+      |              ~~~~~~ ^~~~
+      |                     0
+2 warnings generated.
+[2/12] Building CXX object CMakeFiles/OpenGridderTDMBeta.dir/Volumes/Developer/Dev_Projects/AAX_Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectGroupTDM.cpp.o
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectGroupTDM.cpp:24:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcessTDM.h:24:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcess.h:26:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CMultiShellProcess.h:18:1: warning: '/*' within block comment [-Wcomment]
+   18 | /*---------------------------------------------------------------------------------------------------*/
+      | ^
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectGroupTDM.cpp:109:9: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  109 |         return NULL;
+      |         ~~~~~~ ^~~~
+      |                0
+2 warnings generated.
+[3/12] Building CXX object CMakeFiles/OpenGridderTDMBeta.dir/tdm/SdkBackend.cpp.o
+[4/12] Building CXX object CMakeFiles/OpenGridderTDMBeta.dir/tdm/OpenGridderTDMBeta.cpp.o
+In file included from /Volumes/Developer/Developer/OpenGridder-Legacy/OpenGridder-Legacy-Wrappers/legacy/native/tdm/OpenGridderTDMBeta.cpp:6:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcessTDM.h:24:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcess.h:26:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CMultiShellProcess.h:18:1: warning: '/*' within block comment [-Wcomment]
+   18 | /*---------------------------------------------------------------------------------------------------*/
+      | ^
+1 warning generated.
+[5/12] Building CXX object CMakeFiles/OpenGridderTDMBeta.dir/Volumes/Developer/Dev_Projects/AAX_Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectType.cpp.o
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectType.cpp:43:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcess.h:26:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CMultiShellProcess.h:18:1: warning: '/*' within block comment [-Wcomment]
+   18 | /*---------------------------------------------------------------------------------------------------*/
+      | ^
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectType.cpp:58:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+2 warnings generated.
+[6/12] Building CXX object CMakeFiles/OpenGridderTDMBeta.dir/Volumes/Developer/Dev_Projects/AAX_Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcess.cpp.o
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcess.cpp:29:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcess.h:26:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CMultiShellProcess.h:18:1: warning: '/*' within block comment [-Wcomment]
+   18 | /*---------------------------------------------------------------------------------------------------*/
+      | ^
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcess.cpp:45:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.h:25:1: warning: '/*' within block comment [-Wcomment]
+   25 | /*===================================================================================================*/
+      | ^
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcess.cpp:45:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/SliderConversions.h:32:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcess.cpp:475:9: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  475 |         return NULL;
+      |         ~~~~~~ ^~~~
+      |                0
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcess.cpp:701:27: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  701 |         ComponentResult theErr = NULL;
+      |                         ~~~~~~   ^~~~
+      |                                  0
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcess.cpp:724:18: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+  724 |         } else return NULL;
+      |                ~~~~~~ ^~~~
+      |                       0
+6 warnings generated.
+[7/12] Building CXX object CMakeFiles/OpenGridderTDMBeta.dir/Volumes/Developer/Dev_Projects/AAX_Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcessTDM.cpp.o
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcessTDM.cpp:21:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcessTDM.h:24:
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcess.h:26:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/CMultiShellProcess.h:18:1: warning: '/*' within block comment [-Wcomment]
+   18 | /*---------------------------------------------------------------------------------------------------*/
+      | ^
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectProcessTDM.cpp:59:10: warning: implicit conversion of NULL constant to 'ComponentResult' (aka 'long') [-Wnull-conversion]
+   59 |                 return NULL;
+      |                 ~~~~~~ ^~~~
+      |                        0
+2 warnings generated.
+[8/12] Building CXX object CMakeFiles/OpenGridderTDMBeta.dir/Volumes/Developer/Dev_Projects/AAX_Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/CEffectTypeTDM.cpp.o
+[9/12] Building CXX object CMakeFiles/OpenGridderTDMBeta.dir/Volumes/Developer/Dev_Projects/AAX_Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/PlugInInitialize.cpp.o
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/PlugInInitialize.cpp:47:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[10/12] Building CXX object CMakeFiles/OpenGridderTDMBeta.dir/Volumes/Developer/Dev_Projects/AAX_Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/EffectClasses/ChunkDataParser.cpp.o
+[11/12] Building CXX object CMakeFiles/OpenGridderTDMBeta.dir/Volumes/Developer/Dev_Projects/AAX_Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/Dispatcher.cpp.o
+In file included from /Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/ProcessClasses/Dispatcher.cpp:36:
+/Volumes/Developer/Dev Projects/AAX Tools/PT_90_PlugInSDK/AlturaPorts/TDMPlugIns/PlugInLibrary/Utilities/FicBasics.h:30:18: warning: extra tokens at end of #ifdef directive [-Wextra-tokens]
+   30 |         #ifdef __GNUC__ && __POWERPC__
+      |                         ^
+      |                         //
+1 warning generated.
+[12/12] Linking CXX shared module "OpenGridder TDM BETA.dpm/Contents/MacOS/OpenGridderTDMBeta"
+ld: warning: passed two min versions (10.6, 10.7) for platform macOS. Using 10.7.
+ld: warning: building for macOS 10.7 is deprecated
+ld: warning: passed two min versions (10.6, 10.7) for platform macOS. Using 10.7.
+ld: warning: The i386 architecture is deprecated for macOS (remove from the Xcode build setting: ARCHS)
+minimum macOS set to 10.6
+Using a 32-bit prefix in Wow64 mode (/Volumes/Developer/OpenGrid/old-opengridder/OpenGridder-Legacy-Wrappers/.local/dsp-assembler) pid 20. tid 24
+Using a 32-bit prefix in Wow64 mode (/Volumes/Developer/OpenGrid/old-opengridder/OpenGridder-Legacy-Wrappers/.local/dsp-assembler) pid 28. tid 2c
+Using a 32-bit prefix in Wow64 mode (/Volumes/Developer/OpenGrid/old-opengridder/OpenGridder-Legacy-Wrappers/.local/dsp-assembler) pid 30. tid 34
+Using a 32-bit prefix in Wow64 mode (/Volumes/Developer/OpenGrid/old-opengridder/OpenGridder-Legacy-Wrappers/.local/dsp-assembler) pid 3c. tid 40
+Using a 32-bit prefix in Wow64 mode (/Volumes/Developer/OpenGrid/old-opengridder/OpenGridder-Legacy-Wrappers/.local/dsp-assembler) pid 60. tid 64
+Using a 32-bit prefix in Wow64 mode (/Volumes/Developer/OpenGrid/old-opengridder/OpenGridder-Legacy-Wrappers/.local/dsp-assembler) pid 78. tid 7c
+Using a 32-bit prefix in Wow64 mode (/Volumes/Developer/OpenGrid/old-opengridder/OpenGridder-Legacy-Wrappers/.local/dsp-assembler) pid 90. tid 94
+Using a 32-bit prefix in Wow64 mode (/Volumes/Developer/OpenGrid/old-opengridder/OpenGridder-Legacy-Wrappers/.local/dsp-assembler) pid d4. tid d8
+Using a 32-bit prefix in Wow64 mode (/Volumes/Developer/OpenGrid/old-opengridder/OpenGridder-Legacy-Wrappers/.local/dsp-assembler) pid dc. tid e0
+Using a 32-bit prefix in Wow64 mode (/Volumes/Developer/OpenGrid/old-opengridder/OpenGridder-Legacy-Wrappers/.local/dsp-assembler) pid e8. tid ec
+Motorola DSP56300 Assembler  Version 6.3.0 
+Copyright Motorola, Inc. 1993-1998.  All rights reserved.
+
+Using a 32-bit prefix in Wow64 mode (/Volumes/Developer/OpenGrid/old-opengridder/OpenGridder-Legacy-Wrappers/.local/dsp-assembler) pid 20. tid 24
+Using a 32-bit prefix in Wow64 mode (/Volumes/Developer/OpenGrid/old-opengridder/OpenGridder-Legacy-Wrappers/.local/dsp-assembler) pid 28. tid 2c
+Using a 32-bit prefix in Wow64 mode (/Volumes/Developer/OpenGrid/old-opengridder/OpenGridder-Legacy-Wrappers/.local/dsp-assembler) pid 30. tid 34
+Using a 32-bit prefix in Wow64 mode (/Volumes/Developer/OpenGrid/old-opengridder/OpenGridder-Legacy-Wrappers/.local/dsp-assembler) pid 3c. tid 40
+Using a 32-bit prefix in Wow64 mode (/Volumes/Developer/OpenGrid/old-opengridder/OpenGridder-Legacy-Wrappers/.local/dsp-assembler) pid 60. tid 64
+Using a 32-bit prefix in Wow64 mode (/Volumes/Developer/OpenGrid/old-opengridder/OpenGridder-Legacy-Wrappers/.local/dsp-assembler) pid 78. tid 7c
+Using a 32-bit prefix in Wow64 mode (/Volumes/Developer/OpenGrid/old-opengridder/OpenGridder-Legacy-Wrappers/.local/dsp-assembler) pid 90. tid 94
+Using a 32-bit prefix in Wow64 mode (/Volumes/Developer/OpenGrid/old-opengridder/OpenGridder-Legacy-Wrappers/.local/dsp-assembler) pid d0. tid d4
+Using a 32-bit prefix in Wow64 mode (/Volumes/Developer/OpenGrid/old-opengridder/OpenGridder-Legacy-Wrappers/.local/dsp-assembler) pid d8. tid dc
+Using a 32-bit prefix in Wow64 mode (/Volumes/Developer/OpenGrid/old-opengridder/OpenGridder-Legacy-Wrappers/.local/dsp-assembler) pid e4. tid e8
+Using a 32-bit prefix in Wow64 mode (/Volumes/Developer/OpenGrid/old-opengridder/OpenGridder-Legacy-Wrappers/.local/dsp-assembler) pid ec. tid f0
+Using a 32-bit prefix in Wow64 mode (/Volumes/Developer/OpenGrid/old-opengridder/OpenGridder-Legacy-Wrappers/.local/dsp-assembler) pid f4. tid f8
+Using a 32-bit prefix in Wow64 mode (/Volumes/Developer/OpenGrid/old-opengridder/OpenGridder-Legacy-Wrappers/.local/dsp-assembler) pid fc. tid 100
+Using a 32-bit prefix in Wow64 mode (/Volumes/Developer/OpenGrid/old-opengridder/OpenGridder-Legacy-Wrappers/.local/dsp-assembler) pid 108. tid 10c
+Verified SACD 105: 2872 P words; 8622 packed bytes. No hardware load tested.
+/Volumes/Developer/Developer/OpenGridder-Legacy/OpenGridder-Legacy-Wrappers/legacy/native/build/tdm-i386/OpenGridder TDM BETA.dpm: valid on disk
+/Volumes/Developer/Developer/OpenGridder-Legacy/OpenGridder-Legacy-Wrappers/legacy/native/build/tdm-i386/OpenGridder TDM BETA.dpm: satisfies its Designated Requirement
+Linked untested TDM BETA bundle: /Volumes/Developer/Developer/OpenGridder-Legacy/OpenGridder-Legacy-Wrappers/legacy/native/build/tdm-i386/OpenGridder TDM BETA.dpm
+Actual Pro Tools loading, physical DMA, and timing remain untested.

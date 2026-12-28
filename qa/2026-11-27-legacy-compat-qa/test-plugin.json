@@ -1,0 +1,88 @@
+{
+  "tier": "full",
+  "commit": null,
+  "results": [
+    {
+      "id": "T-LINT",
+      "command": "{python} {plugin}/scripts/rt_lint.py .",
+      "rules": [
+        "RT-1",
+        "RT-2",
+        "RT-3",
+        "RT-4"
+      ],
+      "kit": [],
+      "broken": [],
+      "excerpt": [],
+      "log": "/Volumes/Developer/OpenGrid/OpenGridder/crates/og-plugin/target/openplugin-dev/logs/tree-T-LINT.log",
+      "seconds": 0.1,
+      "status": "pass"
+    },
+    {
+      "id": "T-CLIPPY",
+      "command": "cargo clippy --all-targets -- -D warnings",
+      "rules": [
+        "PR-5"
+      ],
+      "kit": [],
+      "broken": [],
+      "excerpt": [],
+      "log": "/Volumes/Developer/OpenGrid/OpenGridder/crates/og-plugin/target/openplugin-dev/logs/tree-T-CLIPPY.log",
+      "seconds": 0.3,
+      "status": "pass"
+    },
+    {
+      "id": "T-TEST",
+      "command": "cargo test --release",
+      "rules": [
+        "TS-1",
+        "ST-9"
+      ],
+      "kit": [],
+      "broken": [],
+      "excerpt": [],
+      "log": "/Volumes/Developer/OpenGrid/OpenGridder/crates/og-plugin/target/openplugin-dev/logs/tree-T-TEST.log",
+      "seconds": 23.3,
+      "status": "pass"
+    },
+    {
+      "id": "T-SOAK",
+      "command": "cargo test --release --test soak -- --ignored soak_",
+      "rules": [
+        "TS-2"
+      ],
+      "kit": [],
+      "broken": [],
+      "excerpt": [],
+      "log": "/Volumes/Developer/OpenGrid/OpenGridder/crates/og-plugin/target/openplugin-dev/logs/tree-T-SOAK.log",
+      "seconds": 16.1,
+      "status": "pass"
+    },
+    {
+      "id": "T-FUZZ",
+      "command": "cargo test --release --test soak -- --ignored fuzz_",
+      "rules": [
+        "TS-3"
+      ],
+      "kit": [],
+      "broken": [],
+      "excerpt": [],
+      "log": "/Volumes/Developer/OpenGrid/OpenGridder/crates/og-plugin/target/openplugin-dev/logs/tree-T-FUZZ.log",
+      "seconds": 1.0,
+      "status": "pass"
+    },
+    {
+      "id": "T-BENCH",
+      "command": "cargo run --release --example bench -- --baseline bench/baseline.json",
+      "rules": [
+        "PF-5"
+      ],
+      "kit": [],
+      "broken": [],
+      "excerpt": [],
+      "log": "/Volumes/Developer/OpenGrid/OpenGridder/crates/og-plugin/target/openplugin-dev/logs/tree-T-BENCH.log",
+      "seconds": 1.0,
+      "status": "pass"
+    }
+  ]
+}

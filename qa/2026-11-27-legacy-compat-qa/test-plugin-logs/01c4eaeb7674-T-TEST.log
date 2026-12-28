@@ -1,0 +1,266 @@
+$ cargo test --release
+(cwd /Volumes/Developer/OpenGrid/.openplugin-commit-01c4eaeb-7_dqm031)
+
+   Compiling serde_core v1.0.229
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling autocfg v1.5.1
+   Compiling zerocopy v0.8.63
+   Compiling serde v1.0.229
+   Compiling version_check v0.9.5
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.154
+   Compiling once_cell v1.21.4
+   Compiling cfg-if v1.0.5
+   Compiling ahash v0.8.12
+   Compiling num-traits v0.2.19
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.18
+   Compiling allocator-api2 v0.2.21
+   Compiling ttf-parser v0.20.0
+   Compiling strength_reduce v0.2.4
+   Compiling goodlookindri v0.2.1 (https://github.com/MistaMin/OpenPluginSDK?rev=19fac89#19fac892)
+   Compiling syn v3.0.9
+   Compiling log v0.4.35
+   Compiling openplugin-testing v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=19fac89#19fac892)
+   Compiling og-server v0.1.1-alpha (/Volumes/Developer/OpenGrid/.openplugin-commit-01c4eaeb-7_dqm031/crates/og-server)
+   Compiling og-legacy v0.1.1-alpha (/Volumes/Developer/OpenGrid/.openplugin-commit-01c4eaeb-7_dqm031/crates/og-legacy)
+   Compiling og-formats v0.1.1-alpha (/Volumes/Developer/OpenGrid/.openplugin-commit-01c4eaeb-7_dqm031/crates/og-formats)
+   Compiling serde_derive v1.0.229
+   Compiling og-protocol v0.1.1-alpha (/Volumes/Developer/OpenGrid/.openplugin-commit-01c4eaeb-7_dqm031/crates/og-protocol)
+   Compiling num-integer v0.1.47
+   Compiling transpose v0.2.3
+   Compiling primal-check v0.3.4
+   Compiling num-complex v0.4.6
+   Compiling rustfft v6.4.1
+   Compiling openplugin-core v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=19fac89#19fac892)
+   Compiling hashbrown v0.14.5
+   Compiling fontdue v0.8.0
+   Compiling openplugin-host v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=19fac89#19fac892)
+   Compiling openplugin-dsp v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=19fac89#19fac892)
+   Compiling goodlookindri-shell v0.2.1 (https://github.com/MistaMin/OpenPluginSDK?rev=19fac89#19fac892)
+   Compiling openplugin-dri v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=19fac89#19fac892)
+   Compiling openplugin-targets v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=19fac89#19fac892)
+   Compiling openplugin v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=19fac89#19fac892)
+   Compiling og-plugin v0.1.1-alpha (/Volumes/Developer/OpenGrid/.openplugin-commit-01c4eaeb-7_dqm031/crates/og-plugin)
+   Compiling og-insert v0.1.1-alpha (/Volumes/Developer/OpenGrid/.openplugin-commit-01c4eaeb-7_dqm031/crates/og-insert)
+    Finished `release` profile [optimized] target(s) in 31.62s
+     Running unittests src/lib.rs (/Volumes/Developer/OpenGrid/OpenGridder/target/openplugin-commit/release/deps/og_formats-9bb0e5d538a52240)
+
+running 5 tests
+test bridge::review_tests::cocoa_editor_writes_only_console_parameters ... ok
+test bridge::review_tests::latency_profile_change_is_visible_before_the_next_audio_block ... ok
+test bridge::review_tests::midi_and_full_position_reach_the_audio_owned_instance ... ok
+test clap::tests::clap_factory_exposes_console_automation_and_restores_state ... ok
+test bridge::review_tests::editor_meters_read_the_audio_not_the_gain_knobs ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running unittests src/lib.rs (/Volumes/Developer/OpenGrid/OpenGridder/target/openplugin-commit/release/deps/og_insert-262912c1524ad82e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/og-lv2-ttl.rs (/Volumes/Developer/OpenGrid/OpenGridder/target/openplugin-commit/release/deps/og_lv2_ttl-f1521024233b6431)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/Volumes/Developer/OpenGrid/OpenGridder/target/openplugin-commit/release/deps/og_legacy-78e32b67bb85735b)
+
+running 4 tests
+test packets::tests::descriptors_preserve_every_signed_pcm_word_and_reject_partial_returns ... ok
+test packets::tests::response_validates_epoch_status_frame_and_full_descriptor ... ok
+test tests::schedule_returns_audio_sixteen_blocks_later ... ok
+test tests::q123_clips_rounds_and_rejects_nonfinite ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/Volumes/Developer/OpenGrid/OpenGridder/target/openplugin-commit/release/deps/og_legacy-c17251f3dc198219)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/rtas.rs (/Volumes/Developer/OpenGrid/OpenGridder/target/openplugin-commit/release/deps/rtas-32f250e54b2db96c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/tdm.rs (/Volumes/Developer/OpenGrid/OpenGridder/target/openplugin-commit/release/deps/tdm-6a8561d47fbc897b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/transport.rs (/Volumes/Developer/OpenGrid/OpenGridder/target/openplugin-commit/release/deps/transport-2fd1f081eb4a78d6)
+
+running 13 tests
+test core_sharing_multi_stream_isolation_and_independent_lifecycle ... ok
+test core_sharing_four_stereo_streams_isolation_and_stress ... ok
+test l10_rtas_and_tdm_are_separate_binaries ... ok
+test legacy_bridge_nonfinite_is_silence_while_strict_pcm_still_rejects ... ok
+test legacy_contract_l6_l7_l8_l9_assertions ... ok
+test missing_earlier_return_cannot_consume_ready_future_audio ... ok
+test reset_epoch_duplicate_wrong_length_and_unsolicited_return ... ok
+test playback_schedule_latency_sweep_and_deterministic_underrun ... ok
+test returned_blocks_play_in_capture_order ... ok
+test signed_pcm_endpoints_and_wire_format ... ok
+test timeslot_channel_order_and_silent_unused_slots ... ok
+test underrun_retires_late_audio_without_repeating_previous_block ... ok
+test bounded_queue_overflow_recovery_and_unserviced_deadlines ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (/Volumes/Developer/OpenGrid/OpenGridder/target/openplugin-commit/release/deps/og_plugin-0d490d0ed24bbe9c)
+
+running 58 tests
+test drive::tests::curve_is_the_sdk_saturator_and_its_antiderivative ... ok
+test session::tests::a_server_cannot_crash_the_client_with_oversized_lengths ... ok
+test lanes::tests::every_automatable_parameter_gets_a_slot_that_survives_reordering ... ok
+test drive::tests::impulse_peak_matches_quality_latency ... ok
+test lanes::tests::a_full_pool_reports_what_does_not_fit ... ok
+test session::tests::audio_callback_does_not_wait_on_a_socket ... ok
+test session::tests::insert_automation_changes_the_next_block ... ok
+lilv_world_compare_versions(): warning: Loading new version 2.5 of <urn:opengrid:tubechannel> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): note: Replaces version 2.4 from <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_load_bundle(): warning: Dropping old bundle <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.1 of <https://opengrid.studio/plugins/sp9ceverb> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.0 of <https://github.com/MistaMin/FreEQ> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+test drive::tests::loud_noise_at_full_drive_stays_bounded_at_every_quality ... ok
+test session::tests::command_and_screen_wait_45s_and_audio_waits_500ms ... ok
+test session::tests::insert_exchange_sends_the_host_playhead ... ok
+test live::tests::live_worker_streams_gain_offline_without_socket_calls_on_the_callback ... ok
+test session::tests::add_keeps_the_parameter_list_from_the_worker ... ok
+test insert::tests::the_sdk_insert_reaches_a_server_names_its_slots_and_automates_them ... ok
+test session::tests::insert_latency_compensates_the_chain ... ok
+test session::tests::insert_midi_rides_the_audio_request ... ok
+test spsc::tests::bounded_transfer_and_wraparound ... ok
+test session::tests::insert_plays_the_hosted_gain ... ok
+test tests::ab_toggle_restores_the_console_gain ... ok
+test tests::adaa_differs_from_raw_saturation_and_is_skipped_when_drive_is_off ... ok
+test tests::bypass_ignores_gain ... ok
+test tests::bypass_keeps_the_drive_delay_and_does_not_replay ... ok
+test tests::drive_changes_level_and_tube_differs_from_clean ... ok
+test tests::drive_ramps_instead_of_jumping ... ok
+test session::tests::a_parameter_change_in_the_audio_request_applies_to_that_block ... ok
+test session::tests::selection_loads_catalog_plugin_n_minus_one ... ok
+test session::tests::offline_render_waits_for_the_server_instead_of_dry ... ok
+test tests::f64_block_matches_the_f32_process ... ok
+test tests::hostile_parameter_is_clamped ... ok
+test tests::input_gain_is_minus_24_db ... ok
+test session::tests::insert_add_sends_layout_and_the_channel_mask ... ok
+test session::tests::set_server_reconnects_and_remembers_the_endpoint ... ok
+test tests::insert_queues_256_midi_events_onto_the_audio_block ... ok
+test tests::mix_selects_the_server_return ... ok
+test tests::only_host_changes_to_automation_slots_are_sent ... ok
+test tests::oversampled_drive_keeps_the_reported_latency ... ok
+test tests::oversampled_drive_stays_finite ... ok
+test session::tests::insert_loads_unloads_bypasses_and_reorders_the_chain ... ok
+test tests::prepare_rejects_a_rate_block_or_channel_count_outside_the_create_limits ... ok
+test tests::server_audio_that_carries_the_chain_latency_lands_at_the_reported_latency ... ok
+test tests::non_finite_parameter_write_is_ignored ... ok
+test tests::smoother_steps_once_per_sample_with_a_10_ms_pole ... ok
+test tests::stale_wet_tag_is_dropped ... ok
+test tests::state_records_loaded_plugins ... ok
+test tests::state_remembers_the_active_server ... ok
+test tests::state_version_is_7_and_versions_2_through_7_load ... ok
+test tests::transport_budget_uses_32_through_8192_and_falls_back_to_256 ... ok
+test tests::underruns_increment_only_when_the_ready_chain_misses_wet ... ok
+test tests::unity_is_delayed_and_otherwise_unchanged ... ok
+test tests::vu_reads_silence_and_a_sine ... ok
+test tests::input_gain_is_applied_before_the_block_is_sent ... ok
+test tests::state_roundtrip_and_editor_draw ... ok
+test spsc::tests::concurrent_ordering ... ok
+test tests::input_meter_follows_post_gain_not_the_wet_return ... ok
+test tests::editor_is_720_by_420_and_draws_chain_buttons ... ok
+test tests::editor_draws_generic_knobs_for_the_active_plugin ... ok
+test tests::status_bar_shows_the_server_and_the_worker_cpu ... ok
+test session::tests::add_keeps_factory_preset_names_and_can_select_one ... ok
+test session::tests::insert_reads_command_in_and_the_screen_socket ... ok
+
+test result: ok. 58 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.50s
+
+     Running tests/acustica_comparison.rs (/Volumes/Developer/OpenGrid/OpenGridder/target/openplugin-commit/release/deps/acustica_comparison-ef029e4cd1d9a31e)
+
+running 3 tests
+Attempting to load VST: /Library/Audio/Plug-Ins/VST3/WHITE3ZL.vst3/Contents/Resources/ACQUA.vst
+Creating VST instance: ACQUA
+Initialising VST: ACQUA (V1.2.0.0)
+Creating VST instance: ACQUA
+test test_acustica_oversampling ... ok
+Initialising VST: ACQUA (V1.2.0.0)
+Attempting to load VST: /Library/Audio/Plug-Ins/VST3/AMBER4ZL.vst3/Contents/Resources/ACQUA.vst
+Creating VST instance: ACQUA
+Initialising VST: ACQUA (1.2.0.0)
+test test_acustica_serial_chain ... ok
+Attempting to load VST: /Library/Audio/Plug-Ins/VST3/AMBER4ZL.vst3/Contents/Resources/ACQUA.vst
+Creating VST instance: ACQUA
+Initialising VST: ACQUA (1.2.0.0)
+Attempting to load VST: /Library/Audio/Plug-Ins/VST3/WHITE3.vst3/Contents/Resources/ACQUA.vst
+Creating VST instance: ACQUA
+Initialising VST: ACQUA (V1.2.0.0)
+test test_acustica_side_by_side_null_and_modulation ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.81s
+
+     Running tests/client_contract.rs (/Volumes/Developer/OpenGrid/OpenGridder/target/openplugin-commit/release/deps/client_contract-de4c645ae388c3a4)
+
+running 10 tests
+test host_latency_acceptance_gate_block_growth_and_manual_latency ... ok
+test drive_law_and_bit_transparency_threshold ... ok
+test rejected_state_is_transactional_and_nonfinite_ag1_is_rejected ... ok
+test selection_range_0_to_128_exposed_and_clamped ... ok
+test all_console_state_keys_roundtrip_in_json_and_ag1 ... ok
+test profiles_and_bypass_threshold_have_the_declared_audio_behavior ... ok
+test intermediate_mix_is_linear_and_output_trim_follows_drive ... ok
+test default_endpoint_and_protocol_mismatch_rejection ... ok
+test output_vu_settles_on_sine_and_silence ... ok
+test editor_drawing_elements_knobs_labels_and_vu_meters ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/comprehensive_comparison.rs (/Volumes/Developer/OpenGrid/OpenGridder/target/openplugin-commit/release/deps/comprehensive_comparison-495ffafdb91213de)
+
+running 5 tests
+test test_3_multislot_and_multi_instance_concurrency ... ok
+test test_1_third_party_null_comparison ... ok
+test test_2_parameter_sweeps_and_modulation ... ok
+test test_5_steady_state_audio ... ok
+test test_4_oversampling_sweeps ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/conformance.rs (/Volumes/Developer/OpenGrid/OpenGridder/target/openplugin-commit/release/deps/conformance-af9234ff0681cff4)
+
+running 1 test
+test conforms ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.93s
+
+     Running tests/formats.rs (/Volumes/Developer/OpenGrid/OpenGridder/target/openplugin-commit/release/deps/formats-c6178c82272655b4)
+
+running 1 test
+test insert_formats_export_real_entry_points ... FAILED
+
+failures:
+
+---- insert_formats_export_real_entry_points stdout ----
+
+thread 'insert_formats_export_real_entry_points' (16360769) panicked at crates/og-plugin/tests/formats.rs:13:5:
+missing /Volumes/Developer/OpenGrid/.openplugin-commit-01c4eaeb-7_dqm031/crates/og-plugin/../../build/release/OpenGridder_artefacts/Release/AU/OpenGridder.component/Contents/MacOS/OpenGridder; run scripts/build-all-bundles.sh first
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    insert_formats_export_real_entry_points
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p og-plugin --test formats`

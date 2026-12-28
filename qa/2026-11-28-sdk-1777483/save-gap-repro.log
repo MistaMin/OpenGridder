@@ -1,0 +1,12 @@
+slot 9 Apple: AULowpass: Cutoff Frequency
+save right after the change, no audio block: change saved = False
+save after audio ran:                        change saved = True
+exit 0
+slot 9 Apple: AULowpass: Cutoff Frequency
+save right after the change, no audio block: change saved = False
+save after audio ran:                        change saved = True
+exit 0
+slot 9 Apple: AULowpass: Cutoff Frequency
+save right after the change, no audio block: change saved = False
+save after audio ran:                        change saved = True
+exit 0

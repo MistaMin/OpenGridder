@@ -1,0 +1,53 @@
+     Running unittests src/lib.rs (target/release/deps/og_formats-14b87ff31034ddc5)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (target/release/deps/og_legacy-78e32b67bb85735b)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/main.rs (target/release/deps/og_legacy-c17251f3dc198219)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/bin/rtas.rs (target/release/deps/rtas-32f250e54b2db96c)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/bin/tdm.rs (target/release/deps/tdm-6a8561d47fbc897b)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/transport.rs (target/release/deps/transport-2fd1f081eb4a78d6)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (target/release/deps/og_plugin-340178390a278de9)
+test result: ok. 52 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.05s
+     Running tests/acustica_comparison.rs (target/release/deps/acustica_comparison-98ce83d662667bc7)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.09s
+     Running tests/client_contract.rs (target/release/deps/client_contract-1d7098f0e01b21a4)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+     Running tests/comprehensive_comparison.rs (target/release/deps/comprehensive_comparison-ed8029196a14d679)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/formats.rs (target/release/deps/formats-c5953519e6001041)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+     Running tests/live_allocations.rs (target/release/deps/live_allocations-2e861deecf9a92fe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+     Running tests/meter_ballistics.rs (target/release/deps/meter_ballistics-3146dc017812f775)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/third_party_null_test.rs (target/release/deps/third_party_null_test-5b1ed2b5c1e9bd07)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s
+     Running unittests src/lib.rs (target/release/deps/og_protocol-a546158a45a54bc2)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (target/release/deps/og_server-2a450061678c4f69)
+test result: ok. 61 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.91s
+     Running unittests src/main.rs (target/release/deps/og_server-2f6cd4731bdbe9be)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/access_token.rs (target/release/deps/access_token-4fe3faaffd91b802)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/plugin_sandbox.rs (target/release/deps/plugin_sandbox-a649bc9c0e701fe0)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+     Running tests/sandbox_chain.rs (target/release/deps/sandbox_chain-21e81396db5f3920)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.74s
+     Running tests/sandbox_modes.rs (target/release/deps/sandbox_modes-c1ae8e60acc265e6)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+     Running tests/server_id.rs (target/release/deps/server_id-d1f34d1dc6cc1f24)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+     Running unittests src/lib.rs (target/release/deps/og_tray-46f5a32fc2b48614)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running unittests src/main.rs (target/release/deps/og_tray-ed7793937c822472)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

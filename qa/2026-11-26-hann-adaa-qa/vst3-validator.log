@@ -1,0 +1,308 @@
+* Loading module...
+
+	/private/tmp/claude-501/-Volumes-Developer/512cac0a-8221-411b-b651-7ad7052a67d2/scratchpad/final/OpenGridder.vst3
+
+* Check valid bundle structure...
+
+* Scanning classes...
+
+  Factory Info:
+	vendor = OpenGrid
+	url = https://opengrid.studio
+	email = 
+
+  Class Info 0:
+	name = OpenGridder
+	category = Audio Module Class
+	subCategories = 
+	version = 
+	sdkVersion = 
+	cid = A11D0A6D6E7200018F3C4B21C0FFEE01
+
+* Checking snapshots...
+
+Info: No snapshots in Bundle.
+
+* Creating tests...
+
+* Running tests...
+
+-------------------------------------------------------------
+TestSuite : OpenGridder
+-------------------------------------------------------------
+
+-------------------------------------------------------------
+TestSuite : General Tests
+-------------------------------------------------------------
+
+[Scan Editor Classes]
+Info:  ===Scan Editor Classes ====================================
+Info:  Processor and edit controller united.
+[Succeeded]
+
+[Scan Buses]
+Info:  ===Scan Buses ====================================
+Info:  => Audio Buses: [1 In(s) => 1 Out(s)]
+Info:       In [0]: "Input" (Main-Default Active) 
+Info:       Out[0]: "Output" (Main-Default Active) 
+Info:  => Event Buses: [1 In(s) => 0 Out(s)]
+Info:       In [0]: "MIDI Input" (Main-Default Active) 
+[Succeeded]
+
+[Scan Parameters]
+Info:  ===Scan Parameters ====================================
+Info:  This component exports 25 parameter(s)
+Info:  Note: it could be better to use UnitInfo in order to sort Parameters (>20).
+Info:     Parameter 000 (id=0): [title="Bypass"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 001 (id=1): [title="Remote Plugin"] [unit=""] [type = Float, default = 0.000000, unit = 0]
+Info:     Parameter 002 (id=2): [title="Latency Profile"] [unit=""] [type = Discrete, default = 0.333333, unit = 0]
+Info:     Parameter 003 (id=3): [title="Input Gain"] [unit=""] [type = Float, default = 0.500000, unit = 0]
+Info:     Parameter 004 (id=4): [title="Wet/Dry"] [unit=""] [type = Float, default = 1.000000, unit = 0]
+Info:     Parameter 005 (id=5): [title="Drive"] [unit=""] [type = Float, default = 0.000000, unit = 0]
+Info:     Parameter 006 (id=6): [title="Output Gain"] [unit=""] [type = Float, default = 0.500000, unit = 0]
+Info:     Parameter 007 (id=7): [title="Drive Character"] [unit=""] [type = Discrete, default = 0.000000, unit = 0]
+Info:     Parameter 008 (id=8): [title="Drive Quality"] [unit=""] [type = Discrete, default = 0.000000, unit = 0]
+Info:     Parameter 009 (id=9): [title="Slot 0"] [unit=""] [type = Float, default = 0.000000, unit = 0]
+Info:     Parameter 010 (id=10): [title="Slot 1"] [unit=""] [type = Float, default = 0.000000, unit = 0]
+Info:     Parameter 011 (id=11): [title="Slot 2"] [unit=""] [type = Float, default = 0.000000, unit = 0]
+Info:     Parameter 012 (id=12): [title="Slot 3"] [unit=""] [type = Float, default = 0.000000, unit = 0]
+Info:     Parameter 013 (id=13): [title="Slot 4"] [unit=""] [type = Float, default = 0.000000, unit = 0]
+Info:     Parameter 014 (id=14): [title="Slot 5"] [unit=""] [type = Float, default = 0.000000, unit = 0]
+Info:     Parameter 015 (id=15): [title="Slot 6"] [unit=""] [type = Float, default = 0.000000, unit = 0]
+Info:     Parameter 016 (id=16): [title="Slot 7"] [unit=""] [type = Float, default = 0.000000, unit = 0]
+Info:     Parameter 017 (id=17): [title="Slot 8"] [unit=""] [type = Float, default = 0.000000, unit = 0]
+Info:     Parameter 018 (id=18): [title="Slot 9"] [unit=""] [type = Float, default = 0.000000, unit = 0]
+Info:     Parameter 019 (id=19): [title="Slot 10"] [unit=""] [type = Float, default = 0.000000, unit = 0]
+Info:     Parameter 020 (id=20): [title="Slot 11"] [unit=""] [type = Float, default = 0.000000, unit = 0]
+Info:     Parameter 021 (id=21): [title="Slot 12"] [unit=""] [type = Float, default = 0.000000, unit = 0]
+Info:     Parameter 022 (id=22): [title="Slot 13"] [unit=""] [type = Float, default = 0.000000, unit = 0]
+Info:     Parameter 023 (id=23): [title="Slot 14"] [unit=""] [type = Float, default = 0.000000, unit = 0]
+Info:     Parameter 024 (id=24): [title="Slot 15"] [unit=""] [type = Float, default = 0.000000, unit = 0]
+[Succeeded]
+
+[MIDI Mapping]
+Info:  ===MIDI Mapping ====================================
+Info:  No MIDI Mapping interface supplied!
+[Succeeded]
+
+[MIDI Learn]
+Info:  ===MIDI Learn ====================================
+Info:  No MIDI Learn interface supplied!
+[Succeeded]
+
+[Scan Units]
+Info:  ===Scan Units ====================================
+Info:  This component has no units.
+[Succeeded]
+
+[Scan Programs]
+Info:  ===Scan Programs ====================================
+Info:  This component does not export any programs.
+[Succeeded]
+
+[Terminate/Initialize]
+Info:  ===Terminate/Initialize ====================================
+[Succeeded]
+
+[Check Unit Structure]
+Info:  ===Check Unit Structure ====================================
+Info:  This component does not support IUnitInfo!
+[Succeeded]
+
+[Valid State Transition 32bits]
+Info:  ===Valid State Transition 32bits ====================================
+[Succeeded]
+
+[Valid State Transition 64bits]
+Info:  ===Valid State Transition 64bits ====================================
+[Succeeded]
+
+[Bus Consistency]
+Info:  ===Bus Consistency ====================================
+[Succeeded]
+
+[Bus Activation]
+Info:  ===Bus Activation ====================================
+Info:     Bus Activation: Input Audio Bus (0) (kMain)
+Info:     Bus Activation: Output Audio Bus (0) (kMain)
+Info:     Bus Activation: Input Event Bus (0) (kMain)
+[Succeeded]
+
+[Check Audio Bus Arrangement]
+Info:  ===Check Audio Bus Arrangement ====================================
+Info:     Check Input Audio Bus Arrangement (0)
+Info:     Check Output Audio Bus Arrangement (0)
+[Succeeded]
+
+[SideChain Arrangement]
+Info:  ===SideChain Arrangement ====================================
+[Succeeded]
+
+[Suspend/Resume]
+Info:  ===Suspend/Resume ====================================
+[Succeeded]
+
+[Note Expression]
+Info:  ===Note Expression ====================================
+Info:  No Note Expression interface supplied!
+[Succeeded]
+
+[Keyswitch]
+Info:  ===Keyswitch ====================================
+Info:  No Keyswitch interface supplied!
+[Succeeded]
+
+[ProcessContext Requirements]
+Info:  ===ProcessContext Requirements ====================================
+Info:  No ProcessContextRequirements required. Plug-In built with older SDK.
+[Succeeded]
+
+-------------------------------------------------------------
+TestSuite : Single Precision (32 bit) Tests
+-------------------------------------------------------------
+
+[Process Test]
+[Succeeded]
+
+[Process function running in another thread]
+Info:  ===Process function running in another thread ====================================
+[Succeeded]
+
+[Silence Flags]
+Info:  ===Silence Flags ====================================
+[Succeeded]
+
+[Silence Processing]
+Info:  ===Silence Processing ====================================
+Info:  The component reported a wrong silent flag for its output buffer! : output is silent but silenceFlags not set !
+[Succeeded]
+
+[Parameters Flush (no Buffer)]
+Info:  ===Parameters Flush (no Buffer) ====================================
+[Succeeded]
+
+[Parameters Flush 2 (only numChannel==0)]
+Info:  ===Parameters Flush 2 (only numChannel==0) ====================================
+[Succeeded]
+
+[Parameters Flush 2 (no Buffer, no parameter change)]
+Info:  ===Parameters Flush 2 (no Buffer, no parameter change) ====================================
+[Succeeded]
+
+[Variable Block Size]
+Info:  ===Variable Block Size ====================================
+[Succeeded]
+
+[Process Format]
+Info:  ===Process Format ====================================
+Info:  ***Tested Sample Rates***
+Info:        22050 Hz - processed successfully!
+Info:        32000 Hz - processed successfully!
+Info:        44100 Hz - processed successfully!
+Info:        48000 Hz - processed successfully!
+Info:        88200 Hz - processed successfully!
+Info:        96000 Hz - processed successfully!
+Info:       192000 Hz - processed successfully!
+Info:       384000 Hz - processed successfully!
+ERROR: IAudioProcessor::setupProcessing (..) failed for samplerate 1234.568 Hz! 
+Info:    12345.678 Hz - processed successfully!
+Info:    123456.78 Hz - processed successfully!
+ERROR: IAudioProcessor::setupProcessing (..) failed for samplerate 1234567.800 Hz! 
+[Succeeded]
+
+[Parameter Bypass persistence]
+Info:  ===Parameter Bypass persistence ====================================
+[Succeeded]
+
+[In: Stereo: 2 Channels, Out: Stereo: 2 Channels]
+Info:  ===In: Stereo: 2 Channels, Out: Stereo: 2 Channels ====================================
+[Succeeded]
+
+[In: Mono: 1 Channels, Out: Mono: 1 Channels]
+Info:  ===In: Mono: 1 Channels, Out: Mono: 1 Channels ====================================
+[Succeeded]
+
+[Accuracy: Block, 1 Parameters, Change every100 Samples]
+Info:  ===Accuracy: Block, 1 Parameters, Change every100 Samples ====================================
+[Succeeded]
+
+[Accuracy: Sample, 1 Parameters, Change every100 Samples]
+Info:  ===Accuracy: Sample, 1 Parameters, Change every100 Samples ====================================
+[Succeeded]
+
+-------------------------------------------------------------
+TestSuite : Double Precision (64 bit) Tests
+-------------------------------------------------------------
+
+[Process Test]
+[Succeeded]
+
+[Process function running in another thread]
+Info:  ===Process function running in another thread ====================================
+[Succeeded]
+
+[Silence Flags]
+Info:  ===Silence Flags ====================================
+[Succeeded]
+
+[Silence Processing]
+Info:  ===Silence Processing ====================================
+Info:  The component reported a wrong silent flag for its output buffer! : output is silent but silenceFlags not set !
+[Succeeded]
+
+[Parameters Flush (no Buffer)]
+Info:  ===Parameters Flush (no Buffer) ====================================
+[Succeeded]
+
+[Parameters Flush 2 (only numChannel==0)]
+Info:  ===Parameters Flush 2 (only numChannel==0) ====================================
+[Succeeded]
+
+[Parameters Flush 2 (no Buffer, no parameter change)]
+Info:  ===Parameters Flush 2 (no Buffer, no parameter change) ====================================
+[Succeeded]
+
+[Variable Block Size]
+Info:  ===Variable Block Size ====================================
+[Succeeded]
+
+[Process Format]
+Info:  ===Process Format ====================================
+Info:  ***Tested Sample Rates***
+Info:        22050 Hz - processed successfully!
+Info:        32000 Hz - processed successfully!
+Info:        44100 Hz - processed successfully!
+Info:        48000 Hz - processed successfully!
+Info:        88200 Hz - processed successfully!
+Info:        96000 Hz - processed successfully!
+Info:       192000 Hz - processed successfully!
+Info:       384000 Hz - processed successfully!
+ERROR: IAudioProcessor::setupProcessing (..) failed for samplerate 1234.568 Hz! 
+Info:    12345.678 Hz - processed successfully!
+Info:    123456.78 Hz - processed successfully!
+ERROR: IAudioProcessor::setupProcessing (..) failed for samplerate 1234567.800 Hz! 
+[Succeeded]
+
+[Parameter Bypass persistence]
+Info:  ===Parameter Bypass persistence ====================================
+[Succeeded]
+
+[In: Stereo: 2 Channels, Out: Stereo: 2 Channels]
+Info:  ===In: Stereo: 2 Channels, Out: Stereo: 2 Channels ====================================
+[Succeeded]
+
+[In: Mono: 1 Channels, Out: Mono: 1 Channels]
+Info:  ===In: Mono: 1 Channels, Out: Mono: 1 Channels ====================================
+[Succeeded]
+
+[Accuracy: Block, 1 Parameters, Change every100 Samples]
+Info:  ===Accuracy: Block, 1 Parameters, Change every100 Samples ====================================
+[Succeeded]
+
+[Accuracy: Sample, 1 Parameters, Change every100 Samples]
+Info:  ===Accuracy: Sample, 1 Parameters, Change every100 Samples ====================================
+[Succeeded]
+
+-------------------------------------------------------------
+Result: 47 tests passed, 0 tests failed
+-------------------------------------------------------------

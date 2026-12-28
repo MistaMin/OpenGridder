@@ -1,0 +1,11 @@
+    Checking goodlookindri v0.2.1 (https://github.com/MistaMin/OpenPluginSDK?rev=1777483#1777483c)
+    Checking openplugin-core v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=1777483#1777483c)
+    Checking openplugin-host v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=1777483#1777483c)
+    Checking openplugin-dsp v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=1777483#1777483c)
+    Checking goodlookindri-shell v0.2.1 (https://github.com/MistaMin/OpenPluginSDK?rev=1777483#1777483c)
+    Checking openplugin-dri v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=1777483#1777483c)
+    Checking openplugin-targets v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=1777483#1777483c)
+    Checking openplugin v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=1777483#1777483c)
+    Checking og-plugin v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-plugin)
+    Checking og-insert v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-insert)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.27s

@@ -1,0 +1,34 @@
+https://opengrid.studio/plugins/audiogridder
+
+	Name:              OpenGridder
+	Class:             Utility Plugin
+	Has latency:       no
+	Bundle:            file:///private/tmp/claude-501/-Volumes-Developer/512cac0a-8221-411b-b651-7ad7052a67d2/scratchpad/verify/lv2/OpenGridder.lv2/
+	Binary:            file:///private/tmp/claude-501/-Volumes-Developer/512cac0a-8221-411b-b651-7ad7052a67d2/scratchpad/verify/lv2/OpenGridder.lv2/OpenGridder.dylib
+	Data URIs:         file:///private/tmp/claude-501/-Volumes-Developer/512cac0a-8221-411b-b651-7ad7052a67d2/scratchpad/verify/lv2/OpenGridder.lv2/manifest.ttl
+	                   file:///private/tmp/claude-501/-Volumes-Developer/512cac0a-8221-411b-b651-7ad7052a67d2/scratchpad/verify/lv2/OpenGridder.lv2/AudioGridder.ttl
+	Optional Features: http://lv2plug.in/ns/lv2core#hardRTCapable
+
+	Port 0:
+		Type:        http://lv2plug.in/ns/lv2core#AudioPort
+		             http://lv2plug.in/ns/lv2core#InputPort
+		Symbol:      in_l
+		Name:        In L
+
+	Port 1:
+		Type:        http://lv2plug.in/ns/lv2core#AudioPort
+		             http://lv2plug.in/ns/lv2core#InputPort
+		Symbol:      in_r
+		Name:        In R
+
+	Port 2:
+		Type:        http://lv2plug.in/ns/lv2core#OutputPort
+		             http://lv2plug.in/ns/lv2core#AudioPort
+		Symbol:      out_l
+		Name:        Out L
+
+	Port 3:
+		Type:        http://lv2plug.in/ns/lv2core#AudioPort
+		             http://lv2plug.in/ns/lv2core#OutputPort
+		Symbol:      out_r
+		Name:        Out R

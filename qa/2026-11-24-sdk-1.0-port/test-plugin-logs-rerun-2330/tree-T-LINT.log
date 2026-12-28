@@ -1,0 +1,4 @@
+$ /opt/homebrew/opt/python@3.14/bin/python3.14 '/Volumes/Developer/Dev Projects/DSP Engineering Tool'/scripts/rt_lint.py .
+(cwd /Volumes/Developer/OpenGrid/OpenGridder/crates/og-plugin)
+
+rt-lint: 0 findings, 11 audio-path functions in 6 files

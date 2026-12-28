@@ -1,0 +1,144 @@
+   Compiling audiogridder-legacy-client v2.0.0-alpha.1 (/Volumes/Developer/tmp/claude-501/-Volumes-Developer/512cac0a-8221-411b-b651-7ad7052a67d2/scratchpad/legacy-compat/legacy/client-core)
+warning: variable does not need to be mutable
+    --> src/runtime.rs:2482:13
+     |
+2482 |         let mut plugin = NativePlugin::new(48000.0, 64, 1, 32, None);
+     |             ----^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `screen_inbox` is never used
+   --> src/wire.rs:493:12
+    |
+474 | impl Client {
+    | ----------- method in this implementation
+...
+493 |     pub fn screen_inbox(&self) -> Arc<ScreenInbox> {
+    |            ^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> src/wire.rs:79:13
+   |
+79 |     fn lock(&self) -> std::sync::MutexGuard<VecDeque<Vec<u8>>> {
+   |             ^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |             |
+   |             the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+   = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+   |
+79 |     fn lock(&self) -> std::sync::MutexGuard<'_, VecDeque<Vec<u8>>> {
+   |                                             +++
+
+warning: `audiogridder-legacy-client` (lib test) generated 3 warnings (run `cargo fix --lib -p audiogridder-legacy-client --tests` to apply 2 suggestions)
+warning: function `profile_samples` is never used
+  --> src/console.rs:14:8
+   |
+14 | pub fn profile_samples(profile: i32) -> u32 {
+   |        ^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `catalog_name_matches` is never used
+  --> src/console.rs:64:8
+   |
+64 | pub fn catalog_name_matches(name: &str, query: &str) -> bool {
+   |        ^^^^^^^^^^^^^^^^^^^^
+
+warning: function `contains_ignore_case` is never used
+  --> src/console.rs:72:4
+   |
+72 | fn contains_ignore_case(haystack: &str, needle: &str) -> bool {
+   |    ^^^^^^^^^^^^^^^^^^^^
+
+warning: method `screen_inbox` is never used
+   --> src/wire.rs:493:12
+    |
+474 | impl Client {
+    | ----------- method in this implementation
+...
+493 |     pub fn screen_inbox(&self) -> Arc<ScreenInbox> {
+    |            ^^^^^^^^^^^^
+
+warning: `audiogridder-legacy-client` (lib) generated 5 warnings (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.90s
+     Running unittests src/lib.rs (target/debug/deps/audiogridder_legacy_client-3ae48b6c91d55ec7)
+
+running 36 tests
+test runtime::tests::editor_pictures_arrive_and_mouse_input_reaches_the_plugin ... ignored, requires OPENGRIDDER_TEST_SERVER pointing to the compiled macOS server
+test runtime::shipped_features::non_identity_drive_matches_the_aax_insert ... FAILED
+test runtime::shipped_features::remote_mix_drive_and_swapped_unload_use_the_wire ... FAILED
+test runtime::shipped_features::remote_4x_impulse_peaks_on_the_aax_profile ... FAILED
+test runtime::tests::invalid_configuration_is_rejected ... ok
+test runtime::tests::dynamic_latency_profile_switch ... ok
+test runtime::tests::filter_latency_at_host_block_boundary_requests_extra_headroom ... ok
+test runtime::tests::larger_host_blocks_request_a_coherent_larger_budget ... ok
+test runtime::tests::disconnected_callback_has_exact_delay_across_variable_blocks ... ok
+test runtime::tests::late_wet_audio_is_never_played_at_a_new_time ... ok
+test runtime::tests::native_callback_receives_real_audio_unit_processing ... ignored, requires OPENGRIDDER_TEST_SERVER pointing to the compiled macOS server
+test runtime::tests::running_server_processes_audio_and_streams_the_editor ... ignored, requires OPENGRIDDER_TEST_ADDR pointing to a running OpenGridder Server
+test runtime::tests::scratch_chain_commands_against_a_running_server ... ignored, scratch compatibility check
+test runtime::tests::wet_head_stays_in_the_buffer_that_is_still_rendering ... ok
+test spsc::tests::bounded_transfer_and_wraparound ... ok
+test tdm::tests::budget_plan_rounds_up_to_blocks_and_refuses_what_does_not_fit ... ok
+test runtime::shipped_features::rtas_tdm_client_dials_catalog_console_and_state ... FAILED
+test runtime::tests::latency_changes_wait_for_host_acknowledgement ... ok
+test wire::tests::a_short_buffer_reports_the_length_it_needs ... ok
+test runtime::tests::realtime_only_never_waits_for_a_missing_network_return ... ok
+test wire::tests::a_whole_picture_replaces_everything_queued_before_it ... ok
+test wire::tests::mouse_events_match_the_28_byte_wire_layout ... ok
+test runtime::tests::rtas_bursts_request_host_compensated_headroom ... ok
+test tdm::tests::tdm_capture_prefill_and_q23_conversion ... ok
+test wire::tests::handshake_matches_the_64_byte_v13_struct ... ok
+test wire::tests::json_payload_accepts_length_prefixed_and_bare_json ... ok
+test tdm::tests::tdm_creation_and_profiles ... ok
+test wire::tests::plugin_list_is_read_from_msgpack_and_json ... ok
+test wire::tests::partial_pictures_keep_their_order_and_overflow_restarts_the_stream ... ok
+test wire::tests::v13_screen_messages_become_the_20_byte_form ... ok
+test wire::tests::rejects_unbounded_and_misordered_messages ... ok
+test wire::tests::zero_and_junk_are_not_tokens ... ok
+test tdm::tests::budget_profile_reports_its_limit ... ok
+test runtime::tests::callback_does_not_allocate_or_free_when_pool_is_exhausted ... ok
+test editor_draw::tests::rack_is_painted_and_std_is_a_profile_hit ... ok
+test spsc::tests::concurrent_ordering ... ok
+
+failures:
+
+---- runtime::shipped_features::non_identity_drive_matches_the_aax_insert stdout ----
+
+thread 'runtime::shipped_features::non_identity_drive_matches_the_aax_insert' (1105582) panicked at src/runtime.rs:3469:9:
+AAX workspace missing at /Volumes/Developer/tmp/claude-501/-Volumes-Developer/512cac0a-8221-411b-b651-7ad7052a67d2/scratchpad/legacy-compat/legacy/client-core/../../../pt10-rtas-grok/Cargo.toml
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- runtime::shipped_features::remote_mix_drive_and_swapped_unload_use_the_wire stdout ----
+
+thread 'runtime::shipped_features::remote_mix_drive_and_swapped_unload_use_the_wire' (1105584) panicked at src/runtime.rs:3469:9:
+AAX workspace missing at /Volumes/Developer/tmp/claude-501/-Volumes-Developer/512cac0a-8221-411b-b651-7ad7052a67d2/scratchpad/legacy-compat/legacy/client-core/../../../pt10-rtas-grok/Cargo.toml
+
+---- runtime::shipped_features::remote_4x_impulse_peaks_on_the_aax_profile stdout ----
+
+thread 'runtime::shipped_features::remote_4x_impulse_peaks_on_the_aax_profile' (1105583) panicked at src/runtime.rs:3469:9:
+AAX workspace missing at /Volumes/Developer/tmp/claude-501/-Volumes-Developer/512cac0a-8221-411b-b651-7ad7052a67d2/scratchpad/legacy-compat/legacy/client-core/../../../pt10-rtas-grok/Cargo.toml
+
+---- runtime::shipped_features::rtas_tdm_client_dials_catalog_console_and_state stdout ----
+
+thread 'runtime::shipped_features::rtas_tdm_client_dials_catalog_console_and_state' (1105585) panicked at src/runtime.rs:3199:9:
+assertion `left == right` failed
+  left: "127.0.0.1:55056"
+ right: "127.0.0.1:50081"
+
+
+failures:
+    runtime::shipped_features::non_identity_drive_matches_the_aax_insert
+    runtime::shipped_features::remote_4x_impulse_peaks_on_the_aax_profile
+    runtime::shipped_features::remote_mix_drive_and_swapped_unload_use_the_wire
+    runtime::shipped_features::rtas_tdm_client_dials_catalog_console_and_state
+
+test result: FAILED. 28 passed; 4 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--lib`

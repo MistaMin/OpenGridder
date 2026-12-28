@@ -1,0 +1,41 @@
+To use vendored sources, add this to your .cargo/config.toml for this project:
+
+   Compiling audiogridder-legacy-client v2.0.0-alpha.1 (/Volumes/Developer/Developer/OpenGridder-Legacy/OpenGridder-Legacy-Wrappers/legacy/target/legacy-client-build)
+warning: function is never used: `profile_samples`
+  --> src/console.rs:14:8
+   |
+14 | pub fn profile_samples(profile: i32) -> u32 {
+   |        ^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` on by default
+
+warning: function is never used: `catalog_name_matches`
+  --> src/console.rs:64:8
+   |
+64 | pub fn catalog_name_matches(name: &str, query: &str) -> bool {
+   |        ^^^^^^^^^^^^^^^^^^^^
+
+warning: function is never used: `contains_ignore_case`
+  --> src/console.rs:72:4
+   |
+72 | fn contains_ignore_case(haystack: &str, needle: &str) -> bool {
+   |    ^^^^^^^^^^^^^^^^^^^^
+
+warning: method is never used: `screen_inbox`
+   --> src/wire.rs:493:5
+    |
+493 |     pub fn screen_inbox(&self) -> Arc<ScreenInbox> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+    Finished release [optimized] target(s) in 6.15s
+ld: warning: passed two min versions (10.6, 10.7) for platform macOS. Using 10.7.
+ld: warning: building for macOS 10.7 is deprecated
+ld: warning: passed two min versions (10.6, 10.7) for platform macOS. Using 10.7.
+minimum macOS set to 10.6
+/Volumes/Developer/Developer/OpenGridder-Legacy/OpenGridder-Legacy-Wrappers/legacy/native/build/selftest/og-legacy-selftest:
+	/System/Library/Frameworks/Security.framework/Versions/A/Security (compatibility version 1.0.0, current version 37594.0.0)
+	/System/Library/Frameworks/SystemConfiguration.framework/Versions/A/SystemConfiguration (compatibility version 1.0.0, current version 293.5.0)
+	/usr/lib/libiconv.2.dylib (compatibility version 7.0.0, current version 7.0.0)
+	/usr/lib/libresolv.9.dylib (compatibility version 1.0.0, current version 41.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 125.2.0)
+Built /Volumes/Developer/Developer/OpenGridder-Legacy/OpenGridder-Legacy-Wrappers/legacy/native/build/selftest/og-legacy-selftest (cannot run on Apple Silicon; run it on the old Mac)

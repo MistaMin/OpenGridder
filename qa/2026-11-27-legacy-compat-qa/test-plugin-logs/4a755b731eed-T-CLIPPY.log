@@ -1,0 +1,10 @@
+$ cargo clippy --all-targets -- -D warnings
+(cwd /Volumes/Developer/OpenGrid/.openplugin-commit-4a755b73-hdy85b8l)
+
+   Compiling og-server v0.1.1-alpha (/Volumes/Developer/OpenGrid/.openplugin-commit-4a755b73-hdy85b8l/crates/og-server)
+    Checking og-legacy v0.1.1-alpha (/Volumes/Developer/OpenGrid/.openplugin-commit-4a755b73-hdy85b8l/crates/og-legacy)
+   Compiling og-formats v0.1.1-alpha (/Volumes/Developer/OpenGrid/.openplugin-commit-4a755b73-hdy85b8l/crates/og-formats)
+    Checking og-protocol v0.1.1-alpha (/Volumes/Developer/OpenGrid/.openplugin-commit-4a755b73-hdy85b8l/crates/og-protocol)
+    Checking og-plugin v0.1.1-alpha (/Volumes/Developer/OpenGrid/.openplugin-commit-4a755b73-hdy85b8l/crates/og-plugin)
+    Checking og-insert v0.1.1-alpha (/Volumes/Developer/OpenGrid/.openplugin-commit-4a755b73-hdy85b8l/crates/og-insert)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 18.09s

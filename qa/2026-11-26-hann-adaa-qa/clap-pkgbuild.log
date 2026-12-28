@@ -1,0 +1,35 @@
+pkgbuild: Reading components from /private/tmp/claude-501/-Volumes-Developer/512cac0a-8221-411b-b651-7ad7052a67d2/scratchpad/verify/PKG/clap-components.plist
+pkgbuild: Adding component at Library/Audio/Plug-Ins/CLAP/OpenGridder.clap
+pkgbuild: Adding top-level preinstall script
+pkgbuild: Wrote package to /private/tmp/claude-501/-Volumes-Developer/512cac0a-8221-411b-b651-7ad7052a67d2/scratchpad/verify/PKG/pkgs/clap.pkg
+.
+./Bom
+./PackageInfo
+./Payload
+./Payload/Library
+./Payload/Library/Audio
+./Payload/Library/Audio/Plug-Ins
+./Payload/Library/Audio/Plug-Ins/CLAP
+./Payload/Library/Audio/Plug-Ins/CLAP/OpenGridder.clap
+./Payload/Library/Audio/Plug-Ins/CLAP/OpenGridder.clap/Contents
+./Payload/Library/Audio/Plug-Ins/CLAP/OpenGridder.clap/Contents/Info.plist
+./Payload/Library/Audio/Plug-Ins/CLAP/OpenGridder.clap/Contents/MacOS
+./Payload/Library/Audio/Plug-Ins/CLAP/OpenGridder.clap/Contents/MacOS/OpenGridder
+./Scripts
+./Scripts/preinstall
+<?xml version="1.0" encoding="utf-8"?>
+<pkg-info overwrite-permissions="true" relocatable="false" identifier="com.opengrid.opengridder.pkg.clap" postinstall-action="none" version="0.0.0-qa" format-version="2" generator-version="InstallCmds-860.14 (24G624)" install-location="/" auth="root">
+    <payload numberOfFiles="19" installKBytes="2435"/>
+    <bundle path="./Library/Audio/Plug-Ins/CLAP/OpenGridder.clap" id="com.opengrid.opengridder.clap" CFBundleShortVersionString="0.1.1-alpha" CFBundleVersion="0.1.1-alpha"/>
+    <bundle-version/>
+    <upgrade-bundle>
+        <bundle id="com.opengrid.opengridder.clap"/>
+    </upgrade-bundle>
+    <update-bundle/>
+    <atomic-update-bundle/>
+    <strict-identifier/>
+    <relocate/>
+    <scripts>
+        <preinstall file="./preinstall" timeout="600"/>
+    </scripts>
+</pkg-info>

@@ -1,0 +1,578 @@
+warning: variable does not need to be mutable
+   --> crates/og-server/src/host.rs:654:9
+    |
+654 |     let mut max_frames = max_block as u32;
+    |         ----^^^^^^^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> crates/og-server/src/host.rs:658:9
+    |
+658 |     let mut rate = f64::from(sample_rate);
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> crates/og-server/src/host.rs:762:9
+    |
+762 |     let mut description = AudioComponentDescription {
+    |         ----^^^^^^^^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: methods `process`, `process_midi`, and `process_f64` are never used
+   --> crates/og-server/src/chain.rs:167:12
+    |
+ 93 | impl PluginChain {
+    | ---------------- methods in this implementation
+...
+167 |     pub fn process(&mut self, audio: &mut [Vec<f32>], frames: usize) {
+    |            ^^^^^^^
+...
+171 |     pub fn process_midi(&mut self, audio: &mut [Vec<f32>], midi: &[[u8; 3]], frames: usize) {
+    |            ^^^^^^^^^^^^
+...
+194 |     pub fn process_f64(&mut self, audio: &mut [Vec<f64>], midi: &[[u8; 3]], frames: usize) {
+    |            ^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: structure field `componentType` should have a snake case name
+    --> crates/og-server/src/host.rs:1144:5
+     |
+1144 |     componentType: u32,
+     |     ^^^^^^^^^^^^^ help: convert the identifier to snake case: `component_type`
+     |
+     = note: `#[warn(non_snake_case)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: structure field `componentSubType` should have a snake case name
+    --> crates/og-server/src/host.rs:1145:5
+     |
+1145 |     componentSubType: u32,
+     |     ^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `component_sub_type`
+
+warning: structure field `componentManufacturer` should have a snake case name
+    --> crates/og-server/src/host.rs:1146:5
+     |
+1146 |     componentManufacturer: u32,
+     |     ^^^^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `component_manufacturer`
+
+warning: structure field `componentFlags` should have a snake case name
+    --> crates/og-server/src/host.rs:1147:5
+     |
+1147 |     componentFlags: u32,
+     |     ^^^^^^^^^^^^^^ help: convert the identifier to snake case: `component_flags`
+
+warning: structure field `componentFlagsMask` should have a snake case name
+    --> crates/og-server/src/host.rs:1148:5
+     |
+1148 |     componentFlagsMask: u32,
+     |     ^^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `component_flags_mask`
+
+warning: structure field `mSampleRate` should have a snake case name
+    --> crates/og-server/src/host.rs:1159:5
+     |
+1159 |     mSampleRate: f64,
+     |     ^^^^^^^^^^^ help: convert the identifier to snake case: `m_sample_rate`
+
+warning: structure field `mFormatID` should have a snake case name
+    --> crates/og-server/src/host.rs:1160:5
+     |
+1160 |     mFormatID: u32,
+     |     ^^^^^^^^^ help: convert the identifier to snake case: `m_format_id`
+
+warning: structure field `mFormatFlags` should have a snake case name
+    --> crates/og-server/src/host.rs:1161:5
+     |
+1161 |     mFormatFlags: u32,
+     |     ^^^^^^^^^^^^ help: convert the identifier to snake case: `m_format_flags`
+
+warning: structure field `mBytesPerPacket` should have a snake case name
+    --> crates/og-server/src/host.rs:1162:5
+     |
+1162 |     mBytesPerPacket: u32,
+     |     ^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `m_bytes_per_packet`
+
+warning: structure field `mFramesPerPacket` should have a snake case name
+    --> crates/og-server/src/host.rs:1163:5
+     |
+1163 |     mFramesPerPacket: u32,
+     |     ^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `m_frames_per_packet`
+
+warning: structure field `mBytesPerFrame` should have a snake case name
+    --> crates/og-server/src/host.rs:1164:5
+     |
+1164 |     mBytesPerFrame: u32,
+     |     ^^^^^^^^^^^^^^ help: convert the identifier to snake case: `m_bytes_per_frame`
+
+warning: structure field `mChannelsPerFrame` should have a snake case name
+    --> crates/og-server/src/host.rs:1165:5
+     |
+1165 |     mChannelsPerFrame: u32,
+     |     ^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `m_channels_per_frame`
+
+warning: structure field `mBitsPerChannel` should have a snake case name
+    --> crates/og-server/src/host.rs:1166:5
+     |
+1166 |     mBitsPerChannel: u32,
+     |     ^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `m_bits_per_channel`
+
+warning: structure field `mReserved` should have a snake case name
+    --> crates/og-server/src/host.rs:1167:5
+     |
+1167 |     mReserved: u32,
+     |     ^^^^^^^^^ help: convert the identifier to snake case: `m_reserved`
+
+warning: structure field `mNumberChannels` should have a snake case name
+    --> crates/og-server/src/host.rs:1173:5
+     |
+1173 |     mNumberChannels: u32,
+     |     ^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `m_number_channels`
+
+warning: structure field `mDataByteSize` should have a snake case name
+    --> crates/og-server/src/host.rs:1174:5
+     |
+1174 |     mDataByteSize: u32,
+     |     ^^^^^^^^^^^^^ help: convert the identifier to snake case: `m_data_byte_size`
+
+warning: structure field `mData` should have a snake case name
+    --> crates/og-server/src/host.rs:1175:5
+     |
+1175 |     mData: *mut c_void,
+     |     ^^^^^ help: convert the identifier to snake case: `m_data`
+
+warning: structure field `mNumberBuffers` should have a snake case name
+    --> crates/og-server/src/host.rs:1180:5
+     |
+1180 |     mNumberBuffers: u32,
+     |     ^^^^^^^^^^^^^^ help: convert the identifier to snake case: `m_number_buffers`
+
+warning: structure field `mBuffers` should have a snake case name
+    --> crates/og-server/src/host.rs:1181:5
+     |
+1181 |     mBuffers: [AudioBuffer; 2],
+     |     ^^^^^^^^ help: convert the identifier to snake case: `m_buffers`
+
+warning: structure field `mSampleTime` should have a snake case name
+    --> crates/og-server/src/host.rs:1186:5
+     |
+1186 |     mSampleTime: f64,
+     |     ^^^^^^^^^^^ help: convert the identifier to snake case: `m_sample_time`
+
+warning: structure field `mHostTime` should have a snake case name
+    --> crates/og-server/src/host.rs:1187:5
+     |
+1187 |     mHostTime: u64,
+     |     ^^^^^^^^^ help: convert the identifier to snake case: `m_host_time`
+
+warning: structure field `mRateScalar` should have a snake case name
+    --> crates/og-server/src/host.rs:1188:5
+     |
+1188 |     mRateScalar: f64,
+     |     ^^^^^^^^^^^ help: convert the identifier to snake case: `m_rate_scalar`
+
+warning: structure field `mWordClockTime` should have a snake case name
+    --> crates/og-server/src/host.rs:1189:5
+     |
+1189 |     mWordClockTime: u64,
+     |     ^^^^^^^^^^^^^^ help: convert the identifier to snake case: `m_word_clock_time`
+
+warning: structure field `mSmpte` should have a snake case name
+    --> crates/og-server/src/host.rs:1190:5
+     |
+1190 |     mSmpte: [u8; 24],
+     |     ^^^^^^ help: convert the identifier to snake case: `m_smpte`
+
+warning: structure field `mFlags` should have a snake case name
+    --> crates/og-server/src/host.rs:1191:5
+     |
+1191 |     mFlags: u32,
+     |     ^^^^^^ help: convert the identifier to snake case: `m_flags`
+
+warning: structure field `mReserved` should have a snake case name
+    --> crates/og-server/src/host.rs:1192:5
+     |
+1192 |     mReserved: u32,
+     |     ^^^^^^^^^ help: convert the identifier to snake case: `m_reserved`
+
+warning: structure field `inputProc` should have a snake case name
+    --> crates/og-server/src/host.rs:1211:5
+     |
+1211 |     inputProc: unsafe extern "C" fn(*mut c_void, *mut u32, *const AudioTimeStamp, u32, u32, *mut AudioBufferList) -> i32,
+     |     ^^^^^^^^^ help: convert the identifier to snake case: `input_proc`
+
+warning: structure field `inputProcRefCon` should have a snake case name
+    --> crates/og-server/src/host.rs:1212:5
+     |
+1212 |     inputProcRefCon: *mut c_void,
+     |     ^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `input_proc_ref_con`
+
+warning: method `reset` is never used
+  --> crates/og-plugin/src/drive.rs:34:8
+   |
+29 | impl ResidualAdaa {
+   | ----------------- method in this implementation
+...
+34 |     fn reset(&mut self) {
+   |        ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `og-server` (lib) generated 32 warnings (run `cargo fix --lib -p og-server` to apply 3 suggestions)
+warning: `og-plugin` (lib) generated 1 warning
+   Compiling og-plugin v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-plugin)
+warning: `og-plugin` (lib test) generated 1 warning (1 duplicate)
+warning: unused variable: `ag_rms`
+   --> crates/og-plugin/tests/acustica_comparison.rs:167:30
+    |
+167 |                 let (ag_max, ag_rms, ag_null) = calculate_null(&l_buf, &ag_out);
+    |                              ^^^^^^ help: if this is intentional, prefix it with an underscore: `_ag_rms`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `cross_max`
+   --> crates/og-plugin/tests/acustica_comparison.rs:168:22
+    |
+168 |                 let (cross_max, _, cross_null) = calculate_null(&og_out, &ag_out);
+    |                      ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_cross_max`
+
+warning: `og-plugin` (test "acustica_comparison") generated 2 warnings (run `cargo fix --test "acustica_comparison" -p og-plugin` to apply 2 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.81s
+     Running unittests src/lib.rs (/private/tmp/claude-501/-Volumes-Developer/512cac0a-8221-411b-b651-7ad7052a67d2/scratchpad/target/debug/deps/og_plugin-4a54a47f5f863d7e)
+
+running 52 tests
+test session::tests::a_server_cannot_crash_the_client_with_oversized_lengths ... ok
+test session::tests::insert_automation_changes_the_next_block ... ok
+test session::tests::audio_callback_does_not_wait_on_a_socket ... ok
+test drive::tests::impulse_peak_matches_quality_latency ... ok
+lilv_world_compare_versions(): warning: Loading new version 2.5 of <urn:opengrid:tubechannel> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): note: Replaces version 2.4 from <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_load_bundle(): warning: Dropping old bundle <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.1 of <https://opengrid.studio/plugins/sp9ceverb> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.0 of <https://github.com/MistaMin/FreEQ> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+timeouts command Some(45s) Some(45s) inbound Some(45s) Some(45s) screen Some(45s) Some(45s) audio Some(500ms) Some(500ms)
+hosted 1.9952624
+slot writes 16 sample 1.9952624
+midi wire events 256 queued 256 sample 1.9952624
+mono add layout "Mono" mask 1 instances 1
+mono left 0.5011872 right 1
+playhead {"bpm":173.0,"playing":true,"ppq":3.25,"samples":999}
+playhead {"bpm":90.0,"playing":false,"ppq":0.5,"samples":10}
+params 1
+param Gain current 0.375 default 0.5
+after set stored 0.625 sample 1.9952624
+test session::tests::command_and_screen_wait_45s_and_audio_waits_500ms ... ok
+test session::tests::assigned_automation_slot_sets_the_hosted_gain ... ok
+test session::tests::insert_midi_rides_the_audio_request ... ok
+test session::tests::insert_exchange_sends_the_host_playhead ... ok
+test live::tests::live_worker_streams_gain_offline_without_socket_calls_on_the_callback ... ok
+test session::tests::add_keeps_the_parameter_list_from_the_worker ... ok
+test spsc::tests::bounded_transfer_and_wraparound ... ok
+au:aufx:0yow:SfTb presets 16
+chain both 1
+bypass slot 0 1.9952624
+unbypass slot 0 1
+after move down params 0.625 0.375
+preset 1 of 16 distance 1
+after move up params 0.375 0.625
+bypass moved slot 0.5011872
+after unload param 0.375 audio 0.5011872
+bypassed remainder 1
+og-server: command 75 held the chain for 294 ms
+test spsc::tests::concurrent_ordering ... ok
+ab b 0.9976312
+ab a 0.12559432
+ab b again 0.9976312
+test tests::ab_toggle_restores_the_console_gain ... ok
+adaa differ 128 wet200 -0.0016160011
+test tests::adaa_differs_from_raw_saturation_and_is_skipped_when_drive_is_off ... ok
+test tests::bypass_ignores_gain ... ok
+bypass replay 0 marker peak 138 value 0.25
+test tests::bypass_keeps_the_drive_delay_and_does_not_replay ... ok
+test tests::drive_changes_level_and_tube_differs_from_clean ... ok
+catalog 2193
+drive early gap 0.21204448 late gap 0.000011920929 moving128 0.68202364 snap128 0.8940681
+test tests::drive_ramps_instead_of_jumping ... ok
+test session::tests::insert_latency_compensates_the_chain ... ok
+plugin status {"err":"","idx":0,"ok":true} for au:aufx:lpas:appl
+reconnect 1.9952624
+selection loaded Some("Builtin-gain") slots 1
+selection gain 1.9952624
+offline 1.9952624
+test session::tests::add_keeps_factory_preset_names_and_can_select_one ... ok
+f64 mismatches 0
+test tests::f64_block_matches_the_f32_process ... ok
+test tests::hostile_parameter_is_clamped ... ok
+test session::tests::insert_plays_the_hosted_gain ... ok
+test tests::input_gain_is_minus_24_db ... ok
+silence -100 -100
+test session::tests::set_server_reconnects_and_remembers_the_endpoint ... ok
+midi queued 256
+test tests::insert_queues_256_midi_events_onto_the_audio_block ... ok
+test tests::mix_selects_the_server_return ... ok
+post-gain input -5.1085024 output -25.108501 right -5.1085024
+nan stored -12 inf stored 6 heard 0.25059363 kept 0.12559432 replaced 0.9976312
+test tests::non_finite_parameter_write_is_ignored ... ok
+quality 0 latency 128 peak 129 value 0.76457435
+quality 1 latency 128 peak 128 value 0.67114747
+quality 2 latency 128 peak 128 value 0.67106956
+test tests::oversampled_drive_keeps_the_reported_latency ... ok
+test session::tests::selection_loads_catalog_plugin_n_minus_one ... ok
+rejected left 2.552287 right 2.552287 ramp 2.552287
+accepted 15.848933
+test tests::prepare_rejects_a_rate_block_or_channel_count_outside_the_create_limits ... ok
+smooth mono 2.552287 left 2.552287 right 2.552287 expected 2.552287
+test tests::smoother_steps_once_per_sample_with_a_10_ms_pole ... ok
+test tests::oversampled_drive_stays_finite ... ok
+fresh 0.25
+stale heard false sample128 0.5
+test tests::stale_wet_tag_is_dropped ... ok
+activeServer studio.example:55100
+loadedPlugins Some(0)
+restored 10.0.0.8:55056
+test tests::state_remembers_the_active_server ... ok
+row ["Builtin-gain","Builtin-gain","6",null,[],true,"Mono",1,54,"",true,4]
+v2 layout Stereo mono 0 latency 0 side false os 1
+test tests::state_records_loaded_plugins ... ok
+version7 loaded true output Some(6.0) drive Some(2.5)
+saved {"activeServer":"127.0.0.1:55056","bypass":false,"drive":2.5,"driveCharacter":0.0,"driveQuality":0.0,"inputGain":0.0,"latencyProfile":0.0,"loadedPlugins":[],"outputGain":6.0,"selectedPlugin":0.0,"version":7,"wetDryMix":100.0}
+test tests::state_version_is_7_and_versions_2_through_7_load ... ok
+multi-mono add layout "Multi-Mono" mask 1 instances 2
+mono left -5.1085024 right -5.1085024
+multi-mono params channel0 0.625 channel1 0.375
+multi-mono mask 1 left 1.9952624 right 1
+test session::tests::offline_render_waits_for_the_server_instead_of_dry ... ok
+multi-mono mask 2 left 1 right 0.5011872
+test tests::transport_budget_uses_32_through_8192_and_falls_back_to_256 ... ok
+automation slots 16
+test tests::unassigned_automation_slots_stay_zero ... ok
+local underruns 0
+missed underruns 1
+delivered underruns 2
+test tests::underruns_increment_only_when_the_ready_chain_misses_wet ... ok
+test tests::unity_is_delayed_and_otherwise_unchanged ... ok
+test tests::vu_reads_silence_and_a_sine ... ok
+bypass heard 0.05 meter -5.1085024
+test session::tests::insert_add_sends_layout_and_the_channel_mask ... ok
+replayed bypass 1
+test session::tests::insert_loads_unloads_bypasses_and_reorders_the_chain ... ok
+panel true max_x 618.3601 slot true
+test tests::editor_is_720_by_420_and_draws_chain_buttons ... ok
+status load 15.438248 shown 15% server true cpu true
+test tests::state_roundtrip_and_editor_draw ... ok
+drawn in-l true in-r true
+test tests::input_meter_follows_post_gain_not_the_wet_return ... ok
+og-server: command 75 held the chain for 1124 ms
+latency 0 -> 12
+screen 64x16 bytes 214 nonzero 144
+mouse parameter push (0, 0, 1.0, 0)
+key push [125]
+key parameter push (0, 0, 0.75, 0)
+active0 cutoff true time false
+test tests::status_bar_shows_the_server_and_the_worker_cpu ... ok
+active1 cutoff false time true
+test tests::editor_draws_generic_knobs_for_the_active_plugin ... ok
+staged 1.9952624 1.9952624 heard 1.9952624 callback 0 latency 128
+bypass send 1.9952624 heard 0
+test session::tests::insert_reads_command_in_and_the_screen_socket ... ok
+test tests::input_gain_is_applied_before_the_block_is_sent ... ok
+
+test result: ok. 52 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.84s
+
+     Running tests/acustica_comparison.rs (/private/tmp/claude-501/-Volumes-Developer/512cac0a-8221-411b-b651-7ad7052a67d2/scratchpad/target/debug/deps/acustica_comparison-2ad7bc12cef7cd62)
+
+running 3 tests
+
+=======================================================
+OVERSAMPLING SWEEP: WHITE3ZL (1x, 2x, 4x)
+=======================================================
+
+=======================================================
+EVALUATING SIDE-BY-SIDE: Acustica Audio: WHITE3ZL
+=======================================================
+
+=======================================================
+SERIAL CHAIN: WHITE3ZL -> AMBER4ZL
+=======================================================
+Attempting to load VST: /Library/Audio/Plug-Ins/VST3/WHITE3ZL.vst3/Contents/Resources/ACQUA.vst
+Creating VST instance: ACQUA
+Initialising VST: ACQUA (V1.2.0.0)
+Creating VST instance: ACQUA
+  1x Mode: Latency = 66 samples | Peak = 0.7673
+  2x Mode: Latency = 68 samples (+2 samples) | Max Diff = 1.1132 | RMS Diff = 0.4421
+  4x Mode: Latency = 69 samples (+3 samples) | Max Diff = 1.2581 | RMS Diff = 0.4495
+test test_acustica_oversampling ... ok
+Initialising VST: ACQUA (V1.2.0.0)
+Attempting to load VST: /Library/Audio/Plug-Ins/VST3/AMBER4ZL.vst3/Contents/Resources/ACQUA.vst
+Waiting 2 seconds for Acqua background workers to settle...
+Creating VST instance: ACQUA
+Initialising VST: ACQUA (1.2.0.0)
+Waiting 2 seconds for chained Acqua impulse models to initialize...
+  [Baseline] Block 0 | OG vs Local: MaxErr=5.96e-8, RMS=5.69e-9, Null=-164.90 dBFS
+  [Baseline] Block 1 | OG vs Local: MaxErr=5.96e-8, RMS=6.35e-9, Null=-163.94 dBFS
+  [Baseline] Block 2 | OG vs Local: MaxErr=5.96e-8, RMS=5.23e-9, Null=-165.63 dBFS
+  [Baseline] Block 3 | OG vs Local: MaxErr=5.96e-8, RMS=5.39e-9, Null=-165.36 dBFS
+  [Baseline] Block 4 | OG vs Local: MaxErr=5.96e-8, RMS=6.29e-9, Null=-164.03 dBFS
+  Plugin exposes 32 parameters in OpenGridder
+  Modulating parameter idx 0 to 0.75
+  [Modulated] Param 0 = 0.75 | OG vs Local: MaxErr=5.96e-8, Null=-167.66 dBFS
+
+=======================================================
+EVALUATING SIDE-BY-SIDE: Acustica Audio: AMBER4ZL
+=======================================================
+Creating VST instance: ACQUA
+Initialising VST: ACQUA (1.2.0.0)
+Waiting 2 seconds for Acqua background workers to settle...
+  [Chain] Block 0 | OG vs Local Chain: MaxErr=5.96e-8, Null=-163.02 dBFS
+  [Chain] Block 1 | OG vs Local Chain: MaxErr=5.96e-8, Null=-164.73 dBFS
+  [Chain] Block 2 | OG vs Local Chain: MaxErr=2.98e-8, Null=-167.30 dBFS
+  [Chain] Block 3 | OG vs Local Chain: MaxErr=5.96e-8, Null=-166.38 dBFS
+  [Chain] Block 4 | OG vs Local Chain: MaxErr=2.98e-8, Null=-166.56 dBFS
+test test_acustica_serial_chain ... ok
+  [Baseline] Block 0 | OG vs Local: MaxErr=0.00e0, RMS=0.00e0, Null=-200.00 dBFS
+  [Baseline] Block 1 | OG vs Local: MaxErr=0.00e0, RMS=0.00e0, Null=-200.00 dBFS
+  [Baseline] Block 2 | OG vs Local: MaxErr=0.00e0, RMS=0.00e0, Null=-200.00 dBFS
+  [Baseline] Block 3 | OG vs Local: MaxErr=0.00e0, RMS=0.00e0, Null=-200.00 dBFS
+  [Baseline] Block 4 | OG vs Local: MaxErr=0.00e0, RMS=0.00e0, Null=-200.00 dBFS
+  Plugin exposes 17 parameters in OpenGridder
+  Modulating parameter idx 0 to 0.70
+  [Modulated] Param 0 = 0.70 | OG vs Local: MaxErr=0.00e0, Null=-200.00 dBFS
+
+=======================================================
+EVALUATING SIDE-BY-SIDE: Acustica Audio: WHITE3
+=======================================================
+Attempting to load VST: /Library/Audio/Plug-Ins/VST3/WHITE3.vst3/Contents/Resources/ACQUA.vst
+Creating VST instance: ACQUA
+Initialising VST: ACQUA (V1.2.0.0)
+Waiting 2 seconds for Acqua background workers to settle...
+  [Baseline] Block 0 | OG vs Local: MaxErr=1.79e-7, RMS=7.69e-8, Null=-142.28 dBFS
+  [Baseline] Block 1 | OG vs Local: MaxErr=1.79e-7, RMS=8.04e-8, Null=-141.89 dBFS
+  [Baseline] Block 2 | OG vs Local: MaxErr=1.79e-7, RMS=8.28e-8, Null=-141.64 dBFS
+  [Baseline] Block 3 | OG vs Local: MaxErr=2.38e-7, RMS=8.81e-8, Null=-141.10 dBFS
+  [Baseline] Block 4 | OG vs Local: MaxErr=2.38e-7, RMS=5.29e-8, Null=-145.53 dBFS
+  Plugin exposes 32 parameters in OpenGridder
+  Modulating parameter idx 0 to 0.80
+  [Modulated] Param 0 = 0.80 | OG vs Local: MaxErr=2.98e-8, Null=-170.06 dBFS
+test test_acustica_side_by_side_null_and_modulation ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.64s
+
+     Running tests/client_contract.rs (/private/tmp/claude-501/-Volumes-Developer/512cac0a-8221-411b-b651-7ad7052a67d2/scratchpad/target/debug/deps/client_contract-b660adba81707369)
+
+running 10 tests
+test selection_range_0_to_128_exposed_and_clamped ... ok
+test host_latency_acceptance_gate_block_growth_and_manual_latency ... ok
+test all_console_state_keys_roundtrip_in_json_and_ag1 ... ok
+test default_endpoint_and_protocol_mismatch_rejection ... ok
+test rejected_state_is_transactional_and_nonfinite_ag1_is_rejected ... ok
+test drive_law_and_bit_transparency_threshold ... ok
+test intermediate_mix_is_linear_and_output_trim_follows_drive ... ok
+test profiles_and_bypass_threshold_have_the_declared_audio_behavior ... ok
+test output_vu_settles_on_sine_and_silence ... ok
+test editor_drawing_elements_knobs_labels_and_vu_meters ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+
+     Running tests/comprehensive_comparison.rs (/private/tmp/claude-501/-Volumes-Developer/512cac0a-8221-411b-b651-7ad7052a67d2/scratchpad/target/debug/deps/comprehensive_comparison-1b10b59daa84fa18)
+
+running 5 tests
+Skipping comparison test: requires og-server on 55056 and AudioGridderServer on 55057
+Skipping comparison test: requires og-server on 55056 and AudioGridderServer on 55057
+Skipping comparison test: requires og-server on 55056 and AudioGridderServer on 55057
+Skipping comparison test: requires og-server on 55056 and AudioGridderServer on 55057
+test test_5_steady_state_audio ... ok
+test test_2_parameter_sweeps_and_modulation ... ok
+test test_3_multislot_and_multi_instance_concurrency ... ok
+test test_1_third_party_null_comparison ... ok
+Skipping comparison test: requires og-server on 55056 and AudioGridderServer on 55057
+test test_4_oversampling_sweeps ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/formats.rs (/private/tmp/claude-501/-Volumes-Developer/512cac0a-8221-411b-b651-7ad7052a67d2/scratchpad/target/debug/deps/formats-7c24d567cea4a9f9)
+
+running 1 test
+test insert_formats_export_real_entry_points ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.54s
+
+     Running tests/live_allocations.rs (/private/tmp/claude-501/-Volumes-Developer/512cac0a-8221-411b-b651-7ad7052a67d2/scratchpad/target/debug/deps/live_allocations-1102a8e3c3213e1d)
+
+running 1 test
+lilv_world_compare_versions(): warning: Loading new version 2.5 of <urn:opengrid:tubechannel> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): note: Replaces version 2.4 from <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_load_bundle(): warning: Dropping old bundle <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.1 of <https://opengrid.studio/plugins/sp9ceverb> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.0 of <https://github.com/MistaMin/FreEQ> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+og-server: slow audio block: processing 0.0 ms (block is 1.3 ms), waited 239.4 ms for the chain
+test live_callback_recycles_packets_without_rust_heap_activity ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s
+
+     Running tests/meter_ballistics.rs (/private/tmp/claude-501/-Volumes-Developer/512cac0a-8221-411b-b651-7ad7052a67d2/scratchpad/target/debug/deps/meter_ballistics-de12eb257946546c)
+
+running 4 tests
+calibration 44100 Hz rate 100 Hz: -9.031 dB (expected -9.031)
+rise 44100 Hz: 99 % at 300.4 ms, overshoot 1.29 %
+test left_and_right_needles_are_independent_and_overload_does_not_wrap ... ok
+fall to 1 % of the reading: Some(301.33334) ms
+test fall_after_the_tone_stops_and_silence_floor ... ok
+calibration 44100 Hz rate 1000 Hz: -9.031 dB (expected -9.031)
+rise 48000 Hz: 99 % at 301.3 ms, overshoot 1.29 %
+calibration 44100 Hz rate 10000 Hz: -9.031 dB (expected -9.031)
+calibration 48000 Hz rate 100 Hz: -9.031 dB (expected -9.031)
+rise 96000 Hz: 99 % at 300.7 ms, overshoot 1.29 %
+test step_rise_reaches_99_percent_in_300_ms_with_small_overshoot ... ok
+calibration 48000 Hz rate 1000 Hz: -9.043 dB (expected -9.031)
+calibration 48000 Hz rate 10000 Hz: -9.076 dB (expected -9.031)
+calibration 96000 Hz rate 100 Hz: -9.031 dB (expected -9.031)
+calibration 96000 Hz rate 1000 Hz: -9.034 dB (expected -9.031)
+calibration 96000 Hz rate 10000 Hz: -9.041 dB (expected -9.031)
+test a_steady_sine_reads_its_rms_at_three_frequencies_and_rates ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+
+     Running tests/third_party_null_test.rs (/private/tmp/claude-501/-Volumes-Developer/512cac0a-8221-411b-b651-7ad7052a67d2/scratchpad/target/debug/deps/third_party_null_test-320aa534ca14131e)
+
+running 1 test
+lilv_world_compare_versions(): warning: Loading new version 2.5 of <urn:opengrid:tubechannel> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): note: Replaces version 2.4 from <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_load_bundle(): warning: Dropping old bundle <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.1 of <https://opengrid.studio/plugins/sp9ceverb> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.0 of <https://github.com/MistaMin/FreEQ> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+
+Testing plugin: AULowpass (au:aufx:lpas:appl)
+  -> Max absolute error: 0.000000e0
+  -> RMS error:          0.000000e0
+  -> Null depth:         -200.00 dBFS
+
+Testing plugin: AUDelay (au:aufx:dely:appl)
+  -> Max absolute error: 0.000000e0
+  -> RMS error:          0.000000e0
+  -> Null depth:         -200.00 dBFS
+
+Testing plugin: AUPeakLimiter (au:aufx:lmtr:appl)
+  -> Max absolute error: 0.000000e0
+  -> RMS error:          0.000000e0
+  -> Null depth:         -200.00 dBFS
+
+Testing plugin: Blue Channel (au:aufx:BlCh:OpGr)
+  -> Max absolute error: 0.000000e0
+  -> RMS error:          0.000000e0
+  -> Null depth:         -200.00 dBFS
+
+ALL THIRD-PARTY CANDIDATES NULLED PERFECTLY AGAINST LOCAL NORMAL SLOTS!
+test third_party_plugin_remote_vs_local_null_test ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+

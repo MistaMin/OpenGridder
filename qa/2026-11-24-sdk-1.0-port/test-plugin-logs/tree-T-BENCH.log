@@ -1,0 +1,40 @@
+$ cargo run --release --example bench -- --baseline bench/baseline.json
+(cwd /Volumes/Developer/OpenGrid/OpenGridder/crates/og-plugin)
+
+    Finished `release` profile [optimized] target(s) in 0.04s
+     Running `/Volumes/Developer/OpenGrid/OpenGridder/target/release/examples/bench --baseline bench/baseline.json`
+bench: OpenGridder (2000 blocks per case, release build)
+rate        block  ch layout           median %      p99 %      max %
+44100          32   2 Stereo             0.1953     0.5054   774.3512
+44100          64   2 Stereo             0.1981     0.4679    32.9458
+44100         256   2 Stereo             0.1974     0.4874     5.9188
+44100         512   2 Stereo             0.1967     0.5911     5.0119
+44100        1024   2 Stereo             0.1968     0.4660     9.9196
+48000          32   2 Stereo             0.2125     0.2313     0.5062
+48000          64   2 Stereo             0.2125     0.2250     0.2406
+48000         256   2 Stereo             0.2141     0.2297    14.4703
+48000         512   2 Stereo             0.2145     0.5391    37.9684
+48000        1024   2 Stereo             0.2150     0.5168    17.6865
+96000          32   2 Stereo             0.4251     0.4875     0.5001
+96000          64   2 Stereo             0.4313     0.4626   488.3000
+96000         256   2 Stereo             0.4297     1.0266    44.5312
+96000         512   2 Stereo             0.4289     1.8601   124.7305
+96000        1024   2 Stereo             0.4289     1.0355    18.5289
+compare (tolerance 25%):
+case                     base median % new median %    ratio  verdict
+44100Hz/32fr/2ch               0.1665       0.1953     1.17  same
+44100Hz/64fr/2ch               0.1665       0.1981     1.19  same
+44100Hz/256fr/2ch              0.1665       0.1974     1.19  same
+44100Hz/512fr/2ch              0.1665       0.1967     1.18  same
+44100Hz/1024fr/2ch             0.1665       0.1968     1.18  same
+48000Hz/32fr/2ch               0.1812       0.2125     1.17  same
+48000Hz/64fr/2ch               0.1813       0.2125     1.17  same
+48000Hz/256fr/2ch              0.1813       0.2141     1.18  same
+48000Hz/512fr/2ch              0.1812       0.2145     1.18  same
+48000Hz/1024fr/2ch             0.1813       0.2150     1.19  same
+96000Hz/32fr/2ch               0.3624       0.4251     1.17  same
+96000Hz/64fr/2ch               0.3625       0.4313     1.19  same
+96000Hz/256fr/2ch              0.3625       0.4297     1.19  same
+96000Hz/512fr/2ch              0.3625       0.4289     1.18  same
+96000Hz/1024fr/2ch             0.3625       0.4289     1.18  same
+no regression

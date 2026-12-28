@@ -1,0 +1,7 @@
+$ cargo clippy --all-targets -- -D warnings
+(cwd /Volumes/Developer/OpenGrid/OpenGridder/crates/og-plugin)
+
+   Compiling og-server v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-server)
+    Checking og-protocol v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-protocol)
+    Checking og-plugin v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-plugin)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.83s
