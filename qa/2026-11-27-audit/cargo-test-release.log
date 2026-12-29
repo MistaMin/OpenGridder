@@ -1,0 +1,502 @@
+   Compiling og-formats v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-formats)
+   Compiling og-server v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-server)
+   Compiling og-insert v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-insert)
+    Finished `release` profile [optimized] target(s) in 11.69s
+     Running unittests src/lib.rs (target/release/deps/og_formats-9bb0e5d538a52240)
+
+running 5 tests
+test bridge::review_tests::cocoa_editor_writes_only_console_parameters ... ok
+test bridge::review_tests::midi_and_full_position_reach_the_audio_owned_instance ... ok
+test bridge::review_tests::latency_profile_change_is_visible_before_the_next_audio_block ... ok
+test clap::tests::clap_factory_exposes_console_automation_and_restores_state ... ok
+test bridge::review_tests::editor_meters_read_the_audio_not_the_gain_knobs ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running unittests src/lib.rs (target/release/deps/og_insert-262912c1524ad82e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/og-lv2-ttl.rs (target/release/deps/og_lv2_ttl-f1521024233b6431)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/release/deps/og_legacy-78e32b67bb85735b)
+
+running 4 tests
+test tests::schedule_returns_audio_sixteen_blocks_later ... ok
+test packets::tests::response_validates_epoch_status_frame_and_full_descriptor ... ok
+test tests::q123_clips_rounds_and_rejects_nonfinite ... ok
+test packets::tests::descriptors_preserve_every_signed_pcm_word_and_reject_partial_returns ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/release/deps/og_legacy-c17251f3dc198219)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/rtas.rs (target/release/deps/rtas-32f250e54b2db96c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/tdm.rs (target/release/deps/tdm-6a8561d47fbc897b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/transport.rs (target/release/deps/transport-2fd1f081eb4a78d6)
+
+running 13 tests
+test legacy_bridge_nonfinite_is_silence_while_strict_pcm_still_rejects ... ok
+test legacy_contract_l6_l7_l8_l9_assertions ... ok
+test l10_rtas_and_tdm_are_separate_binaries ... ok
+test returned_blocks_play_in_capture_order ... ok
+test missing_earlier_return_cannot_consume_ready_future_audio ... ok
+test core_sharing_four_stereo_streams_isolation_and_stress ... ok
+test reset_epoch_duplicate_wrong_length_and_unsolicited_return ... ok
+test core_sharing_multi_stream_isolation_and_independent_lifecycle ... ok
+test playback_schedule_latency_sweep_and_deterministic_underrun ... ok
+test bounded_queue_overflow_recovery_and_unserviced_deadlines ... ok
+test signed_pcm_endpoints_and_wire_format ... ok
+test timeslot_channel_order_and_silent_unused_slots ... ok
+test underrun_retires_late_audio_without_repeating_previous_block ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/release/deps/og_plugin-0d490d0ed24bbe9c)
+
+running 57 tests
+test drive::tests::curve_is_the_sdk_saturator_and_its_antiderivative ... ok
+test drive::tests::impulse_peak_matches_quality_latency ... ok
+test session::tests::a_server_cannot_crash_the_client_with_oversized_lengths ... ok
+test lanes::tests::a_full_pool_reports_what_does_not_fit ... ok
+test lanes::tests::every_automatable_parameter_gets_a_slot_that_survives_reordering ... ok
+test session::tests::audio_callback_does_not_wait_on_a_socket ... ok
+test session::tests::insert_automation_changes_the_next_block ... ok
+lilv_world_compare_versions(): warning: Loading new version 2.5 of <urn:opengrid:tubechannel> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): note: Replaces version 2.4 from <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_load_bundle(): warning: Dropping old bundle <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.1 of <https://opengrid.studio/plugins/sp9ceverb> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.0 of <https://github.com/MistaMin/FreEQ> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+test drive::tests::loud_noise_at_full_drive_stays_bounded_at_every_quality ... ok
+test session::tests::insert_exchange_sends_the_host_playhead ... ok
+test session::tests::insert_latency_compensates_the_chain ... ok
+test session::tests::command_and_screen_wait_45s_and_audio_waits_500ms ... ok
+test session::tests::a_parameter_change_in_the_audio_request_applies_to_that_block ... ok
+test live::tests::live_worker_streams_gain_offline_without_socket_calls_on_the_callback ... ok
+test insert::tests::the_sdk_insert_reaches_a_server_names_its_slots_and_automates_them ... ok
+test session::tests::add_keeps_the_parameter_list_from_the_worker ... ok
+test spsc::tests::bounded_transfer_and_wraparound ... ok
+test session::tests::insert_midi_rides_the_audio_request ... ok
+test session::tests::insert_add_sends_layout_and_the_channel_mask ... ok
+test tests::ab_toggle_restores_the_console_gain ... ok
+test tests::adaa_differs_from_raw_saturation_and_is_skipped_when_drive_is_off ... ok
+test tests::bypass_ignores_gain ... ok
+test tests::bypass_keeps_the_drive_delay_and_does_not_replay ... ok
+test tests::drive_ramps_instead_of_jumping ... ok
+test tests::drive_changes_level_and_tube_differs_from_clean ... ok
+test session::tests::insert_plays_the_hosted_gain ... ok
+test tests::f64_block_matches_the_f32_process ... ok
+test tests::hostile_parameter_is_clamped ... ok
+test session::tests::set_server_reconnects_and_remembers_the_endpoint ... ok
+test session::tests::insert_loads_unloads_bypasses_and_reorders_the_chain ... ok
+test session::tests::offline_render_waits_for_the_server_instead_of_dry ... ok
+test session::tests::selection_loads_catalog_plugin_n_minus_one ... ok
+test tests::input_gain_is_minus_24_db ... ok
+test tests::insert_queues_256_midi_events_onto_the_audio_block ... ok
+test tests::mix_selects_the_server_return ... ok
+test tests::only_host_changes_to_automation_slots_are_sent ... ok
+test tests::non_finite_parameter_write_is_ignored ... ok
+test tests::oversampled_drive_keeps_the_reported_latency ... ok
+test spsc::tests::concurrent_ordering ... ok
+test tests::oversampled_drive_stays_finite ... ok
+test tests::prepare_rejects_a_rate_block_or_channel_count_outside_the_create_limits ... ok
+test tests::stale_wet_tag_is_dropped ... ok
+test tests::state_records_loaded_plugins ... ok
+test tests::smoother_steps_once_per_sample_with_a_10_ms_pole ... ok
+test tests::state_remembers_the_active_server ... ok
+test tests::state_version_is_7_and_versions_2_through_7_load ... ok
+test tests::underruns_increment_only_when_the_ready_chain_misses_wet ... ok
+test tests::unity_is_delayed_and_otherwise_unchanged ... ok
+test tests::transport_budget_uses_32_through_8192_and_falls_back_to_256 ... ok
+test tests::vu_reads_silence_and_a_sine ... ok
+test tests::input_gain_is_applied_before_the_block_is_sent ... ok
+test tests::state_roundtrip_and_editor_draw ... ok
+test tests::input_meter_follows_post_gain_not_the_wet_return ... ok
+test tests::editor_is_720_by_420_and_draws_chain_buttons ... ok
+test tests::editor_draws_generic_knobs_for_the_active_plugin ... ok
+test tests::status_bar_shows_the_server_and_the_worker_cpu ... ok
+test session::tests::add_keeps_factory_preset_names_and_can_select_one ... ok
+test session::tests::insert_reads_command_in_and_the_screen_socket ... ok
+
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.25s
+
+     Running tests/acustica_comparison.rs (target/release/deps/acustica_comparison-ef029e4cd1d9a31e)
+
+running 3 tests
+Attempting to load VST: /Library/Audio/Plug-Ins/VST3/WHITE3ZL.vst3/Contents/Resources/ACQUA.vst
+Creating VST instance: ACQUA
+Initialising VST: ACQUA (V1.2.0.0)
+Creating VST instance: ACQUA
+test test_acustica_oversampling ... ok
+Initialising VST: ACQUA (V1.2.0.0)
+Attempting to load VST: /Library/Audio/Plug-Ins/VST3/AMBER4ZL.vst3/Contents/Resources/ACQUA.vst
+Creating VST instance: ACQUA
+Initialising VST: ACQUA (1.2.0.0)
+Creating VST instance: ACQUA
+Initialising VST: ACQUA (1.2.0.0)
+test test_acustica_serial_chain ... ok
+Attempting to load VST: /Library/Audio/Plug-Ins/VST3/WHITE3.vst3/Contents/Resources/ACQUA.vst
+Creating VST instance: ACQUA
+Initialising VST: ACQUA (V1.2.0.0)
+test test_acustica_side_by_side_null_and_modulation ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.82s
+
+     Running tests/client_contract.rs (target/release/deps/client_contract-de4c645ae388c3a4)
+
+running 10 tests
+test selection_range_0_to_128_exposed_and_clamped ... ok
+test all_console_state_keys_roundtrip_in_json_and_ag1 ... ok
+test intermediate_mix_is_linear_and_output_trim_follows_drive ... ok
+test profiles_and_bypass_threshold_have_the_declared_audio_behavior ... ok
+test drive_law_and_bit_transparency_threshold ... ok
+test host_latency_acceptance_gate_block_growth_and_manual_latency ... ok
+test rejected_state_is_transactional_and_nonfinite_ag1_is_rejected ... ok
+test default_endpoint_and_protocol_mismatch_rejection ... ok
+test output_vu_settles_on_sine_and_silence ... ok
+test editor_drawing_elements_knobs_labels_and_vu_meters ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/comprehensive_comparison.rs (target/release/deps/comprehensive_comparison-495ffafdb91213de)
+
+running 5 tests
+test test_2_parameter_sweeps_and_modulation ... ok
+test test_1_third_party_null_comparison ... ok
+test test_3_multislot_and_multi_instance_concurrency ... ok
+test test_5_steady_state_audio ... ok
+test test_4_oversampling_sweeps ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/conformance.rs (target/release/deps/conformance-af9234ff0681cff4)
+
+running 1 test
+test conforms ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+
+     Running tests/formats.rs (target/release/deps/formats-c6178c82272655b4)
+
+running 1 test
+test insert_formats_export_real_entry_points ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests/host_behaviour.rs (target/release/deps/host_behaviour-dc50d937ff6bbe26)
+
+running 3 tests
+test every_frame_count_up_to_the_buffer_length_works ... ok
+test process_before_prepare_is_defined ... ok
+test a_rate_change_without_a_reset_keeps_working ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/live_allocations.rs (target/release/deps/live_allocations-c5372ed58e7c1c06)
+
+running 1 test
+lilv_world_compare_versions(): warning: Loading new version 2.5 of <urn:opengrid:tubechannel> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): note: Replaces version 2.4 from <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_load_bundle(): warning: Dropping old bundle <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.1 of <https://opengrid.studio/plugins/sp9ceverb> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.0 of <https://github.com/MistaMin/FreEQ> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+test live_callback_recycles_packets_without_rust_heap_activity ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.75s
+
+     Running tests/meter_ballistics.rs (target/release/deps/meter_ballistics-f30c4d686b73c1da)
+
+running 4 tests
+test left_and_right_needles_are_independent_and_overload_does_not_wrap ... ok
+test fall_after_the_tone_stops_and_silence_floor ... ok
+test step_rise_reaches_99_percent_in_300_ms_with_small_overshoot ... ok
+test a_steady_sine_reads_its_rms_at_three_frequencies_and_rates ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/soak.rs (target/release/deps/soak-8607e93ad7294db5)
+
+running 2 tests
+test fuzz_strict ... ignored
+test soak_many_seeds ... ignored
+
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/third_party_null_test.rs (target/release/deps/third_party_null_test-b11ff18bbc624f7c)
+
+running 1 test
+lilv_world_compare_versions(): warning: Loading new version 2.5 of <urn:opengrid:tubechannel> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): note: Replaces version 2.4 from <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_load_bundle(): warning: Dropping old bundle <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.1 of <https://opengrid.studio/plugins/sp9ceverb> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.0 of <https://github.com/MistaMin/FreEQ> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+test third_party_plugin_remote_vs_local_null_test ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s
+
+     Running unittests src/lib.rs (target/release/deps/og_protocol-a546158a45a54bc2)
+
+running 13 tests
+test command::tests::msgpack_map_matches_the_fixmap_encoding ... ok
+test command::tests::length_prefix_survives_negative_and_huge_sizes ... ok
+test tests::audio_block_roundtrip_is_planar_f32 ... ok
+test command::hostile_msgpack::huge_counts_and_deep_nesting_are_refused ... ok
+test command::tests::opengridder_extension_values ... ok
+test command::tests::header_and_payloads_roundtrip ... ok
+test tests::handshake_keeps_the_v13_offsets ... ok
+test command::tests::type_numbers_match_message_hpp ... ok
+test command::tests::msgpack_extended_types_decode_properly ... ok
+test realtime::tests::audio_thread_gets_the_time_constraint_policy ... ok
+test tests::sidechain_and_wide_layouts_are_refused ... ok
+test tests::protocol_codecs_and_wire_offsets_roundtrip ... ok
+test token::tests::zero_and_junk_are_not_tokens ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/release/deps/og_server-f5eba416befc8a3e)
+
+running 64 tests
+test bundle_scan::tests::relaxed_json_drops_comments_and_trailing_commas ... ok
+test bundle_scan::tests::moduleinfo_lists_audio_module_classes ... ok
+lilv_world_compare_versions(): warning: Loading new version 2.5 of <urn:opengrid:tubechannel> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): note: Replaces version 2.4 from <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_load_bundle(): warning: Dropping old bundle <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.1 of <https://opengrid.studio/plugins/sp9ceverb> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.0 of <https://github.com/MistaMin/FreEQ> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+test chain::tests::oversampling_stopband_rejects_the_image_and_latency_is_small_and_stable ... ok
+test chain::tests::oversampling_passband_is_flat_at_every_rate_and_factor ... ok
+test chain::tests::multi_mono_mask_uses_a_separate_instance_per_channel ... ok
+test chain::tests::a_failed_load_does_not_swallow_the_next_restore ... ok
+test chain::tests::mono_layout_leaves_the_unselected_channel_dry ... ok
+test chain::tests::add_plugin_replies_with_result_presets_and_parameters ... ok
+test chain::tests::the_open_editor_follows_its_slot_through_delete_and_move ... ok
+test feature_tests::double_precision_block_keeps_a_value_f32_cannot_hold ... ok
+test feature_tests::h5_clap_effect_scan_and_host_in_catalog ... ok
+test feature_tests::any_message_gets_no_reply_and_the_next_command_still_answers ... ok
+test feature_tests::editor_image_and_mouse_change_the_hosted_plugin ... ok
+test feature_tests::editor_mouse_pushes_a_gesture_around_the_value ... ok
+test feature_tests::editor_mouse_pushes_parameter_value_on_command_in ... ok
+lilv_world_compare_versions(): warning: Loading new version 2.5 of <urn:opengrid:tubechannel> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): note: Replaces version 2.4 from <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_load_bundle(): warning: Dropping old bundle <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.1 of <https://opengrid.studio/plugins/sp9ceverb> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.0 of <https://github.com/MistaMin/FreEQ> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+test feature_tests::cpu_load_reports_host_percent ... ok
+test feature_tests::msgpack_parser_reads_the_protocol_writer ... ok
+test feature_tests::multi_slot_chain_bypasses_reorders_and_roundtrips_a_parameter ... ok
+test feature_tests::narrow_buffer_follows_the_active_channel_map ... ok
+test feature_tests::get_all_parameter_values_lists_every_hosted_parameter ... ok
+test feature_tests::key_on_the_open_editor_steps_a_parameter ... ok
+test feature_tests::handshake_block_size_limits_the_hosted_block ... ok
+test feature_tests::close_box_pushes_hide_plugin_and_client_hide_is_not_echoed ... ok
+test feature_tests::oversampling_changes_the_impulse_and_the_latency ... ok
+test feature_tests::plugin_list_hides_instruments_until_the_filter_flag_is_set ... ok
+test feature_tests::plugin_list_layouts_follow_the_session_output_count ... ok
+test feature_tests::quit_closes_the_worker ... ok
+test feature_tests::factory_preset_on_channel_zero_changes_a_hosted_plugin ... ok
+test feature_tests::requested_channels_and_samples_widen_the_processed_block ... ok
+test feature_tests::clipboard_and_capture_area_follow_the_open_editor ... ok
+test feature_tests::midi_note_on_an_instrument_is_not_silent ... ok
+test feature_tests::open_editor_reports_screen_bounds ... ok
+test feature_tests::plugin_settings_round_trip_is_a_parameter_chunk ... ok
+test feature_tests::processed_midi_returns_on_the_audio_response ... ok
+test feature_tests::lv2_effect_is_not_a_copy_of_the_input ... ok
+test feature_tests::loaded_plugin_pushes_status_on_command_in ... ok
+lilv_world_compare_versions(): warning: Loading new version 2.5 of <urn:opengrid:tubechannel> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): note: Replaces version 2.4 from <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_load_bundle(): warning: Dropping old bundle <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.1 of <https://opengrid.studio/plugins/sp9ceverb> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.0 of <https://github.com/MistaMin/FreEQ> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+test feature_tests::rescan_and_restart_control_the_catalog ... ok
+test feature_tests::worker_playhead_follows_each_audio_block ... ok
+test feature_tests::unknown_command_gets_no_reply_and_the_next_command_still_answers ... ok
+test feature_tests::unbypass_restores_the_bypassed_gain ... ok
+test host::tests::scan_includes_an_apple_effect ... ok
+test mdns::tests::h15_mdns_service_responder_broadcasts_info ... ok
+test menu::tests::h12_server_menu_and_cli_status_commands ... ok
+test native::name_tests::native_names_come_from_the_bundle_not_a_parameter ... ok
+test scanner::tests::h9_scan_crash_deadman_blacklists_culprit_plugin ... ok
+test screen::rect_tests::a_large_change_is_sent_again_once_settled ... ok
+test screen::rect_tests::first_picture_is_whole_then_only_the_changed_rectangle ... ok
+test tests::an_idle_connection_does_not_block_the_next_client ... ok
+test tests::hosted_gain_is_minus_6_db ... ok
+test tests::sidechain_and_wide_layouts_close_without_an_answer ... ok
+test tests::the_handshake_moves_the_client_to_a_worker_port ... ok
+test vst2::tests::h3_vst2_scan_and_host_satisfies_contract_with_explicit_status ... ok
+test feature_tests::scanned_third_party_effect_is_not_a_copy_of_the_input ... ok
+test host::tests::apple_effect_host_callbacks_report_the_block_position ... ok
+test host::tests::apple_effect_is_not_a_copy_of_the_input ... ok
+test host::tests::dls_note_on_is_not_silent ... ok
+lilv_world_compare_versions(): warning: Loading new version 2.5 of <urn:opengrid:tubechannel> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): note: Replaces version 2.4 from <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_load_bundle(): warning: Dropping old bundle <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.1 of <https://opengrid.studio/plugins/sp9ceverb> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.0 of <https://github.com/MistaMin/FreEQ> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+test worker::tests::accept_loop_hosts_a_second_client_while_the_first_worker_is_open ... ok
+test worker::tests::four_sockets_add_a_gain_and_process_audio ... ok
+test feature_tests::server_forwards_applied_key_on_command_in ... ok
+test feature_tests::vst3_effect_is_not_a_copy_of_the_input ... ok
+lilv_world_compare_versions(): warning: Loading new version 2.5 of <urn:opengrid:tubechannel> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): note: Replaces version 2.4 from <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_load_bundle(): warning: Dropping old bundle <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.1 of <https://opengrid.studio/plugins/sp9ceverb> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.0 of <https://github.com/MistaMin/FreEQ> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+lilv_world_compare_versions(): warning: Loading new version 2.5 of <urn:opengrid:tubechannel> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): note: Replaces version 2.4 from <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_load_bundle(): warning: Dropping old bundle <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.1 of <https://opengrid.studio/plugins/sp9ceverb> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.0 of <https://github.com/MistaMin/FreEQ> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+test worker::tests::the_worker_port_hangs_up_on_other_addresses ... ok
+test feature_tests::wheel_on_the_open_editor_steps_a_parameter ... ok
+lilv_world_compare_versions(): warning: Loading new version 2.5 of <urn:opengrid:tubechannel> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): note: Replaces version 2.4 from <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_load_bundle(): warning: Dropping old bundle <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.1 of <https://opengrid.studio/plugins/sp9ceverb> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.0 of <https://github.com/MistaMin/FreEQ> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+lilv_world_compare_versions(): warning: Loading new version 2.5 of <urn:opengrid:tubechannel> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): note: Replaces version 2.4 from <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_load_bundle(): warning: Dropping old bundle <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.1 of <https://opengrid.studio/plugins/sp9ceverb> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.0 of <https://github.com/MistaMin/FreEQ> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+lilv_world_compare_versions(): warning: Loading new version 2.5 of <urn:opengrid:tubechannel> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): note: Replaces version 2.4 from <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_load_bundle(): warning: Dropping old bundle <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.1 of <https://opengrid.studio/plugins/sp9ceverb> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.0 of <https://github.com/MistaMin/FreEQ> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+test feature_tests::recents_are_newest_first_and_capped_at_ten ... ok
+test feature_tests::screen_diff_sends_a_delta_a_full_refresh_and_resets_a_black_frame ... ok
+
+test result: ok. 64 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.62s
+
+     Running unittests src/main.rs (target/release/deps/og_server-f1d0774a2f831fe7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/access_token.rs (target/release/deps/access_token-58b9cf73f4ac564a)
+
+running 1 test
+test only_the_servers_token_passes_the_handshake ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/plugin_sandbox.rs (target/release/deps/plugin_sandbox-58911d745a083c03)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sandbox_chain.rs (target/release/deps/sandbox_chain-9d4917da2b7fd8ac)
+
+running 1 test
+OpenGridder Server 0.1.1-alpha build 60 (976f627+dirty) 2026-11-27 01:31 CET chain sandbox on port 55421.
+lilv_world_compare_versions(): warning: Loading new version 2.5 of <urn:opengrid:tubechannel> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): note: Replaces version 2.4 from <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_load_bundle(): warning: Dropping old bundle <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.1 of <https://opengrid.studio/plugins/sp9ceverb> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.0 of <https://github.com/MistaMin/FreEQ> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+test chain_sandbox_handshake_port_belongs_to_the_child ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.18s
+
+     Running tests/sandbox_modes.rs (target/release/deps/sandbox_modes-d0aaa1438543acdc)
+
+running 1 test
+OpenGridder Server 0.1.1-alpha build 60 (976f627+dirty) 2026-11-27 01:31 CET chain sandbox on port 55429.
+OpenGridder Server 0.1.1-alpha build 60 (976f627+dirty) 2026-11-27 01:31 CET plugin sandbox on port 55432.
+test sandbox_modes_assert_disabled_chain_and_plugin_isolation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/server_id.rs (target/release/deps/server_id-cc26870b85f27475)
+
+running 1 test
+OpenGridder Server 0.1.1-alpha build 60 (976f627+dirty) 2026-11-27 01:31 CET on port 55059: AudioUnit, VST3, CLAP and LV2 plug-ins.
+lilv_world_compare_versions(): warning: Loading new version 2.5 of <urn:opengrid:tubechannel> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): note: Replaces version 2.4 from <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_load_bundle(): warning: Dropping old bundle <file:///Library/Audio/Plug-Ins/LV2/Tube%20Channel.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.1 of <https://opengrid.studio/plugins/sp9ceverb> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/Sp9ceVerb.lv2/>
+lilv_world_compare_versions(): warning: Ignoring duplicate version 0.0 of <https://github.com/MistaMin/FreEQ> from <file:///Users/marcosdeida/Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+lilv_world_compare_versions(): note: Previously loaded from <file:///Library/Audio/Plug-Ins/LV2/FreEQ.lv2/>
+test server_id_offsets_the_listen_port ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+
+   Doc-tests og_insert
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests og_legacy
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests og_plugin
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests og_protocol
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests og_server
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

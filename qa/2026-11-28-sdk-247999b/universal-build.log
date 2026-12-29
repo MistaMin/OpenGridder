@@ -1,0 +1,59 @@
+=== 1. Building the universal server and plug-in library ===
+Build: v0.1.1-alpha build 63 (31d7c9f+dirty) 2026-11-28 23:19 CET
+=== 1. Building Server Binaries ===
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling goodlookindri v0.2.1 (https://github.com/MistaMin/OpenPluginSDK?rev=247999b#247999b3)
+   Compiling og-server v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-server)
+   Compiling og-formats v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-formats)
+   Compiling openplugin-core v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=247999b#247999b3)
+   Compiling openplugin-host v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=247999b#247999b3)
+   Compiling openplugin-dsp v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=247999b#247999b3)
+   Compiling goodlookindri-shell v0.2.1 (https://github.com/MistaMin/OpenPluginSDK?rev=247999b#247999b3)
+   Compiling openplugin-dri v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=247999b#247999b3)
+   Compiling openplugin-targets v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=247999b#247999b3)
+   Compiling openplugin v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=247999b#247999b3)
+   Compiling og-plugin v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-plugin)
+    Finished `release` profile [optimized] target(s) in 1m 29s
+   Compiling goodlookindri v0.2.1 (https://github.com/MistaMin/OpenPluginSDK?rev=247999b#247999b3)
+   Compiling og-server v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-server)
+   Compiling openplugin-core v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=247999b#247999b3)
+   Compiling openplugin-host v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=247999b#247999b3)
+   Compiling openplugin-dsp v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=247999b#247999b3)
+   Compiling goodlookindri-shell v0.2.1 (https://github.com/MistaMin/OpenPluginSDK?rev=247999b#247999b3)
+   Compiling openplugin-dri v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=247999b#247999b3)
+   Compiling openplugin-targets v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=247999b#247999b3)
+   Compiling openplugin v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=247999b#247999b3)
+   Compiling og-plugin v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-plugin)
+   Compiling og-formats v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-formats)
+    Finished `release` profile [optimized] target(s) in 1m 13s
+Built universal binaries in /Volumes/Developer/OpenGrid/OpenGridder/target/universal
+=== 2. Compiling the Cocoa launcher ===
+=== 3. Assembling OpenGridder Server.app ===
+SUCCESS: Built OpenGridder Server.app at /Volumes/Developer/OpenGrid/OpenGridder/build/OpenGridder Server.app
+=== 2. Assembling Plugin Formats ===
+   Compiling goodlookindri v0.2.1 (https://github.com/MistaMin/OpenPluginSDK?rev=247999b#247999b3)
+   Compiling openplugin-core v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=247999b#247999b3)
+   Compiling openplugin-host v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=247999b#247999b3)
+   Compiling openplugin-dsp v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=247999b#247999b3)
+   Compiling goodlookindri-shell v0.2.1 (https://github.com/MistaMin/OpenPluginSDK?rev=247999b#247999b3)
+   Compiling openplugin-dri v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=247999b#247999b3)
+   Compiling openplugin-targets v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=247999b#247999b3)
+   Compiling openplugin v1.0.0-beta (https://github.com/MistaMin/OpenPluginSDK?rev=247999b#247999b3)
+   Compiling og-plugin v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-plugin)
+   Compiling og-insert v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-insert)
+    Finished `release` profile [optimized] target(s) in 1m 00s
+     Running `target/release/og-lv2-ttl /Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/LV2/OpenGridder.lv2 OpenGridder`
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/AU/OpenGridder.component/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGBuild
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/AU/OpenGridder.component/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGBuildNumber
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/AU/OpenGridder.component/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGBuildClass
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/AU/OpenGridder.component/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGMinOS
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/VST3/OpenGridder.vst3/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGBuild
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/VST3/OpenGridder.vst3/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGBuildNumber
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/VST3/OpenGridder.vst3/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGBuildClass
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/VST3/OpenGridder.vst3/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGMinOS
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/CLAP/OpenGridder.clap/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGBuild
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/CLAP/OpenGridder.clap/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGBuildNumber
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/CLAP/OpenGridder.clap/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGBuildClass
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/CLAP/OpenGridder.clap/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGMinOS

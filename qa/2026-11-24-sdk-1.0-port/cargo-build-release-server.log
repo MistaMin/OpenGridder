@@ -1,0 +1,2 @@
+warning: `og-server` (lib) generated 32 warnings (run `cargo fix --lib -p og-server` to apply 3 suggestions)
+    Finished `release` profile [optimized] target(s) in 18.32s

@@ -1,0 +1,65 @@
+warning: variable does not need to be mutable
+    --> src/runtime.rs:2482:13
+     |
+2482 |         let mut plugin = NativePlugin::new(48000.0, 64, 1, 32, None);
+     |             ----^^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `screen_inbox` is never used
+   --> src/wire.rs:493:12
+    |
+474 | impl Client {
+    | ----------- method in this implementation
+...
+493 |     pub fn screen_inbox(&self) -> Arc<ScreenInbox> {
+    |            ^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> src/wire.rs:79:13
+   |
+79 |     fn lock(&self) -> std::sync::MutexGuard<VecDeque<Vec<u8>>> {
+   |             ^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |             |
+   |             the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+   = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+   |
+79 |     fn lock(&self) -> std::sync::MutexGuard<'_, VecDeque<Vec<u8>>> {
+   |                                             +++
+
+warning: `audiogridder-legacy-client` (lib test) generated 3 warnings (run `cargo fix --lib -p audiogridder-legacy-client --tests` to apply 2 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (target/debug/deps/audiogridder_legacy_client-3ae48b6c91d55ec7)
+
+running 1 test
+load lowpass: reported latency 256
+load lowpass: status 3 loaded 1 processed 600 rms 0.01439
+load second: reported latency 256
+load second: status 3 loaded 2 processed 600 rms 0.01439
+oversampling 2x: reported latency 268
+oversampling 2x: status 3 loaded 2 processed 600 rms 0.03006
+oversampling 4x: reported latency 270
+oversampling 4x: status 3 loaded 2 processed 600 rms 0.03427
+oversampling off: reported latency 256
+oversampling off: status 3 loaded 2 processed 600 rms 0.01439
+reorder: reported latency 256
+reorder: status 3 loaded 2 processed 600 rms 0.01439
+bypass: reported latency 256
+bypass: status 3 loaded 2 processed 600 rms 0.01439
+unbypass: reported latency 256
+unbypass: status 3 loaded 2 processed 600 rms 0.01439
+preset: reported latency 256
+preset: status 3 loaded 2 processed 600 rms 0.01439
+unload first: reported latency 256
+unload first: status 3 loaded 1 processed 600 rms 0.01439
+test runtime::tests::scratch_chain_commands_against_a_running_server ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 35 filtered out; finished in 57.52s
+

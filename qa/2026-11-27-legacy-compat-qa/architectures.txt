@@ -1,0 +1,6 @@
+x86_64 arm64 | 11.0 | VST3/OpenGridder.vst3/Contents/MacOS/OpenGridder
+x86_64 arm64 | 11.0 | AU/OpenGridder.component/Contents/MacOS/OpenGridder
+x86_64 arm64 | 11.0 | CLAP/OpenGridder.clap/Contents/MacOS/OpenGridder
+x86_64 arm64 | 11.0 | AAX/OpenGridder.aaxplugin/Contents/MacOS/OpenGridder
+x86_64 arm64 | 11.0 | LV2/OpenGridder.lv2/OpenGridder.dylib
+x86_64 arm64 | 11.0 | Standalone/OpenGridder Server.app/Contents/MacOS/OpenGridderServer-bin

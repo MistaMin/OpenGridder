@@ -1,0 +1,6 @@
+OpenGridder legacy self-test, Darwin 24.6.0, 64-bit pointers
+delay test (no server): ok (latency 256 samples)
+create/destroy x25 (threads and thread-locals): ok
+server test (127.0.0.1:56000): ok (status 3, latency 256)
+remote editor test: ok (editor 705x366)
+RESULT: PASS

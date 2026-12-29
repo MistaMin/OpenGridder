@@ -1,0 +1,7 @@
+$ /opt/homebrew/opt/python@3.14/bin/python3.14 '/Volumes/Developer/Dev Projects/DSP Engineering Tool'/scripts/rt_lint.py .
+(cwd /Volumes/Developer/OpenGrid/.openplugin-commit-01c4eaeb-7_dqm031)
+
+crates/og-server/src/scanner.rs:82:31: RT-1 `Vec::new` in fn process_crash_deadman (No allocation or free on the audio path)
+crates/og-server/src/scanner.rs:84:31: RT-4 `File::` in fn process_crash_deadman (No system calls or I/O on the audio path)
+crates/og-server/src/scanner.rs:88:46: RT-1 `.to_string()` in fn process_crash_deadman (No allocation or free on the audio path)
+rt-lint: 3 findings, 30 audio-path functions in 45 files

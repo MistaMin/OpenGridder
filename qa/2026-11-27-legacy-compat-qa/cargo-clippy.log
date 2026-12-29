@@ -1,0 +1,4 @@
+   Compiling og-server v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-server)
+   Compiling og-formats v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-formats)
+    Checking og-plugin v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-plugin)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.55s

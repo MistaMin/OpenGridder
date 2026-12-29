@@ -1,0 +1,4 @@
+$ cargo clippy --all-targets -- -D warnings
+(cwd /Volumes/Developer/OpenGrid/OpenGridder/crates/og-plugin)
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s

@@ -1,0 +1,11 @@
+$ cargo test --release --test soak -- --ignored fuzz_
+(cwd /Volumes/Developer/OpenGrid/OpenGridder/crates/og-plugin)
+
+    Finished `release` profile [optimized] target(s) in 0.24s
+     Running tests/soak.rs (/Volumes/Developer/OpenGrid/OpenGridder/target/release/deps/soak-8607e93ad7294db5)
+
+running 1 test
+test fuzz_strict ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 2.74s
+

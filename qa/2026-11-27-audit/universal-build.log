@@ -1,0 +1,32 @@
+=== 1. Building the universal server and plug-in library ===
+Build: v0.1.1-alpha build 60 (976f627+dirty) 2026-11-27 01:38 CET
+=== 1. Building Server Binaries ===
+   Compiling og-server v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-server)
+   Compiling og-formats v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-formats)
+   Compiling og-plugin v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-plugin)
+    Finished `release` profile [optimized] target(s) in 12.63s
+   Compiling og-server v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-server)
+   Compiling og-plugin v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-plugin)
+   Compiling og-formats v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-formats)
+    Finished `release` profile [optimized] target(s) in 10.98s
+Built universal binaries in /Volumes/Developer/OpenGrid/OpenGridder/target/universal
+=== 2. Compiling the Cocoa launcher ===
+=== 3. Assembling OpenGridder Server.app ===
+SUCCESS: Built OpenGridder Server.app at /Volumes/Developer/OpenGrid/OpenGridder/build/OpenGridder Server.app
+=== 2. Assembling Plugin Formats ===
+   Compiling og-plugin v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-plugin)
+   Compiling og-insert v0.1.1-alpha (/Volumes/Developer/OpenGrid/OpenGridder/crates/og-insert)
+    Finished `release` profile [optimized] target(s) in 5.59s
+     Running `target/release/og-lv2-ttl /Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/LV2/OpenGridder.lv2 OpenGridder`
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/AU/OpenGridder.component/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGBuild
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/AU/OpenGridder.component/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGBuildNumber
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/AU/OpenGridder.component/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGBuildClass
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/AU/OpenGridder.component/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGMinOS
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/VST3/OpenGridder.vst3/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGBuild
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/VST3/OpenGridder.vst3/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGBuildNumber
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/VST3/OpenGridder.vst3/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGBuildClass
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/VST3/OpenGridder.vst3/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGMinOS
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/CLAP/OpenGridder.clap/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGBuild
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/CLAP/OpenGridder.clap/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGBuildNumber
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/CLAP/OpenGridder.clap/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGBuildClass
+/Volumes/Developer/OpenGrid/OpenGridder/build/release/OpenGridder_artefacts/Release/CLAP/OpenGridder.clap/Contents/Info.plist: Could not modify plist, error: No value to remove at key path OGMinOS

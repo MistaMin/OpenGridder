@@ -1,0 +1,7 @@
+Skipping file /opt/homebrew/Cellar/lv2/1.18.10/lib/lv2/core.lv2/lv2core.doap.ttl
+error: Object not in range <http://usefulinc.com/ns/doap#Project>
+
+       https://opengrid.studio/plugins/audiogridder
+       http://lv2plug.in/ns/lv2core#project
+       https://opengrid.studio
+Found 1 errors among 84 files (checked 1911 restrictions)
